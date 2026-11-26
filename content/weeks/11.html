@@ -1,0 +1,500 @@
+<h2 id="language-models">From text to probabilities（从文字到概率）</h2>
+<p class="chapter-guide">“我在香港城市大学学习机器学习”该切成几个单位？答案如何影响模型给整句话的分数？</p>
+<div class="learning-goals">从会算比例开始，练习分词、统计二元转移、手算困惑度，并解释神经模型为什么需要注意力。</div>
+
+<h3 id="tokenization">Rule-based and dictionary-based tokenization（规则分词与词典分词）</h3>
+
+<div class="importance"><span class="rating">★★★★☆ · 4/5 重要方法</span>理由：序列长度、词表和后续概率的计数单位都由分词确定。</div>
+
+<p class="source">资料定位：<a href="../../materials/#lecture-11" data-original="Lecture11/lecture11a.html" data-locator="cell-id=981bad89-0566-4ca2-b75b-b0c700eae317">lecture11a.html，单元 3–8</a></p>
+
+<p>模型要看到顺序明确的离散单位，每个单位叫 token（词元）。按英语空格切词，缩写、连字符与标点还需要规则；汉语、泰语等更不能依赖空格。每个完整新词都单列一个词表项会使词表膨胀。分词方式决定两个输入在哪些位置能共用统计证据。</p>
+
+<div class="worked-example"><p>原实验的英语句开头是 “I'm studying machine learning and LLM-based methods”。NLTK 把 I'm 拆为 I、'm，保留 LLM-based，句尾句点也独立。用相同工具处理“我在香港城市大学学习机器学习以及大模型。”时，整句仅成一个词元。换 jieba 后得到“我 / 在 / 香港城市大学 / 学习 / 机器 / 学习 / 以及 / 大 / 模型 / 。”；词典或模型提供无空格位置的切分依据。</p></div>
+
+<p class="memory-cue">记忆线索 · 分词先决定一个位置装什么，再谈位置数与概率。</p>
+
+<div class="checkpoint"><p>理解检查 · 为什么只拿英语的空格数估计这个中英混合任务的 token 量会出错？</p><details class="answer"><summary>查看解析</summary><p>无空格的汉语仍可有许多词元，英语缩写、标点和子词也会改变长度；应使用模型配套分词器。</p></details></div>
+
+<h3 id="bpe">Byte-pair encoding（字节对编码，BPE）</h3>
+
+<div class="importance"><span class="rating">★★★★★ · 5/5 核心基础</span>理由：子词让同一词表兼顾常见片段与陌生组合，贯穿预训练和推理。</div>
+
+<p class="source">资料定位：<a href="../../materials/#lecture-11" data-original="Lecture11/lecture11a.html" data-locator="cell-id=96f41bf1-65d2-4043-b96a-054a6bb0f1ae">lecture11a.html，单元 9–10</a></p>
+
+<p>从一串细粒度符号起步，在训练语料中统计相邻符号对。合并频率最高的一对，把新符号加入词表，重新统计后再合并，直到预算耗尽。分词器训练完后，对新文本按已学合并顺序应用规则；不同语料的词表会不同。</p>
+
+<div class="worked-example"><p>教学示例：忽略词界之间的相邻对，语料含两次 l o w、一次 l o t。相邻 l o 出现 3 次，o w 两次，o t 一次；先合并 l o→lo。新语料成 lo w、lo w、lo t，下轮合并 lo w→low。以后遇到 lot，可保留 lo 和 t，就算词表中没有完整 lot 也有表示。</p></div>
+
+<p>原例使用 Qwen3 的分词器，同一句英语的 LLM-based 分成“ L”“LM”“-based”，开头空格可属于词元。汉语“我在”合成一个，大学名拆为“香港／城市／大学”。子词边界由训练统计决定，不必等于语法词界；上游切分变了，后面按 token 报出的长度和困惑度也会变。</p>
+
+<p class="memory-cue">记忆线索 · 常见邻对逐步合并；罕见整词还能借小片段表示。</p>
+
+<div class="checkpoint"><p>理解检查 · 一个新专名从未在分词器的训练数据完整出现，是否一定会占一个未知词元？</p><details class="answer"><summary>查看解析</summary><p>不一定，可以由多个已有子词构成。能否覆盖所有字符或字节还取决于分词器的底层符号和回退规则。</p></details></div>
+
+<h3 id="chain">Language models and N-grams（语言模型与 N 元计数）</h3>
+
+<div class="importance"><span class="rating">★★★★★ · 5/5 核心基础</span>理由：条件概率链把整序列学习转为重复的下一词元预测。</div>
+
+<p class="source">资料定位：<a href="../../materials/#lecture-11" data-original="Lecture11/lecture11a.html" data-locator="cell-id=0935811b-d625-4d9e-acee-f7f5b31b53e9">lecture11a.html，单元 11–15</a>；<a href="../../materials/#lecture-11" data-original="Lecture11/lecture11b.html" data-locator="cell-id=1f29d069-ba37-41cc-9c81-8a1efa740364">lecture11b.html，单元 9–9</a></p>
+
+<p>“学生喜欢老师”和“老师喜欢学生”词袋相同，表达的顺序不同。语言模型给整个有序序列概率。按顺序读，每读到一个新词元，乘上在已见前缀下看到它的条件概率；第一项可用起始 BOS，句末可用 EOS。这个分解本身不丢任何上下文。</p>
+
+<div class="math-display"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>t</mi><mrow><mn>1</mn><mo>:</mo><mi>N</mi></mrow></msub><mo stretchy="false" form="postfix">)</mo><mo>=</mo><munderover><mo>∏</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mi>N</mi></munderover><mi>p</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>t</mi><mi>i</mi></msub><mo>∣</mo><msub><mi>t</mi><mrow><mn>1</mn><mo>:</mo><mi>i</mi><mo>−</mo><mn>1</mn></mrow></msub><mo stretchy="false" form="postfix">)</mo><mo>,</mo><mspace width="2.0em"></mspace><mover><mi>p</mi><mo accent="true">̂</mo></mover><mo stretchy="false" form="prefix">(</mo><mi>w</mi><mo>∣</mo><mi>h</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mfrac><mrow><mi>c</mi><mo stretchy="false" form="prefix">(</mo><mi>h</mi><mo>,</mo><mi>w</mi><mo stretchy="false" form="postfix">)</mo></mrow><mrow><mi>c</mi><mo stretchy="false" form="prefix">(</mo><mi>h</mi><mo stretchy="false" form="postfix">)</mo></mrow></mfrac></mrow></semantics></math></div>
+
+<p>原始上下文太多，N-gram 近似只保留最近 n−1 个词。unigram 忽略前词，bigram 留一个，trigram 留两个。计数 c(h,w) 是前缀尾部 h 后实际接 w 的次数，分母 c(h) 是它后面有一次预测机会的总次数。原讲通式按具体例子应为 n−1 个历史词元。</p>
+
+<div class="worked-example"><p>课件小语料是“I am a student”“I study LLM”“LLM is cool”。三句开头两次 I，故 p(I|BOS)=2/3；I 后 am、study 各一次，所以各 1/2。每句末补 EOS，总共 13 个预测对象，unigram 的 p(I)=2/13、p(EOS)=3/13。bigram 下第一句含结束符的概率是 (2/3)(1/2)×1×1×1=1/3。</p></div>
+
+<details class="prerequisite"><summary>基础补充 · 条件概率</summary><p>只在满足前提的一组事件内重新计算比例。例如 p(am 给定 I) 用的是遇到 I 后的两次机会，不用整份语料的 13 个词元作分母。</p></details>
+
+<p class="memory-cue">记忆线索 · 链式法则保留全历史，N 元近似才截短历史。</p>
+
+<div class="checkpoint"><p>理解检查 · 按这份 bigram 表，“I study LLM”走到 EOS 的概率是多少？</p><details class="answer"><summary>查看解析</summary><p>2/3×1/2×1×1/2=1/6。LLM 后可以结束，也可以接 is，最后一步不能漏。</p></details></div>
+
+<h3 id="perplexity">Perplexity and sparsity（困惑度与稀疏问题）</h3>
+
+<div class="importance"><span class="rating">★★★★★ · 5/5 核心基础</span>理由：同一个指标会用于比较模型；零概率及不一致分词能使比较失去含义。</div>
+
+<p class="source">资料定位：<a href="../../materials/#lecture-11" data-original="Lecture11/lecture11a.html" data-locator="cell-id=cb62c392-8950-4de8-be88-725580e5a2f7">lecture11a.html，单元 12–15</a>；<a href="../../materials/#lecture-11" data-original="Lecture11/lecture11b.html" data-locator="cell-id=6b6eac3a-766a-4949-bf69-e6a9b84eb963">lecture11b.html，单元 13–13</a></p>
+
+<p>一句越长，总概率往往越小。用每个真实词元获得的平均负对数概率衡量，再取指数，就得到 perplexity（困惑度，PPL）。每步都在两个等可能候选中选中真实项，则每项贡献 1 bit，困惑度 2；锐利且正确的预测能把值压近 1。</p>
+
+<div class="math-display"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mi mathvariant="normal">P</mi><mi mathvariant="normal">P</mi><mi mathvariant="normal">L</mi></mrow><mo>=</mo><msup><mn>2</mn><mrow><mi>−</mi><mfrac><mn>1</mn><mi>N</mi></mfrac><munder><mo>∑</mo><mi>i</mi></munder><msub><mrow><mi mathvariant="normal">log</mi><mo>⁡</mo></mrow><mn>2</mn></msub><mi>p</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>t</mi><mi>i</mi></msub><mo>∣</mo><msub><mi>t</mi><mrow><mo>&lt;</mo><mi>i</mi></mrow></msub><mo stretchy="false" form="postfix">)</mo></mrow></msup><mo>=</mo><mrow><mi mathvariant="normal">exp</mi><mo>⁡</mo></mrow><mspace width="-0.167em"></mspace><mrow><mo stretchy="true" form="prefix">(</mo><mi>−</mi><mfrac><mn>1</mn><mi>N</mi></mfrac><munder><mo>∑</mo><mi>i</mi></munder><mi mathvariant="normal">ln</mi><mi>p</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>t</mi><mi>i</mi></msub><mo>∣</mo><msub><mi>t</mi><mrow><mo>&lt;</mo><mi>i</mi></mrow></msub><mo stretchy="false" form="postfix">)</mo><mo stretchy="true" form="postfix">)</mo></mrow></mrow></semantics></math></div>
+
+<div class="worked-example"><p>原例第一句含 EOS 的五步概率乘积为 1/3，平均负对数是 log₂3/5≈0.31699，PPL=3 的五次方根≈1.24573。另一句“student is cool”从 BOS 接 student、student 接 is 都未见，任一零概率就使整句零、PPL 无穷。平滑给未见转移留质量，同时重新归一化已有转移。词完全不在词表时还要处理词表覆盖，例如子词或未知项。</p></div>
+
+<p>稀疏使计数不稳定。词作离散 ID 时，相似含义也不会自动分享次数；截短历史又会丢远距离依赖，如决定 delicious 或 interesting 的名词 cake/book 距离预测位置隔着多个相同词。任何只保留相同后缀的模型在这两句都会给出相同预测。比较 PPL 时固定分词器、语料和上下文长度；汇总时先合并所有有效 token 的负对数再取指数。</p>
+
+<p class="memory-cue">记忆线索 · 低困惑度说明在这一套评测条件下，给真实后继分了较高的平均概率。</p>
+
+<div class="checkpoint"><p>理解检查 · 两批分别有 1 和 100 个有效词元，能直接平均两批 PPL 吗？</p><details class="answer"><summary>查看解析</summary><p>不能。先按有效词元数汇总负对数损失，再除以 101 并取指数。指数与平均交换还会改变结果。</p></details></div>
+
+<h3 id="embedding">Early neural LM and word embeddings（早期神经语言模型与词嵌入）</h3>
+
+<div class="importance"><span class="rating">★★★★☆ · 4/5 重要方法</span>理由：向量查表连接离散词元与可共同训练的连续参数。</div>
+
+<p class="source">资料定位：<a href="../../materials/#lecture-11" data-original="Lecture11/lecture11a.html" data-locator="cell-id=a0b76c13-fd3a-4662-b498-e99fe5c0f4b5">lecture11a.html，单元 16–21</a></p>
+
+<p>每个词元 ID 对应嵌入矩阵 E 的一行。这行可训练数值叫 embedding（嵌入）。按 ID 查表与 one-hot 行向量乘 E 等价：只有选中的行乘 1，其他行乘 0。课件有 9 个词、每词 100 维；5 个词元的 one-hot 矩阵 5×9 乘 9×100，得到与查表相同的 5×100。随机初始化时数字没有语义，由预测损失逐步更新。</p>
+
+<p>神经 N-gram 将固定窗口的词向量送入多层感知机（MLP），输出全词表的分数，Softmax 将其转为和为 1 的概率。相似词若学得相似表示，网络可共享判断依据。也可先用较简单任务训练词向量：Word2Vec 可从邻词预测中心词（CBOW）或反向预测邻词（skip-gram），GloVe 借词的全局共现统计。训练静态词向量可看两侧上下文。king−man+woman 接近 queen 是某些向量的经验几何关系，不能当作通用等式。</p>
+
+<div class="worked-example"><p>教学示例：若第三行是 (2,−1)，则 (0,0,1) 乘三行矩阵就得到 (2,−1)。将嵌入输给固定窗口模型能改变“读到的词如何表示”，仍读不到窗口以外的 cake 或 book。RNN、CNN 也被用于上下文建模；接下来的 Transformer 用注意力在允许的位置中选择线索。</p></div>
+
+<p class="memory-cue">记忆线索 · 查表给词元向量，窗口决定这次预测能看哪些向量。</p>
+
+<div class="checkpoint"><p>理解检查 · 把嵌入维度从 100 增至 1,000，就一定能区分两个尾部窗口完全相同的句子吗？</p><details class="answer"><summary>查看解析</summary><p>不能。如果模型只接收那段相同后缀，输入完全相同，再大的嵌入也无法区分前文。</p></details></div>
+
+<p class="chapter-bridge">下一章保留“输出下一个词的概率”，更换计算上下文的方法。</p>
+<h2 id="transformer">Attention, position and architecture（注意力、位置与网络结构）</h2>
+<p class="chapter-guide">给 “The cake that I bought yesterday is” 补词，模型如何回看 cake，又怎样保证训练时没有偷看答案？</p>
+<div class="learning-goals">学完可手算注意力权重，跟踪 Qwen3 一个解码层的数据流，并说明主要历史变化带来哪种新训练信号。</div>
+
+<h3 id="attention">Scaled dot-product attention and causal mask（缩放点积注意力与因果遮罩）</h3>
+
+<div class="importance"><span class="rating">★★★★★ · 5/5 核心基础</span>理由：这是理解自回归并行训练和后续 KV 缓存的共同前提。</div>
+
+<p class="source">资料定位：<a href="../../materials/#lecture-11" data-original="Lecture11/lecture11a.html" data-locator="cell-id=61961ccb-2eb8-4367-8a2c-f6f3e5a51ebe">lecture11a.html，单元 21–25</a>；<a href="../../materials/#lecture-11" data-original="Lecture11/lecture11a.html" data-locator="cell-id=9a64b255-3c75-4b03-97d7-7285f1ec63e9">lecture11a.html，单元 42–43</a></p>
+
+<p>每个位置生成 Query（查询，Q），向其他位置的 Key（键，K）问“是否相关”，再读取相应 Value（值，V）。点积将相同坐标相乘并求和；QKᵀ 的一行给当前位置对各位置的分数。键维数 dₖ 越大，未缩放点积的典型幅度可能越大，除 √dₖ 有助避免 Softmax 太尖。沿行归一化，再把各 V 按此权重求和。</p>
+
+<div class="math-display"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mi mathvariant="normal">A</mi><mi mathvariant="normal">t</mi><mi mathvariant="normal">t</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">n</mi><mi mathvariant="normal">t</mi><mi mathvariant="normal">i</mi><mi mathvariant="normal">o</mi><mi mathvariant="normal">n</mi></mrow><mo stretchy="false" form="prefix">(</mo><mi>Q</mi><mo>,</mo><mi>K</mi><mo>,</mo><mi>V</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mrow><mi mathvariant="normal">s</mi><mi mathvariant="normal">o</mi><mi mathvariant="normal">f</mi><mi mathvariant="normal">t</mi><mi mathvariant="normal">m</mi><mi mathvariant="normal">a</mi><mi mathvariant="normal">x</mi></mrow><mspace width="-0.167em"></mspace><mrow><mo stretchy="true" form="prefix">(</mo><mfrac><mrow><mi>Q</mi><msup><mi>K</mi><mi>⊤</mi></msup></mrow><msqrt><msub><mi>d</mi><mi>k</mi></msub></msqrt></mfrac><mo>+</mo><mi>M</mi><mo stretchy="true" form="postfix">)</mo></mrow><mi>V</mi><mo>,</mo><mspace width="1.0em"></mspace><msub><mi>M</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><mo>=</mo><mrow><mo stretchy="true" form="prefix">{</mo><mtable><mtr><mtd columnalign="left" style="text-align: left"><mn>0</mn></mtd><mtd columnalign="left" style="text-align: left"><mi>j</mi><mo>≤</mo><mi>i</mi></mtd></mtr><mtr><mtd columnalign="left" style="text-align: left"><mi>−</mi><mi>∞</mi></mtd><mtd columnalign="left" style="text-align: left"><mi>j</mi><mo>&gt;</mo><mi>i</mi></mtd></mtr></mtable></mrow></mrow></semantics></math></div>
+
+<div class="worked-example"><p>教学示例：三个位置的键分数都为 0，标量值是 2、4、100。第二个位置遮掉未来第三格后，Softmax 权重是 (½,½,0)，输出 3；不遮会输出 106/3，第三格答案泄露。当前位置允许看自身，因为第 i 格的目标是第 i+1 个词。讲义拿 (batch=1, heads=2, length=5, dim=10) 的张量与 PyTorch SDPA 对照，带、不带因果遮罩两种手写版本均输出 allclose=True。</p></div>
+
+<figure><div class="figure-scroll" style="--figure-min-width: 520px" tabindex="0" aria-label="下三角因果遮罩示意"><img style="width:100%" src="../../assets/notes/11/causal.svg" alt="下三角因果遮罩示意"></div><figcaption>教学示意图 · 依据 lecture11a.html 单元 23–24 的 tril(0) 绘制。沿第三行横看，machine 能读前两格与自己，不能读 learning；右侧遮罩对应 Softmax 前设为负无穷。（窄屏可横向查看。）</figcaption></figure>
+
+<details class="prerequisite"><summary>基础补充 · Softmax</summary><p>将一行分数先取指数，再除以该行指数总和。两个相同分数分到相同权重；负无穷取指数为零，故能在归一化前遮住未来。</p></details>
+
+<p class="memory-cue">记忆线索 · 每个查询读一排可见键，权重只在这一排归一化。</p>
+
+<div class="checkpoint"><p>理解检查 · 因果遮罩让训练时每个位置只能依序算吗？</p><details class="answer"><summary>查看解析</summary><p>不必。训练序列已给定，可平行算多行，只要每行未来位置的权重为零。推理时下一个输入尚未生成，仍须顺序采样。</p></details></div>
+
+<h3 id="position">Positional encoding, ALiBi and RoPE（位置表示、距离偏置与旋转）</h3>
+
+<div class="importance"><span class="rating">★★★★☆ · 4/5 重要方法</span>理由：位置编码决定同一组词交换顺序时，注意力能否利用相对距离。</div>
+
+<p class="source">资料定位：<a href="../../materials/#lecture-11" data-original="Lecture11/lecture11a.html" data-locator="cell-id=2cb4a32d-1a74-42c8-b596-f439747c6ec8">lecture11a.html，单元 40–42</a></p>
+
+<p>单看一组键值无法表达谁在前、相隔几位。绝对位置编码把每个位置的向量加到词嵌入，可用固定正弦或学习的表。文本“在城市大学学习”移到句首后，绝对编号会变，所以仅靠绝对编号不会自动令相同距离共享效果。相对位置表示直接在注意力中编码 j−i；可学习相对向量，或用 ALiBi 按距离给每个头加线性偏置，远处候选因此获得不同分数。</p>
+
+<p>RoPE 使用不同频率旋转 Q 与 K 的坐标对。二维旋转 R 的点积关系如下，转去相同角度的部分抵消，只留下相对角度。单元 40 用 position_ids 乘倒频率，计算 cos、sin，再用 rotate_half 组合两半坐标。它旋转查询和键，保留值向量内容。</p>
+
+<div class="math-display"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo minsize="120%" maxsize="120%" stretchy="true" form="prefix">(</mo><mi>R</mi><mo stretchy="false" form="prefix">(</mo><mi>i</mi><mi>ω</mi><mo stretchy="false" form="postfix">)</mo><mi>q</mi><msup><mo minsize="120%" maxsize="120%" stretchy="true" form="postfix">)</mo><mi>⊤</mi></msup><mo minsize="120%" maxsize="120%" stretchy="true" form="prefix">(</mo><mi>R</mi><mo stretchy="false" form="prefix">(</mo><mi>j</mi><mi>ω</mi><mo stretchy="false" form="postfix">)</mo><mi>k</mi><mo minsize="120%" maxsize="120%" stretchy="true" form="postfix">)</mo><mo>=</mo><msup><mi>q</mi><mi>⊤</mi></msup><mi>R</mi><mo stretchy="false" form="prefix">(</mo><mo stretchy="false" form="prefix">(</mo><mi>j</mi><mo>−</mo><mi>i</mi><mo stretchy="false" form="postfix">)</mo><mi>ω</mi><mo stretchy="false" form="postfix">)</mo><mi>k</mi></mrow></semantics></math></div>
+
+<div class="worked-example"><p>教学示例：取 q=k=(1,0)。每格转 90°，位 2 与位 3 的向量互相垂直，点积为零；整体平移到位 5 与位 6 仍垂直。同位置相对角度零，点积为 1。真实模型同时用许多频率，不能据此断言隔一格必然不相关。</p></div>
+
+<p class="memory-cue">记忆线索 · 同时旋转 Q、K 后，点积记住的是两次旋转差了多少。</p>
+
+<div class="checkpoint"><p>理解检查 · 调换两词即使总距离相同，一定不影响输出吗？</p><details class="answer"><summary>查看解析</summary><p>不一定。相对位移有方向，因果可见关系、词的内容和其余上下文也都可能变化。</p></details></div>
+
+<h3 id="qwen">Qwen3 decoder layer（Qwen3 解码层的数据流）</h3>
+
+<div class="importance"><span class="rating">★★★★★ · 5/5 核心基础</span>理由：这些代码说明前置归一化、门控前馈和分组查询在一个真实层中如何组合。</div>
+
+<p class="source">资料定位：<a href="../../materials/#lecture-11" data-original="Lecture11/lecture11a.html" data-locator="cell-id=548ffc6e-9903-4a8d-a0e8-c1ccd6ba664d">lecture11a.html，单元 37–44</a>；<a href="../../materials/#lecture-11" data-original="Lecture11/lecture11b.html" data-locator="cell-id=e5e49ecf-11cd-4733-9696-18f2ff99392e">lecture11b.html，单元 10–11</a></p>
+
+<div class="importance"><span class="rating">★★★★☆ · 4/5 重要方法</span><strong>RMSNorm（均方根归一化）</strong>理由：掌握归一化的轴才能复算层内与头内的尺度。</div>
+
+<p>导出 Qwen3-0.6B 模块树显示嵌入表为 151,936×1,024，有 28 个解码层。每层先对 1,024 维向量 RMSNorm：计算各坐标平方的均值，加小 ε 后取倒平方根缩放，再逐维乘学习的权重；它没有减去均值。源码先转 float32 算平方，再转回原类型。教学示例 (3,4) 的均方根约 3.536，忽略 ε、增益取 1 后约为 (0.849,1.131)，均方根变为 1。</p>
+
+<div class="math-display"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mi mathvariant="normal">R</mi><mi mathvariant="normal">M</mi><mi mathvariant="normal">S</mi><mi mathvariant="normal">N</mi><mi mathvariant="normal">o</mi><mi mathvariant="normal">r</mi><mi mathvariant="normal">m</mi></mrow><mo stretchy="false" form="prefix">(</mo><mi>x</mi><msub><mo stretchy="false" form="postfix">)</mo><mi>j</mi></msub><mo>=</mo><msub><mi>w</mi><mi>j</mi></msub><mfrac><msub><mi>x</mi><mi>j</mi></msub><msqrt><mrow><msup><mi>d</mi><mrow><mi>−</mi><mn>1</mn></mrow></msup><munderover><mo>∑</mo><mrow><mi>k</mi><mo>=</mo><mn>1</mn></mrow><mi>d</mi></munderover><msubsup><mi>x</mi><mi>k</mi><mn>2</mn></msubsup><mo>+</mo><mi>ϵ</mi></mrow></msqrt></mfrac></mrow></semantics></math></div>
+
+<div class="importance"><span class="rating">★★★★☆ · 4/5 重要方法</span><strong>Grouped-query attention（分组查询）</strong>理由：共享 K/V 的头数直接决定每个位置的缓存量。</div>
+
+<p>输入投影成 Q、K、V。每个头维数 128，2048 维 Q 给 16 个查询头，1024 维 K、V 各给 8 个头，两个 Q 头共用一套 K/V，称 Grouped-query attention（分组查询注意力，GQA）。Q、K 在各头内再做归一化及 RoPE；若有缓存，在此追加新 K/V。各头结果拼回后，经输出投影回 1,024 维，才能与原输入相加。源码允许按层配置滑窗，不能只凭这个可选分支断言全部层都启用。</p>
+
+<div class="importance"><span class="rating">★★★★☆ · 4/5 重要方法</span><strong>Gated MLP and pre-norm residual（门控前馈与前置归一化残差）</strong>理由：两条投影的逐项乘法决定特征选择，残差相加要求恢复同一宽度。</div>
+
+<p>第二个子层在新残差上再做 RMSNorm。MLP 取两个 1,024→3,072 的投影，门路过 SiLU 后与另一分支逐元素相乘，再投回 1,024 加回残差。门能调节哪些特征送出。若子层产生的修正项接近零，残差仍让原信息通行。28 层后再归一化，用语言模型输出头给每个词表项一个分数。</p>
+
+<div class="math-display"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>u</mi><mo>=</mo><mi>x</mi><mo>+</mo><mrow><mi mathvariant="normal">A</mi><mi mathvariant="normal">t</mi><mi mathvariant="normal">t</mi><mi mathvariant="normal">n</mi></mrow><mo stretchy="false" form="prefix">(</mo><msub><mrow><mi mathvariant="normal">N</mi><mi mathvariant="normal">o</mi><mi mathvariant="normal">r</mi><mi mathvariant="normal">m</mi></mrow><mn>1</mn></msub><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo><mo stretchy="false" form="postfix">)</mo><mo>,</mo><mspace width="2.0em"></mspace><mi>y</mi><mo>=</mo><mi>u</mi><mo>+</mo><msub><mi>W</mi><mi>d</mi></msub><mspace width="-0.167em"></mspace><mrow><mo stretchy="true" form="prefix">(</mo><mrow><mi mathvariant="normal">S</mi><mi mathvariant="normal">i</mi><mi mathvariant="normal">L</mi><mi mathvariant="normal">U</mi></mrow><mo stretchy="false" form="prefix">(</mo><msub><mi>W</mi><mi>g</mi></msub><msub><mrow><mi mathvariant="normal">N</mi><mi mathvariant="normal">o</mi><mi mathvariant="normal">r</mi><mi mathvariant="normal">m</mi></mrow><mn>2</mn></msub><mo stretchy="false" form="prefix">(</mo><mi>u</mi><mo stretchy="false" form="postfix">)</mo><mo stretchy="false" form="postfix">)</mo><mo>⊙</mo><msub><mi>W</mi><mi>u</mi></msub><msub><mrow><mi mathvariant="normal">N</mi><mi mathvariant="normal">o</mi><mi mathvariant="normal">r</mi><mi mathvariant="normal">m</mi></mrow><mn>2</mn></msub><mo stretchy="false" form="prefix">(</mo><mi>u</mi><mo stretchy="false" form="postfix">)</mo><mo stretchy="true" form="postfix">)</mo></mrow></mrow></semantics></math></div>
+
+<p class="memory-cue">记忆线索 · 归一化后算修正，投回原宽度再相加；缓存保存每层历史 K/V。</p>
+
+<div class="checkpoint"><p>理解检查 · 如果把 K/V 头从 8 个改成 16 个，保持每头长度和其他设置不变，缓存会怎样？</p><details class="answer"><summary>查看解析</summary><p>每位置每层保存的 K 和 V 数值都翻倍。输出宽度仍可用输出投影保持不变。</p></details></div>
+
+<h3 id="variants">Sparse attention, recurrent alternatives and MoE（稀疏、递归与专家模型）</h3>
+
+<div class="importance"><span class="rating">★★★☆☆ · 3/5 理解支撑</span>理由：三种方案分别修改可见的 token、历史表示和每词元激活的参数。</div>
+
+<p class="source">资料定位：<a href="../../materials/#lecture-11" data-original="Lecture11/lecture11a.html" data-locator="cell-id=506e11d9-cd1a-47f8-8ad8-b47e7de178be">lecture11a.html，单元 45–45</a></p>
+
+<div class="importance"><span class="rating">★★★★☆ · 4/5 重要方法</span><strong>Sparse attention（稀疏注意力）</strong>理由：选择哪些位置互相读取，决定长上下文能否省下计算又保留关键证据。</div>
+
+<div class="importance"><span class="rating">★★★☆☆ · 3/5 理解支撑</span><strong>Recurrent alternatives（递归替代）</strong>理由：用更新状态代替成对匹配，是理解另一类序列架构的入口。</div>
+
+<div class="importance"><span class="rating">★★★★☆ · 4/5 重要方法</span><strong>Mixture of experts（混合专家）</strong>理由：总参数和每词元激活参数的区别影响储存与推理成本。</div>
+
+<p>全注意力对长度 S 的输入约涉及 S² 个位置对。稀疏注意力按规则或选择机制仅计算一部分，节约长上下文开销，但需要保留任务所需的远处信息。Mamba 和 Mamba-2 等递归／状态空间替代路线用随序列更新的状态携带历史，不必显式保存每一对匹配。Mixture of Experts（混合专家，MoE）则用路由器为每个 token 选部分专家处理，让总容量可超过实际每步激活的容量；全部专家仍须存储、分发。</p>
+
+<div class="worked-example"><p>教学示例：8 个相同大小的前馈专家，每个词元只用 2 个。仅算专家部分，激活容量是总专家容量的 1/4；注意力与路由等公共层仍要运行，整模型开销不能直接写成原来的 1/4。</p></div>
+
+<p class="memory-cue">记忆线索 · 稀疏选位置，递归传状态，专家路由选参与计算的子网络。</p>
+
+<div class="checkpoint"><p>理解检查 · 少用一半的注意力位置，能保证少存一半的全部模型权重吗？</p><details class="answer"><summary>查看解析</summary><p>不能。改变的是输入相关的注意力交互，权重存储由网络结构和参数量决定。</p></details></div>
+
+<h3 id="turns">Turning points of LLMs（大语言模型的学习方式演变）</h3>
+
+<div class="importance"><span class="rating">★★★☆☆ · 3/5 理解支撑</span>理由：可区分规模扩大、提示示范、偏好对齐、可验证奖励与调用工具各自解决什么。</div>
+
+<p class="source">资料定位：<a href="../../materials/#lecture-11" data-original="Lecture11/lecture11a.html" data-locator="cell-id=699d7403-6b2c-42eb-be2e-ac012b7bb8e9">lecture11a.html，单元 26–36</a>；<a href="../../materials/#lecture-11" data-original="Lecture11/lecture11b.html" data-locator="cell-id=eb16a7a6-c0ed-43bf-8558-01f14da63689">lecture11b.html，单元 5–5</a></p>
+
+<div class="table-wrap"><table><tr><th>课程中的发展节点</th><th>教学问题与机制</th></tr><tr><td>2018 · ELMo、BERT、GPT-1</td><td>先从大语料学习表示，再为目标任务微调。ELMo 结合双向 LSTM 表示；BERT 以双向上下文预测遮盖词；GPT 从左到右预训练。使用右文的遮盖目标和从左到右续写目标有所区别。</td></tr><tr><td>2020 · GPT-3 与 in-context learning</td><td>在提示里给少量输入／输出示例，新题跟在后面，无需梯度更新。例如示范“红→red，蓝→blue”后问“绿→？”；更换示范会改变条件前缀。</td></tr><tr><td>2022 · InstructGPT 与 RLHF</td><td>先学示范回答，再用人类对候选的排序学奖励模型，最后优化生成策略。监督示范和“哪一个更受偏好”是两种信号，经典三阶段是实例。</td></tr><tr><td>2024–25 · o1、DeepSeek-R1 与 reasoning</td><td>多步问题可通过中间计算提高答题表现。CoT 提示、推理计算时间与按可验证结果训练是不同手段；终答通过检查不自动验证每个中间断言。</td></tr><tr><td>工具型 agents（智能体）</td><td>把模型接到检索、文件、浏览器等工具，通过动作收到新观察，重复直到目标达成。课件举 Deep Research、多轮个人助手、代码编辑测试等例子；真正完成需检查环境的结果。</td></tr></table></div>
+
+<p>规模定律是对参数、数据、算力与损失关系的经验描述。某项“涌现”表现指特定任务和度量下的观察，不能由模型大小单独保证。课件的 2026 年流体方程个案应按来源归属理解：OpenAI 报告用协调的智能体寻找受迫 Navier–Stokes 情形的有限时间奇点证明并提交 Lean 形式化。该报道讨论多智能体搜索和验证，奖励颁发有独立流程。</p>
+
+<p class="source">外部核验 · <a href="https://openai.com/index/navier-stokes-solution/">OpenAI 研究报告，The result / How we found the proof</a>；<a href="https://www.claymath.org/millennium/navier-stokes-equation/">Clay Mathematics Institute，问题定义</a>。</p>
+
+<div class="checkpoint"><p>理解检查 · few-shot 提示与微调都给模型示例，怎样分辨？</p><details class="answer"><summary>查看解析</summary><p>看这次是否用梯度更新参数。提示示例只进入当前上下文；微调用演示样本反向传播，改变权重。</p></details></div>
+
+<p class="chapter-bridge">结构只是计算规则。下一章从四个 token IDs 出发，看训练怎样实际改变这些规则中的权重。</p>
+<h2 id="pretraining">Building a next-token training batch（构造下一词元训练批次）</h2>
+<p class="chapter-guide">一段未经人工标注的文字，怎样同时给模型出三道有标准答案的题？</p>
+<div class="learning-goals">学完可追踪课件的四个词元，从文本整理、错位配对一路算到交叉熵和验证指标。</div>
+
+<h3 id="corpus">Training corpus and model flow（语料与训练流程）</h3>
+
+<div class="importance"><span class="rating">★★★★☆ · 4/5 重要方法</span>理由：数据的来源、混合与划分决定了模型可以学到什么以及验证分数能否解释。</div>
+
+<p class="source">资料定位：<a href="../../materials/#lecture-11" data-original="Lecture11/lecture11b.html" data-locator="cell-id=dfb214d6-33ff-484b-92f5-f6bc85af69a4">lecture11b.html，单元 4–8</a>；<a href="../../materials/#lecture-11" data-original="Lecture11/lecture11b.html" data-locator="cell-id=6b6eac3a-766a-4949-bf69-e6a9b84eb963">lecture11b.html，单元 13–13</a></p>
+
+<p>先指定词表、层数、宽度和注意力等结构，初始化参数。预训练把原始文本中的后一个词元变成标签；目标按每格分类，标签由原文产生，故称自监督。得到能续写的 base LM 后，再用示范、偏好或任务结果后训练为助手。完成预训练本身也可带来上下文学习等任务能力，两阶段的区别在数据和优化目标。</p>
+
+<p>语料整理要决定覆盖哪些语言、领域和代码，过滤损坏或质量不足的内容，识别近重复，按任务目标决定各来源被抽到的频率。先按文档或代码仓库划分训练和验证，再切成窗口。否则同一篇文章相邻且重叠的片段可以同时出现，验证分数包含“见过大半段”的优势。过滤规则需反映预期用法，没有对所有任务都最佳的阈值。</p>
+
+<div class="worked-example"><p>教学示例：用长度 4 的滑窗从 ABCDE 切出 ABCD 和 BCDE。若分别放进训练、验证，验证四字符中三格原样出现在训练窗口；先按文档划分会一并放在同侧。长文须切窗，短文可补齐或拼装，拼装还需约定边界分隔符及是否允许注意力跨文档。</p></div>
+
+<p class="memory-cue">记忆线索 · 先分来源边界，再切局部窗口；出现频率与去重共同决定有效训练分布。</p>
+
+<div class="checkpoint"><p>理解检查 · 把全部语料复制十遍，会得到十倍的独立证据吗？</p><details class="answer"><summary>查看解析</summary><p>不会。采样到某些模式的次数变多，新的语言现象和独立文档却没有增加。</p></details></div>
+
+<h3 id="shifted">Shifted targets, logits and cross-entropy（错位目标、分数与交叉熵）</h3>
+
+<div class="importance"><span class="rating">★★★★★ · 5/5 核心基础</span>理由：输入、标签或归约错一格，就会训练完全不同的任务。</div>
+
+<p class="source">资料定位：<a href="../../materials/#lecture-11" data-original="Lecture11/lecture11b.html" data-locator="cell-id=4b21eae1-1fb6-4a85-a2d7-5f3554f8f7b5">lecture11b.html，单元 7–13</a></p>
+
+<p>给定 T+1 个 token，取前 T 个作输入、后 T 个作标签。课件“I study machine learning”编码为 [40,3920,5662,6832]，得到输入 [40,3920,5662] 和目标 [3920,5662,6832]。首格只允许看到 I，就要预测 study；末格前缀包含 machine，目标是 learning。输出形状 [1,3,151936] 分别是样本数、预测位置、候选词数。</p>
+
+<div class="table-wrap"><table><tr><th>位置</th><th>模型可见的前缀</th><th>本位置监督的 ID</th></tr><tr><td>1</td><td>40（I）</td><td>3920（study）</td></tr><tr><td>2</td><td>40, 3920（I study）</td><td>5662（machine）</td></tr><tr><td>3</td><td>40, 3920, 5662（I study machine）</td><td>6832（learning）</td></tr></table></div>
+
+<div class="math-display"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>p</mi><mi>θ</mi></msub><mo stretchy="false" form="prefix">(</mo><msub><mi>y</mi><mrow><mi>b</mi><mi>t</mi></mrow></msub><mo>=</mo><mi>v</mi><mo>∣</mo><msub><mi>x</mi><mrow><mi>b</mi><mo>,</mo><mn>1</mn><mo>:</mo><mi>t</mi></mrow></msub><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mfrac><mrow><mrow><mi mathvariant="normal">exp</mi><mo>⁡</mo></mrow><msub><mi>z</mi><mrow><mi>b</mi><mi>t</mi><mi>v</mi></mrow></msub></mrow><mrow><munderover><mo>∑</mo><mrow><mi>j</mi><mo>=</mo><mn>0</mn></mrow><mrow><mi>V</mi><mo>−</mo><mn>1</mn></mrow></munderover><mrow><mi mathvariant="normal">exp</mi><mo>⁡</mo></mrow><msub><mi>z</mi><mrow><mi>b</mi><mi>t</mi><mi>j</mi></mrow></msub></mrow></mfrac><mo>,</mo><mspace width="2.0em"></mspace><mi>ℒ</mi><mo>=</mo><mi>−</mi><mfrac><mn>1</mn><mrow><mo stretchy="false" form="prefix">|</mo><mi>ℐ</mi><mo stretchy="false" form="prefix">|</mo></mrow></mfrac><munder><mo>∑</mo><mrow><mo stretchy="false" form="prefix">(</mo><mi>b</mi><mo>,</mo><mi>t</mi><mo stretchy="false" form="postfix">)</mo><mo>∈</mo><mi>ℐ</mi></mrow></munder><mrow><mi mathvariant="normal">log</mi><mo>⁡</mo></mrow><msub><mi>p</mi><mi>θ</mi></msub><mo stretchy="false" form="prefix">(</mo><msub><mi>y</mi><mrow><mi>b</mi><mi>t</mi></mrow></msub><mo>∣</mo><msub><mi>x</mi><mrow><mi>b</mi><mo>,</mo><mn>1</mn><mo>:</mo><mi>t</mi></mrow></msub><mo stretchy="false" form="postfix">)</mo></mrow></semantics></math></div>
+
+<p>logits 是每个候选的未归一化分数 z。Softmax 将它们变成概率，交叉熵挑出观测标签的那一项并取负对数。Ⅰ 表示有效位置集合，无填充时其大小为 B×T。把 [1,3,V] 展成 [3,V]、标签变成 [3] 送入 cross_entropy，ignore_index=−100 可排除已标记的 padding；原例记录损失为 4.9678。算损失时直接给 logits，函数内部已处理归一化。</p>
+
+<div class="worked-example"><p>若两个位置的真实标签分别只得到 0.8 和 0.1，逐格损失为 0.223、2.303，平均约 1.263。一个无效补齐格不该把分母增到 3。训练最小化此平均，因为序列概率是逐格概率的乘积，取 log 后化成求和；升高原序列似然对应降低负对数。</p></div>
+
+<p class="memory-cue">记忆线索 · 输入和目标错一格，Softmax 沿词表，平均沿有效预测位置。</p>
+
+<div class="checkpoint"><p>理解检查 · 若模型在输入的第一格直接学复制 ID 40，是否完成了该格任务？</p><details class="answer"><summary>查看解析</summary><p>未完成。第一格的有效前缀止于 40，但标准答案是下一词元 3920。检查标签切片与预测索引。</p></details></div>
+
+<h3 id="teacher">Teacher forcing and monitoring（教师强制与验证监测）</h3>
+
+<div class="importance"><span class="rating">★★★★☆ · 4/5 重要方法</span>理由：训练看真实前缀、生成依赖自己的输出，这决定并行机会和评估方式。</div>
+
+<p class="source">资料定位：<a href="../../materials/#lecture-11" data-original="Lecture11/lecture11b.html" data-locator="cell-id=1f29d069-ba37-41cc-9c81-8a1efa740364">lecture11b.html，单元 9–13</a></p>
+
+<p>Teacher forcing（教师强制）让每个位置条件于语料中实际存在的前缀，即便模型在前一格猜错，下一格仍读真实词。整段已知，因果遮罩使各位置可在一次前向传播中并行训练。然后反向传播计算参数梯度，优化器更新。验证集只前向评估，是检查对未用来更新的文本的预测。</p>
+
+<p>训练与验证损失一起降，可能学到了可迁移模式；训练降而验证升，检查过拟合或数据分布差异；同时平坦则检查优化、实现与配置；突然爆高或非有限，检查特定批次、更新步幅和数值稳定性。文本样例补充说明行为，单段流畅输出不能替代独立验证集。</p>
+
+<div class="worked-example"><p>采用自然对数，若全体有效位置的平均负对数为 ln 4，则 PPL=4。若某位置预测错，训练下一格仍用真词，生成下一格却会条件于刚采出的错词，因此两种运行的后续轨迹可能分离。</p></div>
+
+<p class="memory-cue">记忆线索 · 训练时老师把真实前缀摆好，推理时上一词要由模型自己补上。</p>
+
+<div class="checkpoint"><p>理解检查 · 两个不同分词器在同一批原文上得到 PPL 5 和 6，足以断言第一个语言模型更好吗？</p><details class="answer"><summary>查看解析</summary><p>不足。两者计分单位和 token 数都可能不同，需要定义可比的单位和上下文条件。</p></details></div>
+
+<h3 id="scaling">Scaling, resources and checkpoints（规模、资源与检查点）</h3>
+
+<div class="importance"><span class="rating">★★★★☆ · 4/5 重要方法</span>理由：分清算力、显存、数据量及优化状态，才能解释实验成本或恢复训练。</div>
+
+<p class="source">资料定位：<a href="../../materials/#lecture-11" data-original="Lecture11/lecture11a.html" data-locator="cell-id=699d7403-6b2c-42eb-be2e-ac012b7bb8e9">lecture11a.html，单元 26–28</a>；<a href="../../materials/#lecture-11" data-original="Lecture11/lecture11b.html" data-locator="cell-id=eb16a7a6-c0ed-43bf-8558-01f14da63689">lecture11b.html，单元 5–5</a>；<a href="../../materials/#lecture-11" data-original="Lecture11/lecture11b.html" data-locator="cell-id=6b6eac3a-766a-4949-bf69-e6a9b84eb963">lecture11b.html，单元 13–13</a></p>
+
+<p>固定算力预算时，增加参数会提高每个 token 的代价，增加训练 token 也会耗费算力；两者需要平衡。Chinchilla 是课件举的计算最优分配研究。混合精度减少部分数值的字节和运算成本；梯度累积把多个小批梯度合成一次更新；activation checkpointing 少存中间激活、反向时重算；多设备分布式分摊工作但要传输数据。它们各自针对不同瓶颈。</p>
+
+<div class="worked-example"><p>课件以 Olmo 3 的 7B、32B 模型家族说明从数据到中间 checkpoint 的可追踪性。按“1,024 张 H100 全程 56 天、每卡时 2 美元”的满配假设，56×24×1,024×2=2,752,512 美元，约 275 万。课件又列早期 5.5T token 阶段约 9.5 天只用 512 卡，随后约 35 天用 1,024 卡，并以约 47 天预训练、9 天后训练概括。因此满配估算不能当作实付账单。</p></div>
+
+<p>用已训模型需要权重、词表／分词器、结构配置和训练元数据。恢复同一优化进程还须优化器、学习率调度器及相关执行状态，例如当前步、随机数状态。仅载入最终权重足以继续预测，不能自动恢复动量和学习率进度。</p>
+
+<p class="memory-cue">记忆线索 · 模型文件告诉你现在怎样预测，训练检查点还须说明下一次怎样更新。</p>
+
+<div class="checkpoint"><p>理解检查 · 若显存不够保存所有中间激活，但允许训练稍慢，应考虑哪种方法？</p><details class="answer"><summary>查看解析</summary><p>激活检查点可用反向重算换显存。梯度累积则针对单次可装的小批量，是另一种取舍。</p></details></div>
+
+<p class="chapter-bridge">从续写器到助手，需要明确什么样的回答算“更好”。下一章分别用示范、偏好对和可验证结果建立这个标准。</p>
+<h2 id="post-training">Demonstrations, preferences and rewards（示范、偏好与奖励）</h2>
+<p class="chapter-guide">同一道题，可以给标准解、让人选优，也可以让检查器判对错。这三种反馈各怎样改变策略？</p>
+<div class="learning-goals">学完可手算一对 DPO 的相对偏好、四个回答的 GRPO 优势，并为给定数据选择可解释的训练办法。</div>
+
+<h3 id="sft">Supervised fine-tuning（监督微调，SFT）</h3>
+
+<div class="importance"><span class="rating">★★★★★ · 5/5 核心基础</span>理由：示范的目标位置与教师强制是理解后训练的起点。</div>
+
+<p class="source">资料定位：<a href="../../materials/#lecture-11" data-original="Lecture11/lecture11a.html" data-locator="cell-id=30e07a5d-889a-4597-a20d-55c96a3e41bd">lecture11a.html，单元 29–30</a>；<a href="../../materials/#lecture-11" data-original="Lecture11/lecture11b.html" data-locator="cell-id=4b6a8e02-f3fa-454d-9add-d01752d4ce06">lecture11b.html，单元 14–15</a>；<a href="../../materials/#lecture-11" data-original="Lecture11/lecture11b.html" data-locator="cell-id=7c54023f-c7d6-4699-86a6-094cc5482b41">lecture11b.html，单元 18–18</a></p>
+
+<p>用一条提示 q 加上示范答复 y 组成训练样本。q 含系统指令、用户题目和会话历史；对每个助手词元，用示范的前面部分作上下文，最大化真实下一个回答词元的概率。response-only 设置把非目标位置的损失遮掉，但提示仍在注意力可见范围。多轮时可据训练方案标出多个助手回合。</p>
+
+<div class="math-display"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>ℒ</mi><mrow><mi mathvariant="normal">S</mi><mi mathvariant="normal">F</mi><mi mathvariant="normal">T</mi></mrow></msub><mo>=</mo><mi>−</mi><msub><mi>𝔼</mi><mrow><mo stretchy="false" form="prefix">(</mo><mi>q</mi><mo>,</mo><mi>y</mi><mo stretchy="false" form="postfix">)</mo></mrow></msub><munderover><mo>∑</mo><mrow><mi>t</mi><mo>=</mo><mn>1</mn></mrow><mrow><mo stretchy="false" form="prefix">|</mo><mi>y</mi><mo stretchy="false" form="prefix">|</mo></mrow></munderover><mrow><mi mathvariant="normal">log</mi><mo>⁡</mo></mrow><msub><mi>π</mi><mi>θ</mi></msub><mo stretchy="false" form="prefix">(</mo><msub><mi>y</mi><mi>t</mi></msub><mo>∣</mo><mi>q</mi><mo>,</mo><msub><mi>y</mi><mrow><mo>&lt;</mo><mi>t</mi></mrow></msub><mo stretchy="false" form="postfix">)</mo></mrow></semantics></math></div>
+
+<div class="worked-example"><p>教学示例：用户问“2+3=？”示范回答为“答案 / 5”两个词元。取两次损失：给定题目预测“答案”，再给定题目和示范“答案”预测“5”。无需因为模型第一次猜成“结果”而改变第二个训练输入。增加不同表述的正确示范能扩展模仿覆盖；错误示范也会被模仿。</p></div>
+
+<p class="memory-cue">记忆线索 · 提示给条件，选定的示范回答位置给监督。</p>
+
+<div class="checkpoint"><p>理解检查 · 把提示位置的 loss 标签设为 −100，是不是也要禁止模型关注提示？</p><details class="answer"><summary>查看解析</summary><p>不需要。屏蔽损失仅排除这些预测目标；回答仍须从提示取信息。</p></details></div>
+
+<h3 id="preference">Direct preference optimization（直接偏好优化，DPO）</h3>
+
+<div class="importance"><span class="rating">★★★★☆ · 4/5 重要方法</span>理由：只拿到好坏排序时，可以在同一提示下直接比较两条回答。</div>
+
+<p class="source">资料定位：<a href="../../materials/#lecture-11" data-original="Lecture11/lecture11b.html" data-locator="cell-id=74d32297-38ff-4da1-acc2-5839d950c61a">lecture11b.html，单元 15–16</a>；<a href="../../materials/#lecture-11" data-original="Lecture11/lecture11b.html" data-locator="cell-id=7c54023f-c7d6-4699-86a6-094cc5482b41">lecture11b.html，单元 18–18</a></p>
+
+<p>对同一个 q 有偏好回答 y⁺ 和落选回答 y⁻。比较当前策略相对固定参考策略，分别把两者概率提高了多少，再奖励对偏好答案的相对提升。一个序列的 log 概率是其各回答词元 log 概率之和；参考策略提供比较基准。常规离线 DPO 用准备好的成对数据，无须在每次更新时抽新回答或单独拟合奖励模型。</p>
+
+<div class="math-display"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>s</mi><mi>θ</mi></msub><mo stretchy="false" form="prefix">(</mo><mi>y</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mrow><mi mathvariant="normal">log</mi><mo>⁡</mo></mrow><mfrac><mrow><msub><mi>π</mi><mi>θ</mi></msub><mo stretchy="false" form="prefix">(</mo><mi>y</mi><mo>∣</mo><mi>q</mi><mo stretchy="false" form="postfix">)</mo></mrow><mrow><msub><mi>π</mi><mrow><mi mathvariant="normal">r</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">f</mi></mrow></msub><mo stretchy="false" form="prefix">(</mo><mi>y</mi><mo>∣</mo><mi>q</mi><mo stretchy="false" form="postfix">)</mo></mrow></mfrac><mo>,</mo><mspace width="2.0em"></mspace><mi>ℓ</mi><mo>=</mo><mi>−</mi><mrow><mi mathvariant="normal">log</mi><mo>⁡</mo></mrow><mi>σ</mi><mspace width="-0.167em"></mspace><mrow><mo stretchy="true" form="prefix">(</mo><mi>α</mi><mo stretchy="false" form="prefix">[</mo><msub><mi>s</mi><mi>θ</mi></msub><mo stretchy="false" form="prefix">(</mo><msup><mi>y</mi><mo>+</mo></msup><mo stretchy="false" form="postfix">)</mo><mo>−</mo><msub><mi>s</mi><mi>θ</mi></msub><mo stretchy="false" form="prefix">(</mo><msup><mi>y</mi><mo>−</mo></msup><mo stretchy="false" form="postfix">)</mo><mo stretchy="false" form="postfix">]</mo><mo stretchy="true" form="postfix">)</mo></mrow></mrow></semantics></math></div>
+
+<p>σ 是将实数映射到 0 至 1 的 sigmoid，α 是正的比例系数。若偏好回答相对参考的概率倍率是 2，落选是 1，取 α=1，则差是 ln 2，sigmoid 后为 2/3，损失约 0.405；两者倍率相同则为 −ln(1/2)≈0.693。优化器偏爱前者。低质量或偏一边的配对会把模型引向不同的评分标准。</p>
+
+<p class="memory-cue">记忆线索 · DPO 关注同一题的两份答案，相对参考谁提高得更多。</p>
+
+<div class="checkpoint"><p>理解检查 · 两份回答相对参考的概率都变为一半，偏好差改变了吗？</p><details class="answer"><summary>查看解析</summary><p>两边都增加相同的 ln(1/2)，相减为零，单凭这对的差值看不出偏向。</p></details></div>
+
+<h3 id="policy">Reward-based reinforcement learning（按结果进行策略优化）</h3>
+
+<div class="importance"><span class="rating">★★★★★ · 5/5 核心基础</span>理由：生成答案本身变成训练数据，可用不可导的检查器以及不同的反馈源。</div>
+
+<p class="source">资料定位：<a href="../../materials/#lecture-11" data-original="Lecture11/lecture11a.html" data-locator="cell-id=30e07a5d-889a-4597-a20d-55c96a3e41bd">lecture11a.html，单元 29–32</a>；<a href="../../materials/#lecture-11" data-original="Lecture11/lecture11b.html" data-locator="cell-id=aa50ed3e-4082-4b23-9565-d436b4680abe">lecture11b.html，单元 16–18</a></p>
+
+<p>把提示加已生成前缀视为 state（状态），下一个 token 是 action（动作），模型给各动作的概率就是 policy（策略）。一整条回答是 trajectory（轨迹），奖励函数 R 对终答或中间步骤评分。在线 RL 从当前或近期策略采样，与模仿固定示范不同。目标是提高平均奖励，单次更新只看有限样本，未必马上改好所有题。</p>
+
+<div class="math-display"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>J</mi><mo stretchy="false" form="prefix">(</mo><mi>θ</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><msub><mi>𝔼</mi><mrow><mi>q</mi><mo>,</mo><mi>o</mi><mo>∼</mo><msub><mi>π</mi><mi>θ</mi></msub></mrow></msub><mo stretchy="false" form="prefix">[</mo><mi>R</mi><mo stretchy="false" form="prefix">(</mo><mi>q</mi><mo>,</mo><mi>o</mi><mo stretchy="false" form="postfix">)</mo><mo stretchy="false" form="postfix">]</mo><mo>,</mo><mspace width="2.0em"></mspace><msub><mi>∇</mi><mi>θ</mi></msub><mi>J</mi><mo>=</mo><mi>𝔼</mi><mspace width="-0.167em"></mspace><mrow><mo stretchy="true" form="prefix">[</mo><mi>R</mi><mo stretchy="false" form="prefix">(</mo><mi>q</mi><mo>,</mo><mi>o</mi><mo stretchy="false" form="postfix">)</mo><munder><mo>∑</mo><mi>t</mi></munder><msub><mi>∇</mi><mi>θ</mi></msub><mi mathvariant="normal">log</mi><msub><mi>π</mi><mi>θ</mi></msub><mo stretchy="false" form="prefix">(</mo><msub><mi>o</mi><mi>t</mi></msub><mo>∣</mo><mi>q</mi><mo>,</mo><msub><mi>o</mi><mrow><mo>&lt;</mo><mi>t</mi></mrow></msub><mo stretchy="false" form="postfix">)</mo><mo stretchy="true" form="postfix">]</mo></mrow></mrow></semantics></math></div>
+
+<p>教学推导：固定 q，把期望写成各可能回答的概率乘奖励之和。奖励固定，求导只需对概率求导；利用 ∇p=p∇log p，把概率移到期望里。又因为序列概率是逐格概率的乘积，log 后一项拆成各步之和。这样只对模型算梯度，无须对“单元测试通过=1”求导。减去合适的基线用相对好坏减小信号波动。</p>
+
+<p>RLHF 说的是反馈源为人类，经典实现从偏好学奖励模型再做 RL；RLAIF 由 AI 评价，RLVR 由可验证结果（算术或测试等）给奖励。PPO、GRPO 指优化方法。格式和正确性分开打分时，比例决定系统倾向；只对最终结果打勾不能验证中间步骤。</p>
+
+<div class="worked-example"><p>教学示例：同一题两种回答概率各 1/2，检查器只给一条 1 分，另一条 0 分。当前期望得分 1/2；把正确回答概率提至 3/4，期望升为 3/4。检查器只须识别结果。</p></div>
+
+<p class="memory-cue">记忆线索 · 奖励说明抽到的回答值多少，梯度作用在“抽到它的概率”上。</p>
+
+<div class="checkpoint"><p>理解检查 · 用 AI 奖励模型给分再用 GRPO 更新，两种名称是否矛盾？</p><details class="answer"><summary>查看解析</summary><p>没有。前者描述评价者，后者描述用这些分数调整策略的算法。</p></details></div>
+
+<h3 id="grpo">Group Relative Policy Optimization（组相对策略优化，GRPO）</h3>
+
+<div class="importance"><span class="rating">★★★★★ · 5/5 核心基础</span>理由：分清同题标准化、采样快照和参考策略，才能解释奖励如何变成更新方向。</div>
+
+<p class="source">资料定位：<a href="../../materials/#lecture-11" data-original="Lecture11/lecture11b.html" data-locator="cell-id=aa50ed3e-4082-4b23-9565-d436b4680abe">lecture11b.html，单元 16–18</a></p>
+
+<p>针对同一个 q，由 rollout 快照 πold 抽 G&gt;1 个候选，逐个评分。用本题组的平均奖励作基线，除以组标准差加一个小正数。高于本组均值的回答有正优势，低于均值的为负。这是用同题的其他样本作比较，无需另训价值 critic。仅有终局奖励的版本把同一优势分给该回答每个 token；求策略梯度时视优势为固定量。</p>
+
+<div class="math-display"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>μ</mi><mi>q</mi></msub><mo>=</mo><mfrac><mn>1</mn><mi>G</mi></mfrac><munderover><mo>∑</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mi>G</mi></munderover><msub><mi>R</mi><mi>i</mi></msub><mo>,</mo><mspace width="1.0em"></mspace><msub><mi>σ</mi><mi>q</mi></msub><mo>=</mo><msqrt><mrow><mfrac><mn>1</mn><mi>G</mi></mfrac><munder><mo>∑</mo><mi>i</mi></munder><mo stretchy="false" form="prefix">(</mo><msub><mi>R</mi><mi>i</mi></msub><mo>−</mo><msub><mi>μ</mi><mi>q</mi></msub><msup><mo stretchy="false" form="postfix">)</mo><mn>2</mn></msup></mrow></msqrt><mo>,</mo><mspace width="1.0em"></mspace><msub><mover><mi>A</mi><mo accent="true">̂</mo></mover><mi>i</mi></msub><mo>=</mo><mfrac><mrow><msub><mi>R</mi><mi>i</mi></msub><mo>−</mo><msub><mi>μ</mi><mi>q</mi></msub></mrow><mrow><msub><mi>σ</mi><mi>q</mi></msub><mo>+</mo><mi>ϵ</mi></mrow></mfrac></mrow></semantics></math></div>
+
+<div class="worked-example"><p>原例四个奖励 (1,0,0,0)，均值 1/4。按总体标准差，四项平方偏差为 9/16、1/16、1/16、1/16，平均 3/16，开根得 √3/4。忽略稳定用 ε，优势是 (√3,−1/√3,−1/√3,−1/√3)，约 (1.732,−0.577,−0.577,−0.577)。若全为 0 或全为 1，分子全零，加 ε 后仍全零；该组没有奖励对比。若改用样本标准差则数值另计。</p></div>
+
+<p>当前策略 πθ 接受更新。用于采样的 πold 在这批更新中固定，其作用是形成“当前策略对同一抽样动作的概率 / 抽样旧策略概率”的比率，衡量策略移动。另一份 πref 作为 KL 约束的锚点，控制与参考行为的偏离。相对奖励、重要性比率、KL 基线分别在回答三个不同的问题。课程列的是组内优势计算及对象角色，未给出完整剪裁损失的展开式。</p>
+
+<p class="memory-cue">记忆线索 · 比较同题回答，用旧策略解释采样来源，用参考策略衡量偏离。</p>
+
+<div class="checkpoint"><p>理解检查 · 一道简单题 4 答全对、一道难题 4 答全错，应把 8 个奖励一起标准化吗？</p><details class="answer"><summary>查看解析</summary><p>该教学版本按同提示分组。两题各自都没有相对差异；跨题混合反而会把题目难易误当成同一问题上回答的好坏。</p></details></div>
+
+<h3 id="recipe">Post-training recipes（按可得反馈选择训练路线）</h3>
+
+<div class="importance"><span class="rating">★★★★☆ · 4/5 重要方法</span>理由：数据形态、生成预算及独立评测共同限制了可行训练方法。</div>
+
+<p class="source">资料定位：<a href="../../materials/#lecture-11" data-original="Lecture11/lecture11b.html" data-locator="cell-id=74d32297-38ff-4da1-acc2-5839d950c61a">lecture11b.html，单元 15–18</a></p>
+
+<div class="table-wrap"><table><tr><th>手头资源</th><th>合适的初始路线</th><th>怎样检查效果</th></tr><tr><td>正确且多样的示范</td><td>SFT，然后视需要补偏好优化</td><td>留出题型、格式和一般能力</td></tr><tr><td>便于比较、难以写理想答案</td><td>离线 DPO，或先学奖励再做 RL</td><td>评价者一致性、配对覆盖、参考模型</td></tr><tr><td>成功能自动验、生成负担可承担</td><td>base 或 SFT 后进行在线奖励优化</td><td>检查器漏洞、未见测试、探索和生成开销</td></tr><tr><td>可从教师或策略抽许多答案</td><td>筛出好答案再 SFT，可接 RL</td><td>筛选丢失的多样性、教师与采样成本</td></tr></table></div>
+
+<p>课程路线可交错：RL 产生成功轨迹供下一轮 SFT，示范还能保留窄奖励没有覆盖的行为。全参数和参数高效微调是“更新哪些参数”的另一条选择轴。比较方案时先定义独立评测，再预算标注、采样、教师推理、奖励评估和训练开销。</p>
+
+<div class="checkpoint"><p>理解检查 · 只有一次性的偏好对，且无法支付反复生成候选，哪种方法最直接？</p><details class="answer"><summary>查看解析</summary><p>可从标准离线 DPO 起步；它消费现有数据对，更新无需实时 rollout。前提是配对确实代表目标偏好。</p></details></div>
+
+<p class="chapter-bridge">训练结束后权重通常固定。下一章看同一策略如何因解码规则、检索证据或工具观察不同而给出不同输出。</p>
+<h2 id="inference">From logits to generated text（从分数生成文本）</h2>
+<p class="chapter-guide">模型给的是一整排分数，用户看到的却是一句话。中间哪几步会改变输出，哪些只是节省重复计算？</p>
+<div class="learning-goals">学完可操作四种解码法，跟踪第一个与最后一个输出词元，并解释缓存增长的代价。</div>
+
+<h3 id="serialization">Chat templates and generation loop（对话模板与生成循环）</h3>
+
+<div class="importance"><span class="rating">★★★★☆ · 4/5 重要方法</span>理由：模板、截取和结束符决定模型真正看到了什么，以及程序应返回哪一段。</div>
+
+<p class="source">资料定位：<a href="../../materials/#lecture-11" data-original="Lecture11/lecture11b.html" data-locator="cell-id=e81fc5ea-751c-4fba-a094-ec1a26e056a3">lecture11b.html，单元 19–25</a></p>
+
+<p>推理通常只做前向计算，不再反向传播或更新参数。应用先把角色、消息边界、问题与可选证据序列化为模型约定的 chat template（对话模板）。例程 apply_chat_template 加上助手起始标记；tokenizer 将文本编码为 IDs。模型给末位置后一词的概率，解码算法选一个，追加到前缀，遇到 EOS 或达到新 token 预算就停止。整条回复的概率仍是条件概率的乘积。</p>
+
+<div class="math-display"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>π</mi><mi>θ</mi></msub><mo stretchy="false" form="prefix">(</mo><msub><mi>y</mi><mrow><mn>1</mn><mo>:</mo><mi>T</mi></mrow></msub><mo>∣</mo><mi>q</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><munderover><mo>∏</mo><mrow><mi>t</mi><mo>=</mo><mn>1</mn></mrow><mi>T</mi></munderover><msub><mi>π</mi><mi>θ</mi></msub><mo stretchy="false" form="prefix">(</mo><msub><mi>y</mi><mi>t</mi></msub><mo>∣</mo><mi>q</mi><mo>,</mo><msub><mi>y</mi><mrow><mo>&lt;</mo><mi>t</mi></mrow></msub><mo stretchy="false" form="postfix">)</mo></mrow></semantics></math></div>
+
+<p>源码 my_generate 按输入长度切掉 generate 返回序列中的原提示，解码剩余词元；max_new_tokens=512 是新增预算。样例开关 enable_thinking 改模板并观察输出，所问 DeepSeek-R1 的生成描述可能含明显错误，不能当作产品资料。下面的 simple_generate 只支持一个样本，用最后位置的 softmax、多项抽样、EOS 检查和 KV 缓存循环，示例上限 100。其代码在恰好达到预算且最后一个非 EOS 时仍多做一次未被消费的前向，逻辑上可省。</p>
+
+<div class="worked-example"><p>教学示例：提示是 8 个词元，模型先后生成 A、EOS，则新增序列长 2。若保留输入，解码会重复用户问题；仅返回后 2 个并跳过特殊符号，显示 A。</p></div>
+
+<p class="memory-cue">记忆线索 · 模板生成模型的输入，停止条件限制输出，二者都不更新权重。</p>
+
+<div class="checkpoint"><p>理解检查 · 生成预算已满且最后一个词元不是 EOS，还有必要额外调用一次模型来“显示”它吗？</p><details class="answer"><summary>查看解析</summary><p>无需。已选出的 token 可以直接解码显示；只有需要预测下一个词元时才需再前向。</p></details></div>
+
+<h3 id="decoding">Greedy, temperature, top-k and top-p（四种解码方法）</h3>
+
+<div class="importance"><span class="rating">★★★★★ · 5/5 核心基础</span>理由：局部选择、分布锐度和候选集合直接控制复现性与多样性。</div>
+
+<p class="source">资料定位：<a href="../../materials/#lecture-11" data-original="Lecture11/lecture11b.html" data-locator="cell-id=1e78d7a8-3418-410d-87b2-9f988ba0f3e0">lecture11b.html，单元 21–21</a>；<a href="../../materials/#lecture-11" data-original="Lecture11/lecture11b.html" data-locator="cell-id=19c9c837-5724-4db9-b1e3-c1b5d6392825">lecture11b.html，单元 24–25</a></p>
+
+<div class="importance"><span class="rating">★★★★☆ · 4/5 重要方法</span><strong>Greedy decoding（贪心解码）</strong>理由：局部最大概率与序列最大概率的区别可由两步反例检验。</div>
+
+<p>greedy（贪心）每一步取最大 logit，对固定前缀选择局部最可能词。课件反例：第一步 A=0.6、B=0.4，走 A 后最佳第二步仅 0.5，完整概率 0.30；走 B 后最佳为 0.95，完整概率 0.38。即便只看固定两步，局部最优也可能错过概率更大的全句。高序列概率本身也不能担保事实正确。</p>
+
+<div class="math-display"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>p</mi><mi>τ</mi></msub><mo stretchy="false" form="prefix">(</mo><mi>v</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mfrac><mrow><mrow><mi mathvariant="normal">exp</mi><mo>⁡</mo></mrow><mo stretchy="false" form="prefix">(</mo><msub><mi>z</mi><mi>v</mi></msub><mi>/</mi><mi>τ</mi><mo stretchy="false" form="postfix">)</mo></mrow><mrow><munder><mo>∑</mo><mi>j</mi></munder><mrow><mi mathvariant="normal">exp</mi><mo>⁡</mo></mrow><mo stretchy="false" form="prefix">(</mo><msub><mi>z</mi><mi>j</mi></msub><mi>/</mi><mi>τ</mi><mo stretchy="false" form="postfix">)</mo></mrow></mfrac><mo>,</mo><mspace width="2.0em"></mspace><mi>τ</mi><mo>&gt;</mo><mn>0</mn></mrow></semantics></math></div>
+
+<div class="importance"><span class="rating">★★★★☆ · 4/5 重要方法</span><strong>Temperature sampling（温度采样）</strong>理由：通过缩放分数控制概率集中程度，仍可保留整个候选集。</div>
+
+<p>温度缩放先除分数再 Softmax。τ&lt;1 时拉开分数差、更集中；τ&gt;1 会压平；τ=1 保持原分布。若原概率 0.8、0.2，赔率为 4；温度 ½ 会把赔率平方至 16，首项概率变 16/17。程序中温度零通常走贪心分支；不能除零，有并列最大项时还要指定打破平局规则。</p>
+
+<div class="importance"><span class="rating">★★★★☆ · 4/5 重要方法</span><strong>Top-k sampling（固定数量截断）</strong>理由：掌握固定候选数及重新归一化，才能判断过滤后的抽样概率。</div>
+
+<div class="importance"><span class="rating">★★★★☆ · 4/5 重要方法</span><strong>Nucleus sampling（核采样）</strong>理由：累计概率阈值决定动态候选数，越过阈值的边界项也须保留。</div>
+
+<p>Top-k 先按概率排序，留 k 项并重新归一；top-p（nucleus sampling，核采样）留从高到低累积质量第一次达到 p 的最短前缀，务必包含越过阈值的一项。随机抽样只从处理后的集合进行。</p>
+
+<div class="worked-example"><p>原课件候选概率 (0.40,0.30,0.15,0.10,0.05)。greedy 取第一项；k=2 保留前两项，总和 0.70，变成 (4/7,3/7)。单用 p=0.8，前两项仅 0.70，加入第三项至 0.85，得到 (8/17,6/17,3/17)。若先 k=3 再做 p=0.8，前两项在新分布已占 14/17≈0.824，所以只保留两项。参数相同而操作顺序不同，结果会变。</p></div>
+
+<p class="memory-cue">记忆线索 · 温度改相对概率，top-k 固定数量，top-p 固定需覆盖的最低概率质量。</p>
+
+<div class="checkpoint"><p>理解检查 · 候选概率变成 (0.91,0.04,0.03,0.02)，top-p=0.8 与 top-k=2 各留几项？</p><details class="answer"><summary>查看解析</summary><p>top-p 仅第一项已达到阈值；top-k 仍保留两项。前者的候选数随原分布集中程度变化。</p></details></div>
+
+<h3 id="cache">Prefill, decode and KV caching（提示预填、逐词生成与键值缓存）</h3>
+
+<div class="importance"><span class="rating">★★★★★ · 5/5 核心基础</span>理由：正确区分已显示与已进入缓存的 token，才能推导调用次数和复杂度。</div>
+
+<p class="source">资料定位：<a href="../../materials/#lecture-11" data-original="Lecture11/lecture11a.html" data-locator="cell-id=9a64b255-3c75-4b03-97d7-7285f1ec63e9">lecture11a.html，单元 42–44</a>；<a href="../../materials/#lecture-11" data-original="Lecture11/lecture11b.html" data-locator="cell-id=7b86ed21-77d4-4d5b-8f11-2dc3319bcc35">lecture11b.html，单元 22–25</a></p>
+
+<p>prefill（预填）把整个提示一次送入模型，各层保存已有位置的 K 和 V，最后一格输出第一枚生成词元的分数。选出 A 并显示时，缓存还只含提示。下一次 decode 才把 A 连同其正确位置送入，算出它的新 K/V、追加缓存，用当前查询读取所有历史键值，得到第二枚词元。普通逐词生成 N≥1 个词元，最少一次预填及 N−1 次后续调用。</p>
+
+<div class="math-display"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>K</mi><mrow><mn>1</mn><mo>:</mo><mi>S</mi></mrow></msub><mo>=</mo><mo stretchy="false" form="prefix">[</mo><msub><mi>K</mi><mrow><mn>1</mn><mo>:</mo><mi>S</mi><mo>−</mo><mn>1</mn></mrow></msub><mo>;</mo><msub><mi>k</mi><mi>S</mi></msub><mo stretchy="false" form="postfix">]</mo><mo>,</mo><mspace width="1.0em"></mspace><msub><mi>V</mi><mrow><mn>1</mn><mo>:</mo><mi>S</mi></mrow></msub><mo>=</mo><mo stretchy="false" form="prefix">[</mo><msub><mi>V</mi><mrow><mn>1</mn><mo>:</mo><mi>S</mi><mo>−</mo><mn>1</mn></mrow></msub><mo>;</mo><msub><mi>v</mi><mi>S</mi></msub><mo stretchy="false" form="postfix">]</mo><mo>,</mo><mspace width="1.0em"></mspace><msub><mi>h</mi><mi>S</mi></msub><mo>=</mo><mrow><mi mathvariant="normal">s</mi><mi mathvariant="normal">o</mi><mi mathvariant="normal">f</mi><mi mathvariant="normal">t</mi><mi mathvariant="normal">m</mi><mi mathvariant="normal">a</mi><mi mathvariant="normal">x</mi></mrow><mspace width="-0.167em"></mspace><mrow><mo stretchy="true" form="prefix">(</mo><mfrac><mrow><msub><mi>q</mi><mi>S</mi></msub><msubsup><mi>K</mi><mrow><mn>1</mn><mo>:</mo><mi>S</mi></mrow><mi>⊤</mi></msubsup></mrow><msqrt><msub><mi>d</mi><mi>k</mi></msub></msqrt></mfrac><mo stretchy="true" form="postfix">)</mo></mrow><msub><mi>V</mi><mrow><mn>1</mn><mo>:</mo><mi>S</mi></mrow></msub></mrow></semantics></math></div>
+
+<figure><div class="figure-scroll" style="--figure-min-width: 520px" tabindex="0" aria-label="显示出来与存入键值缓存的时机"><img style="width:100%" src="../../assets/notes/11/cache.svg" alt="显示出来与存入键值缓存的时机"></div><figcaption>教学示意图 · 依据 lecture11b.html 单元 22–25 绘制。逐行比对输入、缓存和当次输出，上一行刚抽出的 A 直到下一行才进入缓存。（窄屏可横向查看。）</figcaption></figure>
+
+<p>过去位置的表示不能看未来，追加新词不会改写历史表示，因此同一模型、相同前缀和位置约定下可复用。过去的 Q 只用于产生过去输出，现在只需当前 Q。若有填充、滑窗、一次补多个新 token 或其他约束，仍需正确的遮罩和位置。</p>
+
+<div class="worked-example"><p>教学示例：提示长度 3，要输出两词 A、B。预填处理三格，末位置预测 A。解码调用用 A 的第 4 格查询与现有 3 个及它自己的 1 个键交互，预测 B。若此处停止，缓存长 4，屏幕上的提示加输出却有 5 格。每层每头键和对应值都按位置增长。</p></div>
+
+<p>预填全注意力约作 S² 个位置配对。一次带缓存的单词解码只需要新查询对 S 个键，注意力部分随 S 线性增长。整个续写多步仍会累积出二次增长，且每步还有投影与 MLP 成本。缓存用显存换去历史重算，不能令长上下文免费。</p>
+
+<p class="memory-cue">记忆线索 · 缓存记的是已经送入每一层的词元，下一枚刚抽到的词先显示、再按需送入。</p>
+
+<div class="checkpoint"><p>理解检查 · 若第一枚生成词元就是 EOS，要完成标准生成共需几次模型调用？</p><details class="answer"><summary>查看解析</summary><p>一次预填就够。它给出了 EOS 的分数并让解码器选出 EOS，无需再喂回它。</p></details></div>
+
+<p class="chapter-bridge">选词与缓存解释了“怎样说”。最后看输出是否有证据支持、工具能否真的执行动作，以及系统成本与社会影响。</p>
+<h2 id="applications">From plausible answers to verifiable actions（从可信口吻到可核查的行动）</h2>
+<p class="chapter-guide">一个小模型能给出像样的体育报道，却也能编出不存在的比赛。在什么环节加入证据才能改变回答？</p>
+<div class="learning-goals">学完可区别事实幻觉、检索增强和工具执行，解读原例中“知道答案却发错动作”的失败。</div>
+
+<h3 id="rag">Hallucination and retrieval-augmented generation（事实幻觉与检索增强生成，RAG）</h3>
+
+<div class="importance"><span class="rating">★★★★★ · 5/5 核心基础</span>理由：下一词预测鼓励自然续写，外部证据使长尾事实与问题前提可以核查。</div>
+
+<p class="source">资料定位：<a href="../../materials/#lecture-11" data-original="Lecture11/lecture11b.html" data-locator="cell-id=19c9c837-5724-4db9-b1e3-c1b5d6392825">lecture11b.html，单元 24–30</a></p>
+
+<p>当模型把虚构、错误或无依据的内容当成事实说出，称为 hallucination（幻觉）。自回归模型能为语法自然的续写给高概率；一个错误前提也能接出很连贯的段落。普通静态权重不会自动访问资料库。RAG 在生成前检索与问题相关的文档，挑出支持或反驳前提的片段，与问题一并送入上下文。权重无需为这份新证据更新。</p>
+
+<div class="worked-example"><p>原题要求详述“中国夺得 2008 年男子 FIFA 世界杯”。裸提示下保存的回复顺着错误年份编造过程。第二次手工加入近届年份和冠军（2006 意大利、2010 西班牙等），小模型指出前提不成立。此例展示补充上下文的作用；related_information 是写在单元里的列表，没有实际运行向量检索器或在线搜索。一次成功不能衡量全部事实可靠性。</p></div>
+
+<p>完整检索系统还须问：查对了赛事及年份吗、返回内容有可靠出处吗、回答是否忠于证据？若材料只涵盖最近几届，答别的年代就需额外资料。课程的“思考模式”和最小推理循环生成的同一产品介绍也有偏差，增加输出长度不会自动增加可靠证据。</p>
+
+<p class="memory-cue">记忆线索 · 先检查题目前提，再让答案指向能支持它的材料。</p>
+
+<div class="checkpoint"><p>理解检查 · 将不相关比赛的报道加入上下文，就算完成事实核查了吗？</p><details class="answer"><summary>查看解析</summary><p>没有。它可以增加文字量却没有支持待答事实。需确定检索对象和时间对得上，并核对答案所依赖的证据。</p></details></div>
+
+<h3 id="agent">Grounding and ReAct-style agents（环境依据与工具型智能体）</h3>
+
+<div class="importance"><span class="rating">★★★★☆ · 4/5 重要方法</span>理由：模型产出动作文本和外部环境执行成功，是两件可分别检测的事。</div>
+
+<p class="source">资料定位：<a href="../../materials/#lecture-11" data-original="Lecture11/lecture11a.html" data-locator="cell-id=8240f74e-22ce-4420-bc81-893f229a7618">lecture11a.html，单元 33–36</a>；<a href="../../materials/#lecture-11" data-original="Lecture11/lecture11b.html" data-locator="cell-id=3ee73ef0-864e-48f9-8e00-c6d1f82a9811">lecture11b.html，单元 31–33</a></p>
+
+<p>智能体把目标、历史和当前 observation（观察）编码为上下文，让模型选择可执行 action（动作）。程序验证动作格式并执行，读取新的页面、搜索结果或测试反馈，再决定下一步。ReAct 将判断与行动交错，环境反馈能修正先前假设。即使会回答体育题，也要能把意图编码成执行器接受的命令。</p>
+
+<div class="worked-example"><p>原讲是模拟网页观测：编号 5 的条目摘要已经提到阿根廷赢得 2022 年世界杯。指令列出 click [ID]、type [ID] [content]、goto [URL] 和 finish [answer]。可按规范发 click [5] 以打开来源，或在已有证据足够时 finish [Argentina]。示例模型虽然读出阿根廷，却返回了链接描述而非数字 ID，动作格式不符。没有真实网页点击记录。</p></div>
+
+<p>个人助手可通过工具整理信息，研究助手可多次检索，代码助手可编辑后运行测试。任务变长后应追踪中间结果、失败回执及是否真正达成目标。把模型说“已完成”与环境返回成功看成不同可观察对象，有助解释小模型为何读对事实仍未完成任务。</p>
+
+<p class="memory-cue">记忆线索 · 判断动作要看可用动词、准确参数、执行回执。</p>
+
+<div class="checkpoint"><p>理解检查 · 若观测列出的是编号 5，却产生 click [8]，模型理由再通顺也能算成功吗？</p><details class="answer"><summary>查看解析</summary><p>不能。执行器无法在当前页面按那个编号定位目标，应重新读取观察并选择有效动作。</p></details></div>
+
+<h3 id="efficiency">Efficiency and FlashAttention（效率与分块注意力）</h3>
+
+<div class="importance"><span class="rating">★★★★☆ · 4/5 重要方法</span>理由：准确区分节省数据搬运、参数存储或计算位置，可避免把不同加速技术混为一谈。</div>
+
+<p class="source">资料定位：<a href="../../materials/#lecture-11" data-original="Lecture11/lecture11a.html" data-locator="cell-id=506e11d9-cd1a-47f8-8ad8-b47e7de178be">lecture11a.html，单元 45–45</a>；<a href="../../materials/#lecture-11" data-original="Lecture11/lecture11b.html" data-locator="cell-id=7b86ed21-77d4-4d5b-8f11-2dc3319bcc35">lecture11b.html，单元 22–22</a>；<a href="../../materials/#lecture-11" data-original="Lecture11/lecture11b.html" data-locator="cell-id=1cca05b2-afdf-4edf-bd50-0f9151b8b336">lecture11b.html，单元 34–34</a></p>
+
+<p>注意力需要每行 Softmax 再与 V 求和。朴素实现可能把整张 S×S 分数或概率矩阵写到较慢的大显存，再读回。FlashAttention 对 Q/K/V 分块，在片上较快存储中累积每行所需的最大值、归一化和与加权输出。合并下一块时按新最大值调整已有累计，最后得到数学上等价的标准注意力结果（允许浮点差异）。它减少显存读写和中间存储，全注意力的位置对数量仍是二次量级。</p>
+
+<div class="worked-example"><p>教学示例：一行分数分为 (0,0) 和 (ln 2) 两块，对应值 (1,3) 和 (5)。真实权重比例 1:1:2，输出 (1+3+10)/4=3.5。可分别累计各块的未归一化加权和 4 与 10、分母 2 与 2 后合并，无须整张行概率常驻；为防指数溢出，实际分块会维护并对齐各块的最大值。</p></div>
+
+<p>量化用较少比特表示权重或激活，减少存储和搬运，但数值精度可能变化；压缩更广，可利用冗余；蒸馏用教师的响应或分布训练较小学生。KV 缓存避免过去位置反复重算；稀疏注意力直接减少比较的位置；FlashAttention 加速的是全注意力的实现。性能取决于模型、硬件和实际负载。</p>
+
+<p class="memory-cue">记忆线索 · 先问瓶颈是字节、搬运、重复计算，还是需要比较的位置数。</p>
+
+<div class="checkpoint"><p>理解检查 · 声称用了 FlashAttention 后全注意力在理论上只需 S 次两两比较，对吗？</p><details class="answer"><summary>查看解析</summary><p>不对。精确全注意力仍比较查询和所有可见键。节省的是中间矩阵的读写和存储开销；稀疏选择才会改变参与比较的集合。</p></details></div>
+
+<h3 id="ethics">Interpretability, safety, bias and ethics（可解释性、安全、偏差与伦理）</h3>
+
+<div class="importance"><span class="rating">★★★☆☆ · 3/5 理解支撑</span>理由：模型答对测试题并不足以说明其决策依据、不同群体表现或使用代价。</div>
+
+<p class="source">资料定位：<a href="../../materials/#lecture-11" data-original="Lecture11/lecture11b.html" data-locator="cell-id=97ecefb8-0871-40fb-85f0-0dee5b9706a3">lecture11b.html，单元 26–27</a>；<a href="../../materials/#lecture-11" data-original="Lecture11/lecture11b.html" data-locator="cell-id=44850902-a574-4954-9c80-99f4c3afde09">lecture11b.html，单元 35–37</a></p>
+
+<p>可解释性询问“哪些内部计算带来这个行为”。例如观察同一对句子中某层特征如何响应，再改变该特征并比较输出，可检验它是否参与了判断；看到相关性还不能直接推断因果。课件将 Transformer circuits 的研究作为例子。可靠与安全还需具体任务上的证据；解释模型个别组件不能保证全部输出。</p>
+
+<p>若训练文本让职业总与某类人共同出现，模型可能延续刻板印象。少数语言材料不足会造成代表性偏差，实际使用又可能带来差别待遇或有害内容。教学示例：对两份经历相同、只换姓名的虚构简历比较生成评价，能定位行为是否随该变化而变；更大结论需多样样本和清晰评估标准。隐私、著作权、就业影响和能源消耗还涉及数据来源、应用场景和利益相关者。</p>
+
+<p>课程将聊天、问答、网页／GUI 操作、软件工程、个人助手乃至机器人作为应用方向。机器人尤其需要环境感知和动作反馈。Transformer 是否长期占优、下一词目标是否足以完成复杂任务、图像音视频怎样与文字对齐均是开放问题，可以用对照实验检验替代方法。</p>
+
+<div class="checkpoint"><p>理解检查 · 一份语言模型在整体基准上分数很高，可以推出它对所有方言同样好吗？</p><details class="answer"><summary>查看解析</summary><p>不能。总体平均可能由占比高的语言主导，需要有代表性的分组测试，并配合实际应用分析错误后果。</p></details></div>
+
+<h3 id="source-coverage">Source coverage and limitations（来源覆盖与资料限制）</h3>
+
+<div class="importance"><span class="rating">★★☆☆☆ · 2/5 局部拓展</span>理由：原始单元可帮助读者核对训练目标、评估边界与示范的真实输出。</div>
+
+<p class="source">资料定位：<a href="../../materials/#lecture-11" data-original="Lecture11/lecture11a.html" data-locator="cell-id=ec7d58a9-2c81-4c78-9691-963f3752439b">lecture11a.html，单元 1–46</a>；<a href="../../materials/#lecture-11" data-original="Lecture11/lecture11b.html" data-locator="cell-id=ec7d58a9-2c81-4c78-9691-963f3752439b">lecture11b.html，单元 1–38</a></p>
+
+<div class="table-wrap"><table><tr><th>原始资料（从首个 Jupyter 单元起数，含标题）</th><th>对应教材</th></tr><tr><td>lecture11a.html，1–20 / 21–45</td><td>分词、计数、困惑度与词向量 / Transformer、发展节点、Qwen3 代码与变体</td></tr><tr><td>lecture11b.html，1–13 / 14–18</td><td>预训练数据、错位目标、训练监测和资源 / SFT、偏好、RLVR、GRPO 与路线选择</td></tr><tr><td>lecture11b.html，19–25 / 26–37</td><td>解码与 KV 缓存 / 幻觉、RAG、工具、效率、可解释性、伦理与研究方向</td></tr></table></div>
+
+<p>两份讲义引用的 25 处配图已从 Canvas 补回。正文保留讲解用的示意图，原图可随课件 PDF 或 HTML 阅读。文中的模型回复仅用于分析行为，没有重新下载模型推理。课程未验证的榜单或模型宣传数字没有作为一般规律。评级按本讲学习价值，5 为核心，4 为主要方法，3 为理解支撑，2 为局部拓展，1 为背景补充。</p>

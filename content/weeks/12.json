@@ -1,0 +1,5 @@
+{
+  "title": "视觉语言模型与图文对齐",
+  "english": "Vision Language Models",
+  "summary": "用图文检索与十个视觉问答案例，检验模型如何配对、定位和使用图中证据。"
+}

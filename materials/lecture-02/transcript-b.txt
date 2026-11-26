@@ -1,0 +1,494 @@
+And then we just did the market research.
+So it's just like because we had throughout like subscribers.
+Right?
+Uh and well we're accumulating the evidence of uh each feature dimension we can just like I mean that like doing the lot and then just stop all of them.
+Right?
+I mean just a sum of the lottery.
+Uh when like when we like communicating I mean accumulating the rewards.
+So this is called So so Actually, uh there are a lot of ways to like interpret how but I can show you uh so so here, again, we'll do the I mean the same bracket so we'll follow the data.
+uh in the program and also and then split those data like split I mean the training and also the test part.
+And also have the features of and also the So so so we have I mean like just a sum of the uh very simple uh practice.
+So let's say how the training, I mean like once we have full data set, we need to first split into the train the validation and also the test, right?
+And also we need to train the model on the train set to the validation on the validation set and then use the best model validate the data on the validation set to do the testing on the test set.
+Right?
+So we need to like split the performance.
+So but but later we only consider I mean because this data is so we just split them into like the train and the validation.
+Okay.
+So like train the test.
+No, like no, like.
+Um Okay.
+And since we are considering the naive uh but not fire, so then we also have naive uh option I mean uh I mean the Gaussian naive base model.
+Okay.
+Uh And uh we can just estimate Gaussian model for each uh feature right?
+So we have this mu say one and sigma three, say one as the prime parameters in the Gaussian model for the samples.
+Uh I mean so for the feature attribute X1, we're going to the process.
+Okay.
+And we have the mu say two, sigma say two.
+Uh for the feature X2.
+For all the features of the all the of Okay.
+So I mean so I like I mean the reason that I repeat this is because I want to let you know like what this one and and those say and I mean you need to have a clear mapping between the index and corresponding value to get a better understanding of the.
+Okay.
+And then you option to do I mean you are definitely recommend to like implement uh this kind of uh naive model, but so here we just call a single function which has been pre uh specified in the SK learn.
+This kind of elaborate right?
+And then we use that and I mean just give this single function to have the uh value and I mean the mean and also the uh variance and also the cost prior.
+Okay.
+So we have all of this kind of uh values document.
+And then we can do some plots.
+So, I want to first clarify that this plot is not uh, you know, it definitely feels kind of um uncover, right?
+Uh but I but the thing that I want to clarify is that so the uh skill of the X axis and the Y axis are different.
+Right?
+So like to get for the X axis, it's kind of very long, it's like this kind of right?
+Uh and like radiant like to so it's for like the four points five.
+So it's kind of and then for the Y axis, it's for like just the I mean like it's like 2.5 uh like uh the one of the four so so in that way it looks like this kind of so it's not a perfect circle.
+Okay.
+Um but actually this is something that I want to maybe I can show you guys.
+Um yeah, so this is actually much uh better comparison with the.
+So when we are estimating I mean so when we use the naive model, it actually means that we are assuming uh uh this kind of circle.
+I mean, so suppose if suppose uh I mean if the like um Okay.
+So uh yeah, so so here.
+So this is actually very perfect circle.
+example.
+Um of the uh Gaussian so it actually means that although the covariance is, so like in the I mean in the Sigma uh I mean in this variance, right?
+So like uh so for all of the values in this slide, it's it is actually indicating the variance within each class.
+And for all of the values of the diagonal is the covariance.
+So by saying the uh Gaussian naive base, it actually means the covariance is still Okay.
+But I but I can just do something I mean explain the later.
+So but overall, uh once you have this Gaussian, uh naive base model, right?
+And then you can do the plot.
+So each pass So like during this, I mean just like we have before, uh this part of circles is indicating the class conditional uh probability.
+based on the uh I mean based on the naive base model for the plus one, and this is for plus two.
+Right?
+Um but you know, because the data corresponding um variance is kind of very similar.
+Yeah, it's not that huge.
+So then this I mean this plot is plot, I mean it is not a proper proportional but but just want to like give you some understand, I mean like in advance, like comparing uh this kind of Gaussian, the following case, okay.
+Um but but overall this is a very simple operation for this um plot is explanation.
+Uh and then like this like what like what I mentioned in the first session, so within this area, so I mean within the Gaussian the writer area means here is a higher uh probability.
+or high that's the center of the disease.
+And the darker area will means the sample has much lower or like much less, that's it.
+So we also have this kind of three spots.
+here.
+Uh so um You can do some kind of clustering, so again, like this is the X axis, because I randomly like so right?
+This is the Y axis, it's random from 0 to 4, okay, corresponding to this always and this parameters.
+Uh and then this height is indicating what is the conditional value of the Gaussian naive base model, and you can see that I mean the lighter area have much higher value.
+So from this 3D plot, I I hope you can get a better understanding of what is the writer area means.
+Okay?
+So this is the 3D plot corresponding to this uh two lines.
+Uh Gaussian.
+Uh naive base classifier.
+Okay.
+And then we want to have some uh other comparison among them.
+So, because in theSo simple yeah, so it's a problem.
+So we have oh we talked about this.
+Yeah, so we can just compare the uh compare it between two different classes, then found it, right?
+So similarly, we can have uh posterior uh for this two different classes.
+And then all of them and then have to corresponding plot.
+Uh and and again, this is the uh I mean this uh black and both and dash line.
+is corresponding to the corresponding plot.
+Uh but of course, this is by comparing uh two naive.
+Uh I mean two Gaussian naive models.
+So it is not uh but it is a curve.
+Okay.
+Uh and the left part is I mean like this circle indicating the corresponding classification boundary.
+I mean like I mean, maybe some boundary that is indicating the probability in the class one.
+Uh Gaussian and for the right part, for the green one, this is actually, I mean for the class two.
+Uh Oh yeah, so so here I mean the I mean the green part is for the class two and the right part is for the class one.
+Yeah, yeah.
+Okay.
+So so this is just uh several different ways to like represent or showing the comparison between different naive models.
+So I want to first check if anyone I mean this if there's any unclear thing here.
+So it is actually very simple just do the application between them.
+Because we assume it's naive all the features are independent, right?
+So um this could be like very um like I mean, Frank.
+Okay.
+And then uh once we have trained all the data, then we just need to do the testing on the test set.
+But of course, uh you can either say that some samples that should has been recognized as the plus one, but misrecognized as a plus two.
+But most of them is correctly recognized.
+And this is exactly you know, we just report accuracy, right?
+Uh so uh I mean this is uh I mean about simple testing on the test set.
+Okay.
+Okay.
+So here we can say that because it's just a naive classifier, so it is very naive and assumption uh may not apply to the real case.
+And we want to fix it.
+Right?
+So we need to have some new notation about the corresponding uh model.
+So we will consider some non-naive one.
+Okay?
+And the most uh simple and the most important way will be to redefine the uh means and the and also the variance.
+So so that's why we have the corresponding like the map version and also a matrix version of this one.
+So because for the mean, we are still calculating the mean of each uh I mean of each feature.
+So we will do the I mean if you like double click this one, and then uh have corresponding equation from the here, so say that we have a map based on analytics version to like to I mean like to like draw the corresponding symbols, right?
+So we will have the BS, I mean the both version.
+So what Oh, yes.
+So we need to have the both version to indicate vector.
+Okay?
+And also then we have the sigma the I mean the both and also the version of sigma to indicate matrix.
+Right?
+So like when we are yielding different mathematical symbols, so for both, right?
+or like report or they are having like some common practice uh rules.
+So for different uh variables or different dimension.
+If it is just a simple numerical value, just a bold one, just a single like I mean like the previous one like the absolute mu or like X.
+Right?
+But if we consider all the vector, then we need to have the bolded version.
+And also here, for the X, you can say it also bolded.
+Uh I mean much like compare to like I mean compare to this one, right?
+This is just a very simple variable for the numerical values, but here it's for vectors.
+I mean that's another concept.
+Yeah.
+Oh, okay.
+So we need to redefine the mean and also the covariance.
+matrix.
+And and for and the most important thing that we want again, is about the matrix.
+So all of them for all the values on the diagonal, we will actually indicate the variance.
+of that class.
+So Okay.
+And for all the values that off the diagonal, it is the covariance.
+But sometimes this kind of notation is very confusing.
+Because you know, like say variance is so for each class, you have a variance, right?
+And it means it's changing like this.
+Right?
+So large variance means large changing.
+But what covariance means that covariance I mean that large covariance means large changing.
+No.
+Actually, large covariance means much closer uh I mean like they're kind of change.
+I mean I mean they're kind of very uh closely related with each other.
+So they're distance or their gap.
+Uh always is more.
+Okay.
+So like so Like if I mean like if X is increasing, at a speed, I mean, maybe like at a speed uh like R, then the Y I mean, or like X2 will also change.
+in the same direction.
+as we know.
+Right?
+So means like covariance means if a large covariance means they are highly correlated and they are changed.
+We only at the same step.
+But covariance will actually indicate some function.
+Uh sorry, some some direction.
+Because suppose the variance, it is always a positive value.
+Right?
+So like large variance, large change.
+Right?
+But for the covariance, it could indicate that something I mean those two points or like those two variables they are changing in the same direction or in the opposite direction.
+Or if they are changing in different speed.
+Right?
+So if it is I mean if the absolute value is large and the value is positive, then they are changing in the same direction and changing in the same pattern.
+in the same speed.
+But if the absolute value is large, but the uh I mean, but but the symbol is negative, and it means like changing in two different directions.
+opposite direction.
+And also but also changing abruptly in the same.
+Okay.
+But if it is a small, then that's another story.
+Okay, so so here uh this is I mean some kind of condition about the covariance and the variance that we talk about first.
+So any question for for this part?
+Okay, yeah, because this I mean even I ask some some the application in the city they could be complex, right?
+And also like both the term like procedure, uh you know, even I mean, I mean people will always be like precise.
+or or like for for the stuff.
+Yeah.
+So so here it's actually showing more examples, right?
+So like uh for the sigma 2, you can either I mean so well even though you have already got a lecture, knows, but I will still like uh test like so for the uh second figure, it means that the is large.
+I I mean the is positive.positive and large.
+And for the first one, is negative.
+And absolute value is large, right?
+So so the same.
+Right?
+Okay.
+So uh this is our channel.
+Uh call towers uh I mean some some something that I will talk about.
+Yeah.
+Okay.
+So, uh then this first one to like how to estimate.
+So send off variance and covariance.
+Okay.
+Uh so based on the Gaussian distribution, I mean the multivariate Gaussian is still normal.
+Uh we can have corresponding function or the mathematical to have the Gaussian mean and also the covariance matrix.
+Right?
+So uh you can take a look at this uh so when like when the uh okay.
+Oh, okay.
+So uh So here you can see that we are just calculating uh because we have okay.
+So matrix right?
+So of the calculation of the covariance matrix.
+So you mean try to split them across different interest, right?
+So like like for the I mean because here we are only uh two features.
+So we will have two types.
+Right?
+And then for the covariance matrix, we have a two by two.
+Uh so for the first one, I mean, for like for the top left, and bottom right, you have already aware of like covariance.
+Right?
+But how about like for the bottom left and the top right, so like similar things.
+So you can just changing um so maybe I can How do you say that?
+Okay.
+So for example, uh this also so this is for the uh bottom left.
+Okay.
+Uh okay, so uh Okay, yes, so like this would be like a more uh lecture content.
+Uh so is that clear?
+Uh Okay, so much more.
+Right?
+Yeah.
+So so this is actually a breakdown of different uh I mean to calculate the value of different interest, okay?
+So because we already been aware of like how to calculate the values on the diagonal, on the covariance matrix, then how to calculate the values of the off diagonal.
+These are so like so so the sigma 12 means that we want to calculate uh this value, we want to calculate the covariance I mean the bottom left value of the covariance matrix, okay?
+And then uh we just use the I mean the uh I mean the differentiation between the X one with its corresponding uh mean, which should be new one.
+And also calculate the difference between the X2 with between with X2 is corresponding mean, mu2.
+So uh So, uh okay.
+Uh what?
+Uh Uh so right?
+Uh You mean the mean, you mean the mean?
+Yeah, so so the new one No, no, no, okay.
+So, so here the uh I mean the mu is the average of all the samples, but the mu is also a vector.
+So each time it is calculated the average of all of the features.
+I mean, I mean of that feature, of course, all of them.
+So it's also a vector.
+So like yes, you are doing the average of all of the XIs.
+Uh okay.
+So so okay, so there could be some computing.
+part.
+So here because we are using the um let me see.
+This is okay, what have Okay.
+So here we have X1 dot XM, right?
+All of the samples, but I mean the one is indicating the index on the samples.
+Because we have samples in total.
+It's not the uh feature dimension.
+Because we have two features.
+Right?
+It could be X 1, X2, but it depends on what we know about that.
+is the samples of course all of them.
+Uh I mean all of the features.
+Okay.
+Uh yeah, so okay, I I got it.
+Uh maybe I should just check the uh Maybe this is more clear.
+Uh this will be more clear.
+Yeah.
+And then just know that Okay.
+I don't think it's more uh clear.
+But so I mean all the context and everything, this is not like that.
+It's not a figure.
+Okay.
+And then I'm I'm assuming that each factor is like so for example, this actually has two factors.
+So I'm using the index in this uh brackets to indicate I'm taking the first feature value or the second feature value.
+And then I'm calculating all of them to how to uh covariance between uh between all of the samples.
+So so so this is how the covariance is calculated.
+So you can actually try to do it by yourself.
+So once you come back, okay?
+So you can try to say how this vectorize or like this I mean, uh vector and the makers wise to calculation can be break down, break down into different numerical values.
+So so you can I mean definitely we'll talk about try to different calculation ways.
+Okay.
+Um but I can uh but but this is the general idea.
+for like how the covariance matrix is calculated.
+Okay, so and then I'll press for that.
+Okay.
+Yeah, because so we had we have already used an uh to like estimate the I mean the mean and the variance.
+uh for each feature in the first section, so we can easily standardize them uh to the matrix value, right?
+Uh I mean to this matrix and the covariance.
+So we will have considering both of the two features.
+Okay, so this is a short note for for that.
+Okay.
+And then uh this is some other I mean, another case is all like comparison what's the uh diagonal value and also what the uh covariance value is kind of like impacts right?
+So uh so here suppose we have already got the sigma 3 which is uh which is this one.
+So like we have one, one, one, I mean like so another note is that uh because we are we are calculating the uh covariance uh matrix.
+It should be a matrix.
+So it is always I mean a square matrix and and all of uh all feature value should be the same.
+I mean it isare on the diagonal.
+Okay.
+Uh so that's why we have uh I mean because you can say that the I mean the 01 should be equal to sigma 10.
+Right?
+So so again, yeah, I mean like even uh I mean in this case we can try it by ourselves.
+Okay.
+Yeah.
+So then we want to uh do this.
+Okay.
+the covariance matrix the looks the lower half is version of the upper half.
+Yeah.
+Exactly.
+I mean, it's a matrix.
+So it's a matrix of among the diagonal.
+Uh and then okay.
+Uh and also we can consider some other I mean like how the changing between the variance and covariance will impact the shapes of the I mean of the customer I mean this kind of circle.
+So so this is the uh I mean the original sigma 3 it's kind of kind of this kind of look, right?
+And then we want to add some actual value on the uh batteries.
+Okay?
+And then we can say the shape of the corresponding don't know.
+It's kind of better, right?
+Better.
+But but how do we interpret this?
+So so just like what I've mentioned, when we are updating the same, now okay, we'll do the same variance I mean the diagonal.
+I mean a larger variance means that the two dimensions are keep changing more significantly.
+in the same direction.
+Right?
+And then when we are increasing the variance value, all the diagonal, it means that the relative difference between the variance and is decreasing.
+And when it decreases, it means that the change direction, I mean, I mean the I mean the power of changing is dropping.
+And when it's dropping, it means that it's much smaller.
+So it's impact.
+Okay.
+So, so this is I mean, original concept.
+So like uh comparing, I mean measure the correlation between the variance and the covariance.
+Okay.
+Yeah, so we can back in the then we lower Yeah.
+So we can say that we have the new uh conditional probability, based on the non uh Gaussian uh bit model.
+Okay?
+So we can say maybe the model is uh I mean like the I mean the shape is kind of changing, and also the direction is not I mean appropriate for the model.
+Uh and is uh direction is I mean like I mean the corresponding angle, I mean the axis, right?
+Uh I mean if you draw a single line, it's kind of circle, and passing the largest uh I mean uh I mean the most distant two points.
+on the circle.
+Right?
+And the then you draw this line, and then this line is kind of go up a bit.
+Okay?
+So there direction is changing.
+So so this is how the uh how the uh Gaussian kernel is changing by uh like by like uh removing the noise.
+Okay, uh assumption.
+And then have the covariance measured.
+We got a much more robust application.
+Uh but but uh it may not be good to say it's really a robust but to but it should be more powerful because we remove some unnecessary options and like remove some straight assumptions and to make it more uh durable and have more parameters.
+Right.
+Because in the naive equation, what it does is what it have four parameters.
+But right now we have six.
+Six.
+So actually two is introduce problem.
+Okay.
+Yeah, and then that way take a look at this.
+Uh let's take a look at the pair function.
+Uh then you can say um I mean the shift of course, like changes.
+So so okay, then it's showing uh the direction of the call, I mean the corresponding original property.
+which is that kernel, right?
+Uh and then we can say the I mean this kind of uh special line, I mean the corresponding position great.
+It also can be side.
+Right.
+But but of course, since this like I mean this had right one and this principle, there are you know, there are always some part in that case, which is very I mean it's really a miss one still we cannot recognize it.
+But I mean this line, we still achieve the prior information for most of them.
+Okay, so that we can say to actually Okay.
+So now uh we have talked about like the classification process.
+The two dominant features, right?
+So we want to generalize it.
+Generalize to more uh I mean like generalize the dimension of the feature.
+Uh to more um general, I mean to like much larger, like we only consider like to that two two two parameters.
+How about like size nine or 10,000, right?
+So then we can consider uh this because this is called text document representation for the spam classifier.
+So very simple, so we just want to recognize whether an email is a spam or not.
+Because it has been some very old function like embedded in the Google or like in the Gmail for very long time.
+And also in the Outlook.
+email, right?
+So so for the spam recognition, the spam has prior, we need to uh first introduce a concept.
+which is called the bag of words.
+So the bag of words means that we will not consider, so for example, so for each documents, we will not consider the semantic things.
+That is introduced by all the words in the document.
+We only count how many words are there and how and I mean like so how many how many different words are there and so for each words, how many time it has fixed.
+We just like, so I have eaten something.
+And I eaten something and somebody have eaten me.
+Okay, so something have eaten I.
+Okay.
+Then not mean the same.
+They all mean the same.
+It's actually I mean the concept of the bag of it gets just back.
+It's just a set.
+And we will not consider about the order.
+Right?
+And I mean if you have learn some like different words like the bird right?
+I mean like uh some I mean some some different models have shown very strong power in the both they do different things, but still they are on the back of the concept because the actual I mean whether such words appears or not to determine the final recognition.
+decision.
+Okay.
+So so then for the bag of count, I mean for the bag of words concept, how to model it, right?
+So we first need to define a vocabulary, okay?
+We will assume all the words that are shown in the email will always be drawn from this vocabulary.
+And for any word that is outside this vocabulary, just ignore it.
+Okay?
+So we will have this vocabulary.
+Uh this kind of we we have multiple different words and then if we have V words, then for each document, we will have a vector of V that to represent that.
+Okay?
+Like this is a document.
+Okay?
+So it has I mean like because uh this but but of course if the if the vocabulary only consider thiscontains eight those two words, then all of the vocabulary, then just ignore it.
+Okay?
+And then we get learns the documents into this vector representation.
+This acts like one one but of course it is so naive and also very uh kind of uh I mean powerful representation.
+But just that okay.
+But just I mean this kind of like still be example can tell it's already pretty powerful.
+Okay?
+Yeah, so Yeah, so like just like what happened before, just like we will not be like so just like the words.
+So once we have those kind of uh words vector, for each document, uh we need to I mean we we actually can directly uh do I mean vectors into the naive classifier to have the model.
+Uh but of course, we can consider some preprocessing uh for the document vectors and this preprocessing is called the TFIDF, so term frequency inverse document frequency.
+So like all of those uh I mean all of this stuff is kind of a practice for you.
+So you have defined a vocabulary, okay?
+And then you have different documents.
+And then this uh count uh count vector will translate uh those different documents into a component vector.
+And if uh words happen twice in the document, and then corresponding value in that entry in the vector will be two.
+So it calculates the frequency of the words as well.
+Okay?
+And then for the preprocessing that I want to introduce, the term frequency, so okay.
+Uh yeah, so what the term frequency and inverse document frequency, this is uh this is actually a very uh famous um like preprocessing of the documents representation.
+Because uh because we don't want to treat every words equally.
+Okay?
+Uh and because in the documents, if some cases, for some specific hand words, documents, those words always appear.
+And within the the dataset, some types of documents always appear.
+Then because of because of this impact, we can see so many uh document vectors that have very large value of some specific words.
+And then those large value will make significant impact of the final decision.
+But those impact would be less impact.
+Right?
+Because uh I mean suppose we want to recognize a basic spam folder, uh and there are uh for the spam folders, there are always some specific words.
+appears.
+I mean, I cannot imagine what kind of words.
+Okay?
+And and then there are so many spam orders.
+And then on that impact because of this kind of impact, is that um you you will you can always make some to misrecognize some spam.
+email to be spam.
+And then we want to at least remove one factor which is called by the document frequency.
+Okay, because like for some specific words, their values always large, always appear.
+It has two facts.
+So first of all, those words are common for spam folder, but I mean like I mean very common for the spam email, but at the same time, the spam email always happens.
+So so like we can consider a lot of things.
+So like given the data set, I mean the text and there are so many docs.
+But we need to uh then once the document you can always recognize an image has some you got even for something that is truly cat.
+You will not treat that as cat.
+And this is called imbalance.
+I mean, I mean the long tail of the distribution or some so this is all types.
+Okay?
+And with we know those kind I mean like feedback into the spam folder detection.
+For those words, they are all smart, always appears.
+Okay?
+But why it happens?
+It has two parts.
+The first one is that those words are truly important to recognize this spam email.
+We want to keep it.
+But because the document is so imbalanced, this kind of factor will be confused with the already factor.
+So it result in some false alarm.
+Okay?
+So we need to have this inverse algorithm for frequency, which means for some words that is very I mean have very very large value, we need to calculate the inverse.
+So those kind of frequency, we reduce its value.
+In in some way remove that factor to prevent any false alarm in I mean in like misrecognizing some non spam email to I mean to a spam email.
+Okay?
+So I want to make this way so so this is called the TF IDF method.
+Uh and the actually so so the concept is actually very simple.
+You first got the frequency of the term of all documents and then uh yes.
+and then you got all of the category.
+of that I mean among documents.
+I mean how the total frequency and then you can adjust it to the inverse.
+I mean how the frequency automatically.
+But you do not have to try it by yourself.
+and the once you are given a dataset, you can easily call this TFIDF transformer to directly to the frequency but but once you are running the code, you will see that if you have the TF IDF, as the vector, it will give you a much higher precision to recognize the spam.
+Uh email and I mean like I mean like false alarm.
+Okay?
+Okay, so so this is some processing that I want to talk about first.
+And also in the remaining parts, of this uh I mean like so I mean I have I have speed a lot, but it just trying different representations of the document.
+So on the one hand for the bag of words, we need to do the calculation like calculates the count of the words, right?
+But we can also consider this version of the vector, it means that you will not track the count, but check whether this word has appeared.
+So for a word that appears, once or times or only one time, the same factor, but then it's not set.
+Right?
+Because if a word has appeared once or times, the count will be uh very I mean that could occur in right?
+So uh similarly calculating the or a we remove the call.
+Those two are different.
+I don't know.
+So that's why we need to consider this case.
+of the TF idea.
+So we need to consider both the count of the frequency of a word, but also check the frequency of all documents across the whole data set.
+Okay.
+Um, yeah, but of course there are some other like like smoothing techniques.
+Uh which is I mean I mean those kind of smoothing is very similar, uh well we do the calculation.
+Uh we some I mean so well, actually there's some case here, right?
+So uh because sometimes when X and X2 they are highly correlated.
+It actually means one thing.
+It only one.I mean if X2 always co-occur with X1 in the same case, then why we so why do we still need X?
+I mean, neither X2.
+No, I don't.
+Right?
+And uh and the reason that why we want to have uh uh this kind of games or like adding some extra value on the average is using that as a regularization.
+to control the gap between the variance and covariance.
+to really ensure those different dimensions indeed introduce different information.
+And those information will ensure the robustness of the model's ability of the model to on the test data.
+And this kind of coefficient on the sorry.
+I mean this kind of coefficient on the variance will be exactly the smooth technique.

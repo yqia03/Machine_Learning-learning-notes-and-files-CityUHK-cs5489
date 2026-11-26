@@ -1,0 +1,364 @@
+<h2 id="signals">From Signals to Local Features（从信号到局部特征）</h2>
+
+<p class="chapter-guide learning-goals">学完能判断数据的空间轴与通道，手算卷积与边界，解释滤波、模板和位置移动之间的联系。只需会乘法与加法。</p>
+
+<h3 id="structure">Assumed Properties of Signals（信号结构与局部性）</h3>
+
+<div class="importance"><span class="rating">★★★★★ · 5/5 核心基础</span> <span>理由：卷积的连线与参数共享分别来自局部性与可平移这两个假设。</span></div>
+
+<p>一个话筒每一刻记一个数，双声道每一刻记两个数：二者都沿时间这一个方向排列，差别在每个位置记录了几项属性。Signal（信号）的空间或时间坐标定位置，Channel（通道）定这个位置的测量种类。灰度图有行、列两个位置轴和一个通道，RGB 图多了红、绿、蓝三个测量；高光谱图可在同一位置记录数百个波段。彩色视频的第三个位置轴是时间，CT 体数据则用第三个空间坐标。</p>
+
+<p>找一条边，先比较相邻像素，比比较两端毫不相干的像素合理，这叫 Locality（局部性）。低层图案可在不同位置重复出现。若将图拉成向量后用全连接层，对每一对输入输出单独学权重，模型就要自己发现邻近关系和位置间的重复。拉平保留了像素数值与固定顺序，丢失的是网络结构中的邻近约束。隔得远的像素仍可能同属一个物体。</p>
+
+<div class="worked-example"><p class="callout-title">推演与示范</p><p>教学示例：一条亮竖边在照片左边或右边，判断“某亮度跳变是否在这里”的办法都是取本地点附近的亮度差。让同一个计算窗口扫过全图，同时用了上述两种假设。</p></div>
+
+<p class="memory-cue">窗口决定看哪些邻居，共享决定换个位置还用同一把尺。</p>
+
+<div class="checkpoint"><p>四个连续时刻各有两个麦克风读数，若左右麦克风顺序固定，应数成几维位置、几个通道？</p><details class="answer"><summary>查看解析</summary><p>一个时间位置轴、两个通道。麦克风的身份是同一时刻的两项测量，而四个时刻决定窗口可以怎样移动。</p></details></div>
+
+<p class="source">来源（按原文件顺序，单元从 1 起计）　<a href="../../materials/#lecture-6" data-original="Lecture6/Lecture6a.html">Lecture6a.html</a>，单元 9–18</p>
+
+<h3 id="convolution">Convolution and Cross-correlation（卷积与互相关）</h3>
+
+<div class="importance"><span class="rating">★★★★★ · 5/5 核心基础</span> <span>理由：决定滤波器方向和窗口响应的计算方式，二维图像与深度学习库都用到它。</span></div>
+
+<p>把离散位置记成整数 t，记录值记作 x(t)，把若干可调的系数记成核 w。Convolution（卷积）在输出位置 t 把输入每个位置 a 的值乘以 w(t−a)，再相加。若核有限，只有重叠的那几项有贡献。将核写作一排时，随着输入下标 a 增大，核的下标反而变小，所以要翻转再滑动。</p>
+
+<div class="math-display"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>s</mi><mo stretchy="false" form="prefix">(</mo><mi>t</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo>*</mo><mi>w</mi><mo stretchy="false" form="postfix">)</mo><mo stretchy="false" form="prefix">(</mo><mi>t</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><munder><mo>∑</mo><mi>a</mi></munder><mi>x</mi><mo stretchy="false" form="prefix">(</mo><mi>a</mi><mo stretchy="false" form="postfix">)</mo><mspace width="0.167em"></mspace><mi>w</mi><mo stretchy="false" form="prefix">(</mo><mi>t</mi><mo>−</mo><mi>a</mi><mo stretchy="false" form="postfix">)</mo></mrow></semantics></math></div>
+
+<div class="worked-example"><p class="callout-title">推演与示范</p><p>教学示例：输入从下标 0 起为 [2,4,1]，核 w(0)=1、w(1)=2。t=1 时，x(0) 乘 w(1)，x(1) 乘 w(0)，得到 2×2+4×1=8。相同窗口若直接沿书写方向与 [1,2] 点乘，得 2×1+4×2=10。这是交叉相关的方向约定。PyTorch 的 Conv2d 按互相关计算；可学习的核能自己学到所需方向，导入固定滤波器时方向很要紧。</p></div>
+
+<details class="prerequisite"><summary>基础补充 · 求和符号</summary><p>Σ 指“把下标允许的每一项加起来”。一个核只有两个非零值，就只需写出两个乘积。如果先翻转成模板，再以互相关滑动，也能得到数学卷积。</p></details>
+
+<p>二维按行、列各自滑动，窗口内每个像素都参与。原课件用九个 1/9 对数字图做滤波：全亮邻域平均后仍亮，亮暗交界附近被混合，于是边界变软。</p>
+
+<div class="math-display"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>s</mi><mo stretchy="false" form="prefix">(</mo><mi>n</mi><mo>,</mo><mi>m</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><munder><mo>∑</mo><mi>a</mi></munder><munder><mo>∑</mo><mi>b</mi></munder><mi>x</mi><mo stretchy="false" form="prefix">(</mo><mi>a</mi><mo>,</mo><mi>b</mi><mo stretchy="false" form="postfix">)</mo><mspace width="0.167em"></mspace><mi>w</mi><mo stretchy="false" form="prefix">(</mo><mi>n</mi><mo>−</mo><mi>a</mi><mo>,</mo><mi>m</mi><mo>−</mo><mi>b</mi><mo stretchy="false" form="postfix">)</mo></mrow></semantics></math></div>
+
+<figure><div class="figure-scroll" tabindex="0" aria-label="原图出自 Lecture6a.html 单元 33。左为输入，中为显示在黑底上的均值核，右图笔画边界变模糊；右图是 full 输出，坐标范围也变大。"><img src="../../assets/notes/06/mean-digit.png" alt="原图出自 Lecture6a.html 单元 33。左为输入，中为显示在黑底上的均值核，右图笔画边界变模糊；右图是 full 输出，坐标范围也变大。" loading="lazy"></div><figcaption>原图出自 Lecture6a.html 单元 33。左为输入，中为显示在黑底上的均值核，右图笔画边界变模糊；右图是 full 输出，坐标范围也变大。（窄屏可在图内横向查看。）</figcaption></figure>
+
+<p class="memory-cue">固定一个输出位置，对齐、逐项乘、求和，再移动窗口。</p>
+
+<div class="checkpoint"><p>若用 [1/3,1/3,1/3]，能从结果判断程序有没有翻转核吗？</p><details class="answer"><summary>查看解析</summary><p>不能。这个核左右对称，翻转后完全相同；要检查方向，需要不对称核和能区分两个结果的输入。</p></details></div>
+
+<p class="source">来源（按原文件顺序，单元从 1 起计）　<a href="../../materials/#lecture-6" data-original="Lecture6/Lecture6a.html">Lecture6a.html</a>，单元 19–26、31–33</p>
+
+<h3 id="padding">Boundary Conditions（边界与输出长度）</h3>
+
+<div class="importance"><span class="rating">★★★★☆ · 4/5 重要方法</span> <span>理由：边界处理同时影响尺寸和最外圈特征值。</span></div>
+
+<p>窗口伸到记录之外时，那里没有读数。课件把外部当作 0。Full 保留窗口与输入至少一项重叠的所有位置；Same 取中心对齐的一段，使步幅一时长度与输入一致；Valid 只留完整落在原信号内的窗口。对长度 N 的输入、长度 K≤N 的核，步幅一时三种长度分别是 N+K−1、N、N−K+1。full 中即使某个响应恰好是零，位置仍保留。</p>
+
+<div class="worked-example"><p class="callout-title">推演与示范</p><p>教学示例：输入 [3,6,9] 取三点均值，full 各点依次是 1、3、6、5、3；same 取中间 [3,6,5]；valid 只有 [6]。same 的右端为 (6+9+0)/3=5，边上加入的零可能产生原图没有的变化，也可让模型察觉边界位置。</p></div>
+
+<figure><div class="figure-scroll" tabindex="0" aria-label="原图出自 Lecture6a.html 单元 30。沿纵向比较同一长度 30 的信号，第三行保留 30 个输出，末行只剩完全重叠的 28 个。"><img src="../../assets/notes/06/boundaries.png" alt="原图出自 Lecture6a.html 单元 30。沿纵向比较同一长度 30 的信号，第三行保留 30 个输出，末行只剩完全重叠的 28 个。" loading="lazy"></div><figcaption>原图出自 Lecture6a.html 单元 30。沿纵向比较同一长度 30 的信号，第三行保留 30 个输出，末行只剩完全重叠的 28 个。（窄屏可在图内横向查看。）</figcaption></figure>
+
+<p class="memory-cue">先决定哪些窗口中心允许出现，再数输出。</p>
+
+<div class="checkpoint"><p>长度 30、核长 5，步幅一时 full 和 valid 分别有多少位置？</p><details class="answer"><summary>查看解析</summary><p>34 和 26。full 两头允许部分重叠，各多覆盖；valid 第一个窗口从下标 0 到 4，最后从 25 到 29，共 26 个起点。</p></details></div>
+
+<p class="source">来源（按原文件顺序，单元从 1 起计）　<a href="../../materials/#lecture-6" data-original="Lecture6/Lecture6a.html">Lecture6a.html</a>，单元 27–30、51–52</p>
+
+<h3 id="filter">Frequency-domain Filtering（从频域理解卷积）</h3>
+
+<div class="importance"><span class="rating">★★★★☆ · 4/5 重要方法</span> <span>理由：频域乘法解释课件滤波实验里哪些波动被保留，也给滤波器设计提供依据。</span></div>
+
+<p>慢慢升降的音量与快速颤动可叠在同一条信号中。频率表示每单位时间重复变化多少次。低通保留慢变化，高通保留快变化，带通保留选定的一段。三点均值在常量 [2,2,2] 上仍给 2；对交替的 [2,−2,2] 只给 2/3。这个核对不同变化速度的响应不同。更宽的核能比较更远的位置；宽度本身不能判定它是高通还是低通。</p>
+
+<p>Discrete-time Fourier transform（离散时间傅里叶变换，DTFT）把整条序列写成不同频率振荡的组合。ω 为每个采样步的角频率，i 是满足 i²=−1 的虚数；复数同时记录振幅与相位。对适当可求和的序列，正变换取各振荡的系数，逆变换在一个周期内叠回原信号。</p>
+
+<div class="math-display"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>X</mi><mo stretchy="false" form="prefix">(</mo><mi>ω</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><munder><mo>∑</mo><mi>t</mi></munder><mi>x</mi><mo stretchy="false" form="prefix">(</mo><mi>t</mi><mo stretchy="false" form="postfix">)</mo><msup><mi>e</mi><mrow><mi>−</mi><mi>i</mi><mi>ω</mi><mi>t</mi></mrow></msup><mo>,</mo><mspace width="1.0em"></mspace><mi>x</mi><mo stretchy="false" form="prefix">(</mo><mi>t</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mfrac><mn>1</mn><mrow><mn>2</mn><mi>π</mi></mrow></mfrac><msubsup><mo>∫</mo><mrow><mi>−</mi><mi>π</mi></mrow><mi>π</mi></msubsup><mi>X</mi><mo stretchy="false" form="prefix">(</mo><mi>ω</mi><mo stretchy="false" form="postfix">)</mo><msup><mi>e</mi><mrow><mi>i</mi><mi>ω</mi><mi>t</mi></mrow></msup><mspace width="0.167em"></mspace><mi>d</mi><mi>ω</mi></mrow></semantics></math></div>
+
+<p>卷积后每一频率的系数都乘该频率的滤波器响应。将 s(t) 的求和代入正变换并令 u=t−a，则指数拆成与 a 和 u 有关的两个因子，两次求和分别给 X 和 W。</p>
+
+<div class="math-display"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>S</mi><mo stretchy="false" form="prefix">(</mo><mi>ω</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><munder><mo>∑</mo><mrow><mi>a</mi><mo>,</mo><mi>u</mi></mrow></munder><mi>x</mi><mo stretchy="false" form="prefix">(</mo><mi>a</mi><mo stretchy="false" form="postfix">)</mo><mi>w</mi><mo stretchy="false" form="prefix">(</mo><mi>u</mi><mo stretchy="false" form="postfix">)</mo><msup><mi>e</mi><mrow><mi>−</mi><mi>i</mi><mi>ω</mi><mo stretchy="false" form="prefix">(</mo><mi>a</mi><mo>+</mo><mi>u</mi><mo stretchy="false" form="postfix">)</mo></mrow></msup><mo>=</mo><mi>X</mi><mo stretchy="false" form="prefix">(</mo><mi>ω</mi><mo stretchy="false" form="postfix">)</mo><mi>W</mi><mo stretchy="false" form="prefix">(</mo><mi>ω</mi><mo stretchy="false" form="postfix">)</mo></mrow></semantics></math></div>
+
+<figure><div class="figure-scroll" tabindex="0" aria-label="原图出自 Lecture6a.html 单元 38。按上、中、下三排读输入、核、输出，右列原信号有多个峰，滤后高频峰减弱；左列输出变得平滑。"><img src="../../assets/notes/06/spectrum.png" alt="原图出自 Lecture6a.html 单元 38。按上、中、下三排读输入、核、输出，右列原信号有多个峰，滤后高频峰减弱；左列输出变得平滑。" loading="lazy"></div><figcaption>原图出自 Lecture6a.html 单元 38。按上、中、下三排读输入、核、输出，右列原信号有多个峰，滤后高频峰减弱；左列输出变得平滑。（窄屏可在图内横向查看。）</figcaption></figure>
+
+<p class="memory-cue">看输入、核与输出的同一频率，三者的关系由乘法给出。</p>
+
+<div class="checkpoint"><p>某频率上滤波器响应为零、输入有强峰，理论输出的同一频率会保留吗？</p><details class="answer"><summary>查看解析</summary><p>不会。输入频谱乘零后，这个频率成分被滤除。</p></details></div>
+
+<p class="source">来源（按原文件顺序，单元从 1 起计）　<a href="../../materials/#lecture-6" data-original="Lecture6/Lecture6a.html">Lecture6a.html</a>，单元 34–43</p>
+
+<h3 id="templates">Template Matching（模板匹配）</h3>
+
+<div class="importance"><span class="rating">★★★★☆ · 4/5 重要方法</span> <span>理由：比较局部响应前必须区分图案方向与图块强度。</span></div>
+
+<p>另一个视角是把翻转后的核当 Template（模板），用点积比较每个图块。对同样长度和能量的图块，方向越接近模板，点积越大：点积等于两者长度之积乘夹角余弦，夹角为零时达到最大。未固定能量时，提高整体亮度也可能提高响应。课件用同一个手写 5 寻找拼图中相同笔画，亮峰表示匹配强度，不能直接当作分类概率。</p>
+
+<div class="worked-example"><p class="callout-title">推演与示范</p><p>教学示例：等能量图块 [1,0] 和 [0,1] 与模板 [1,0] 的点积依次为 1、0；第一个图块把全部能量放在模板关注的那个位置。</p></div>
+
+<p class="memory-cue">比模板匹配时先固定能量，否则图块的幅度也会改变得分。</p>
+
+<div class="checkpoint"><p>用模板 [1,0] 比较图块 [1,0] 与 [3,1]，谁点积大？这能证明方向更接近吗？</p><details class="answer"><summary>查看解析</summary><p>原点积 1 和 3，后一块更大。归一化后前者得 1，后者为 3/√10，小于 1；原比较混入了图块强度。</p></details></div>
+
+<p class="source">来源（按原文件顺序，单元从 1 起计）　<a href="../../materials/#lecture-6" data-original="Lecture6/Lecture6a.html">Lecture6a.html</a>，单元 40–43</p>
+
+<h3 id="equivariance">Convolution as a Layer and Translation-equivariance（权重共享与平移等变）</h3>
+
+<div class="importance"><span class="rating">★★★★★ · 5/5 核心基础</span> <span>理由：同一模板移动后仍可定位，是卷积网络节省参数并保留位置的原因。</span></div>
+
+<p>把线性互相关写成矩阵乘法，每一行对应一个输出位置。教学示例：长度 4 的输入用三项 [a,b,c] 作 same 滑窗。第一行没有左邻居，最后一行没有右邻居。矩阵中同一字母反复出现，每次更新这个权重，会同时改变所有用到该字母的位置。</p>
+
+<div class="math-display"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mo stretchy="true" form="prefix">[</mo><mtable><mtr><mtd columnalign="center" style="text-align: center"><msub><mi>y</mi><mn>1</mn></msub></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><msub><mi>y</mi><mn>2</mn></msub></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><msub><mi>y</mi><mn>3</mn></msub></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><msub><mi>y</mi><mn>4</mn></msub></mtd></mtr></mtable><mo stretchy="true" form="postfix">]</mo></mrow><mo>=</mo><mrow><mo stretchy="true" form="prefix">[</mo><mtable><mtr><mtd columnalign="center" style="text-align: center"><mi>b</mi></mtd><mtd columnalign="center" style="text-align: center"><mi>c</mi></mtd><mtd columnalign="center" style="text-align: center"><mn>0</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>0</mn></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><mi>a</mi></mtd><mtd columnalign="center" style="text-align: center"><mi>b</mi></mtd><mtd columnalign="center" style="text-align: center"><mi>c</mi></mtd><mtd columnalign="center" style="text-align: center"><mn>0</mn></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><mn>0</mn></mtd><mtd columnalign="center" style="text-align: center"><mi>a</mi></mtd><mtd columnalign="center" style="text-align: center"><mi>b</mi></mtd><mtd columnalign="center" style="text-align: center"><mi>c</mi></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><mn>0</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>0</mn></mtd><mtd columnalign="center" style="text-align: center"><mi>a</mi></mtd><mtd columnalign="center" style="text-align: center"><mi>b</mi></mtd></mtr></mtable><mo stretchy="true" form="postfix">]</mo></mrow><mrow><mo stretchy="true" form="prefix">[</mo><mtable><mtr><mtd columnalign="center" style="text-align: center"><msub><mi>x</mi><mn>1</mn></msub></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><msub><mi>x</mi><mn>2</mn></msub></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><msub><mi>x</mi><mn>3</mn></msub></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><msub><mi>x</mi><mn>4</mn></msub></mtd></mtr></mtable><mo stretchy="true" form="postfix">]</mo></mrow></mrow></semantics></math></div>
+
+<p>核从图左移到图右始终执行同一计算。将输入整体移 d 格，离边界足够远、步幅一时，响应图也移 d 格，这叫 Translation equivariance（平移等变）：响应值和位置一起移动。设 T 为平移，依据是每个窗口看到的数值与原来对应位置完全一致。固定画幅裁剪或改变采样网格会破坏精确关系。</p>
+
+<div class="math-display"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><mo stretchy="false" form="prefix">(</mo><msub><mi>T</mi><mi>d</mi></msub><mi>x</mi><mo stretchy="false" form="postfix">)</mo><mo>*</mo><mi>w</mi><mo stretchy="false" form="postfix">)</mo><mo stretchy="false" form="prefix">(</mo><mi>t</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><munder><mo>∑</mo><mi>a</mi></munder><mi>x</mi><mo stretchy="false" form="prefix">(</mo><mi>a</mi><mo>−</mo><mi>d</mi><mo stretchy="false" form="postfix">)</mo><mi>w</mi><mo stretchy="false" form="prefix">(</mo><mi>t</mi><mo>−</mo><mi>a</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo>*</mo><mi>w</mi><mo stretchy="false" form="postfix">)</mo><mo stretchy="false" form="prefix">(</mo><mi>t</mi><mo>−</mo><mi>d</mi><mo stretchy="false" form="postfix">)</mo></mrow></semantics></math></div>
+
+<figure><div class="figure-scroll" tabindex="0" aria-label="原图出自 Lecture6a.html 单元 48。比较两行左栏中间的 5，再看最右响应图；最强响应随 5 向右移动，中栏模板相同。"><img src="../../assets/notes/06/shift.png" alt="原图出自 Lecture6a.html 单元 48。比较两行左栏中间的 5，再看最右响应图；最强响应随 5 向右移动，中栏模板相同。" loading="lazy"></div><figcaption>原图出自 Lecture6a.html 单元 48。比较两行左栏中间的 5，再看最右响应图；最强响应随 5 向右移动，中栏模板相同。（窄屏可在图内横向查看。）</figcaption></figure>
+
+<p class="memory-cue">识别器共享，位置仍记在输出图上。</p>
+
+<div class="checkpoint"><p>如果把整张响应图取最大，只返回一个数，图案在不靠边的地方移一格会怎样？</p><details class="answer"><summary>查看解析</summary><p>原先的峰值换了位置，但取最大后的数值可保持不变。响应图的随动是等变，全局汇聚后对这种移动保持相同才是不变。</p></details></div>
+
+<p class="source">来源（按原文件顺序，单元从 1 起计）　<a href="../../materials/#lecture-6" data-original="Lecture6/Lecture6a.html">Lecture6a.html</a>，单元 44–48；<a href="../../materials/#lecture-6" data-original="Lecture6/transcript.md">transcript.md</a>，原文行 298–580（滑动与共享矩阵）</p>
+
+<p class="chapter-bridge">下一章把一个模板换成许多可学习的核，算清每层实际传递的尺寸。</p>
+<h2 id="cnn">From Pixels to Logits（从像素到分类分数）</h2>
+
+<p class="chapter-guide learning-goals">学完能手算通道数、参数、空间尺寸和感受野，并检查 PyTorch 的输入与输出。</p>
+
+<h3 id="channels">2D Convolutional Layer（多通道卷积层）</h3>
+
+<div class="importance"><span class="rating">★★★★★ · 5/5 核心基础</span> <span>理由：接错通道或少算通道会使层无法连接，还会严重低估参数数目。</span></div>
+
+<p>一个输入位置可以同时有多个量。对 RGB 图的局部红、绿、蓝分别乘各自的核，最后把所有通道的乘积和加在一起，加上该核的偏置，再过非线性函数 f。这产生一个数。沿高、宽移动得到一张 Feature map（特征图）。F 个不同核给 F 张图，每个核都有完整 C 个输入通道，普通卷积并不沿颜色轴滑动。</p>
+
+<div class="math-display"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>h</mi><mrow><mi>j</mi><mo>,</mo><mi>u</mi><mo>,</mo><mi>v</mi></mrow></msub><mo>=</mo><mi>f</mi><mspace width="-0.167em"></mspace><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>b</mi><mi>j</mi></msub><mo>+</mo><munderover><mo>∑</mo><mrow><mi>c</mi><mo>=</mo><mn>1</mn></mrow><mi>C</mi></munderover><munder><mo>∑</mo><mrow><mi>a</mi><mo>,</mo><mi>b</mi></mrow></munder><msub><mi>W</mi><mrow><mi>j</mi><mo>,</mo><mi>c</mi><mo>,</mo><mi>a</mi><mo>,</mo><mi>b</mi></mrow></msub><mspace width="0.167em"></mspace><msub><mi>x</mi><mrow><mi>c</mi><mo>,</mo><mi>u</mi><mo>+</mo><mi>a</mi><mo>,</mo><mi>v</mi><mo>+</mo><mi>b</mi></mrow></msub><mo stretchy="true" form="postfix">)</mo></mrow></mrow></semantics></math></div>
+
+<div class="worked-example"><p class="callout-title">推演与示范</p><p>教学示例：输入 3×32×32，首层 8 个 3×3 核。每核 27 个权重、1 个偏置，总数 8×28=224。若输出仍为 8×32×32，用全连接层为每一输出位置学自己的全部连接，要 (3×32×32+1)×(8×32×32) 个参数。卷积仍在许多位置做运算，节省的是独立权重。</p></div>
+
+<details class="prerequisite"><summary>基础补充 · 张量与轴</summary><p>Tensor（张量）在这里是按多个整数下标取值的数组。若最外层一次装 50 张 RGB 图，NCHW 写为 (50,3,32,32)，NHWC 写为 (50,32,32,3)。交换轴要搬动对应元素；仅把一维排列重新分组通常不能交换 RGB 轴。</p></details>
+
+<p class="memory-cue">输出图有几张看核的个数，每张看多少输入通道看上一层的深度。</p>
+
+<div class="checkpoint"><p>将输入由灰度改为 RGB，10 个 5×5 核，偏置保持每核一个，多了多少权重？</p><details class="answer"><summary>查看解析</summary><p>每核多两个通道，每通道 25 个权重，共 10×2×25=500。输出仍为 10 通道。</p></details></div>
+
+<p class="source">来源（按原文件顺序，单元从 1 起计）　<a href="../../materials/#lecture-6" data-original="Lecture6/Lecture6a.html">Lecture6a.html</a>，单元 49–54、58；<a href="../../materials/#lecture-6" data-original="Lecture6/transcript.md">transcript.md</a>，原文行 865–1150（多核、跨通道求和）</p>
+
+<h3 id="subsampling">Spatial Sub-sampling（步幅与局部池化）</h3>
+
+<div class="importance"><span class="rating">★★★★★ · 5/5 核心基础</span> <span>理由：改变步幅会同时改变特征图尺寸和下一层在原图上看到的范围。</span></div>
+
+<p>Stride（步幅）规定窗口起点每次跳几格。令输入一边长 H、两端各填 P 个值、核宽 K、步幅 S，窗口最末端必须放得下。可用起点从 0 到 H+2P−K，每隔 S 个取一次，连同起点 0 得到下式（普通无膨胀卷积）。</p>
+
+<div class="math-display"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>H</mi><mo>′</mo></msup><mo>=</mo><mrow><mo stretchy="true" form="prefix">⌊</mo><mfrac><mrow><mi>H</mi><mo>+</mo><mn>2</mn><mi>P</mi><mo>−</mo><mi>K</mi></mrow><mi>S</mi></mfrac><mo stretchy="true" form="postfix">⌋</mo></mrow><mo>+</mo><mn>1</mn></mrow></semantics></math></div>
+
+<p>Max-pooling（最大池化）在窗口里取最大响应，Average pooling（均值池化）取平均。前者看最强证据，后者也受其他位置强弱影响。教学示例：四个值 [1,0,0,4] 在同一池化窗内换序，最大值仍为 4；若把 4 移过窗边，两个输出格可能都变。下采样降低计算，代价是相邻位置细节可能丢失。</p>
+
+<p class="memory-cue">池化只把同一个窗口内的响应汇总；跨窗移动仍可能改变输出。</p>
+
+<div class="checkpoint"><p>长度为 6 的信号用宽 2、步幅 2 的最大池化。唯一的峰从下标 1 移到 2，这次局部不变性仍成立吗？</p><details class="answer"><summary>查看解析</summary><p>不成立。峰原在第一窗 [0,1]，移到第二窗 [2,3]，取得峰值的输出格跟着变化。</p></details></div>
+
+<p class="source">来源（按原文件顺序，单元从 1 起计）　<a href="../../materials/#lecture-6" data-original="Lecture6/Lecture6a.html">Lecture6a.html</a>，单元 51–58；<a href="../../materials/#lecture-6" data-original="Lecture6/transcript.md">transcript.md</a>，原文行 1437–1723、1864–2006</p>
+
+<h3 id="receptive">Receptive Field Size（感受野与采样间距）</h3>
+
+<div class="importance"><span class="rating">★★★★★ · 5/5 核心基础</span> <span>理由：计算输出在原图中的覆盖范围，才能选择足以看见目标结构的层数和步幅。</span></div>
+
+<p>Receptive field（感受野）问某个输出可以受到原图哪些点影响。先作宽 5、步幅 1 的卷积，第二层宽 3 跨三个相邻第一层中心，三段各宽 5 的窗口重叠，合起来覆盖 5+2=7。若第一层步幅是 2，三个中心在原图相隔 2，合并覆盖 5+2×2=9。一般从 r=1、j=1 出发，每层先按旧中心间距 j 增大覆盖，再更新新中心间距。</p>
+
+<div class="math-display"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>r</mi><mi>ℓ</mi></msub><mo>=</mo><msub><mi>r</mi><mrow><mi>ℓ</mi><mo>−</mo><mn>1</mn></mrow></msub><mo>+</mo><mo stretchy="false" form="prefix">(</mo><msub><mi>K</mi><mi>ℓ</mi></msub><mo>−</mo><mn>1</mn><mo stretchy="false" form="postfix">)</mo><msub><mi>j</mi><mrow><mi>ℓ</mi><mo>−</mo><mn>1</mn></mrow></msub><mo>,</mo><mspace width="2.0em"></mspace><msub><mi>j</mi><mi>ℓ</mi></msub><mo>=</mo><msub><mi>S</mi><mi>ℓ</mi></msub><msub><mi>j</mi><mrow><mi>ℓ</mi><mo>−</mo><mn>1</mn></mrow></msub></mrow></semantics></math></div>
+
+<div class="worked-example"><p class="callout-title">推演与示范</p><p>教学示例：28 的一边经 K=5、P=2、S=2 的卷积，起点最多到 27，只取 0、2、…、26，故输出 14。再做同一层，输出 7。两个输出中心在原图的间距从 1 变 2 再变 4，第二层每格可见 5+(5−1)×2=13 格。边缘覆盖的一部分是填充值。</p></div>
+
+<p class="memory-cue">尺寸数的是还有多少个窗口，感受野数的是一个窗口追溯回去能看多远。</p>
+
+<div class="checkpoint"><p>在上述两层后加宽 5、步幅 1 的第三层，它的中心间距和感受野各是多少？</p><details class="answer"><summary>查看解析</summary><p>中心间距沿用 4，覆盖宽度由 13 增至 13+4×4=29。输出可以有 7 格，但其中一个位置已能跨越接近整张 28 格图的区域。</p></details></div>
+
+<p class="source">来源（按原文件顺序，单元从 1 起计）　<a href="../../materials/#lecture-6" data-original="Lecture6/Lecture6a.html">Lecture6a.html</a>，单元 55–58；<a href="../../materials/#lecture-6" data-original="Lecture6/transcript.md">transcript.md</a>，原文行 1864–2006</p>
+
+<h3 id="mnist">Shallow and Deep CNN Architectures（浅层与深层数字分类器）</h3>
+
+<div class="importance"><span class="rating">★★★★☆ · 4/5 重要方法</span> <span>理由：把窗口计算串成完整分类任务，并能检查展平与全连接的接口。</span></div>
+
+<p>课件读取 28×28 灰度数字，每十张训练图取一张，得到 6000 张，固定抽出 600 张验证，5400 张用于拟合。单独的 10000 张作测试。先将像素除以 255，补单通道轴，交给 PyTorch 的 NCHW 卷积。各层逐渐把局部笔画组合成更大图案；空间分辨率下降、通道数上升是这里的设计选择。</p>
+
+<div class="table-wrap"><table><tr><th>阶段</th><th>浅层代码</th><th>深层代码</th></tr><tr><td>输入</td><td>1×28×28</td><td>1×28×28</td></tr><tr><td>第一层 5×5，步幅 2</td><td>10×14×14</td><td>10×14×14</td></tr><tr><td>第二、三卷积层</td><td>无</td><td>40×7×7 → 80×7×7</td></tr><tr><td>展平与全连接</td><td>1960 → 50 → 10</td><td>3920 → 50 → 10</td></tr></table></div>
+
+<div class="worked-example"><p class="callout-title">推演与示范</p><p>按浅层代码复算：首层 10(25+1)=260，1960 项连接到 50 个节点给 (1960+1)×50=98050，最后 (50+1)×10=510，合计 98820。即使卷积层扫过 14×14 个位置，大多数参数仍在第一层全连接。最后 10 个原始分数称 logits，取最大对应数字；训练用交叉熵把正确类别的相对分数推高。</p></div>
+
+<pre><code>x = trainI.reshape(-1, 1, 28, 28)  # 已缩放为浮点数
+h = torch.relu(conv1(x))           # 每张图得 10×14×14
+h = torch.flatten(h, start_dim=1)  # 保留批次轴
+logits = fc2(torch.relu(fc1(h)))   # 一个样本对应十个分数</code></pre>
+
+<figure><div class="figure-scroll" tabindex="0" aria-label="Lecture6a.html 单元 78 原图。横向每个小方格是一枚首层 5×5 核，浅深表示相对系数；这些局部对比可对笔画方向产生不同响应。"><img src="../../assets/notes/06/stroke.png" alt="Lecture6a.html 单元 78 原图。横向每个小方格是一枚首层 5×5 核，浅深表示相对系数；这些局部对比可对笔画方向产生不同响应。" loading="lazy"></div><figcaption>Lecture6a.html 单元 78 原图。横向每个小方格是一枚首层 5×5 核，浅深表示相对系数；这些局部对比可对笔画方向产生不同响应。（窄屏可在图内横向查看。）</figcaption></figure>
+
+<p>逐次记录的浅层和深层测试准确率分别为 94.22% 和 95.97%。该次实验还改了通道数和参数量，不能从两个百分数单独推出“只要加深就能提升”。6b 结尾的汇总表对应另一组数字，且深层架构文字与代码的 40 通道、5×5 核不一致，要按所用版本核算。</p>
+
+<p class="memory-cue">按批次逐张压平空间和通道，保留每张样本自己的十个分数。</p>
+
+<div class="checkpoint"><p>若把 50 张的批次也一并展平，为什么不能直接接收 1960 个输入的层？</p><details class="answer"><summary>查看解析</summary><p>总长度成了 50×1960，丧失了样本边界；应保留 50 行，每行各有 1960 项，再逐行使用同一组分类权重。</p></details></div>
+
+<p class="source">来源（按原文件顺序，单元从 1 起计）　<a href="../../materials/#lecture-6" data-original="Lecture6/Lecture6a.html">Lecture6a.html</a>，单元 59–82</p>
+
+<p class="chapter-bridge">网络有能力记住训练图。下一章要判断这种拟合能否迁移到新图，并改变训练目标或训练过程。</p>
+<h2 id="regularization">Controlling Model Capacity（控制模型容量）</h2>
+
+<p class="chapter-guide learning-goals">从梯度下降出发，推导权重衰减，辨别早停、独立集成与共享参数的随机子网络。</p>
+
+<h3 id="decay">Regularization with L2-norm（平方范数与权重衰减）</h3>
+
+<div class="importance"><span class="rating">★★★★★ · 5/5 核心基础</span> <span>理由：后续权重缩放、早停和模型实现都要区分误差项与惩罚项。</span></div>
+
+<p>权重越大，输入小变动可能引起更大输出变化。给每个权重的平方收取代价，让模型在降低预测误差 L 与保持权重小之间折中。w 表示所有参与惩罚的权重，λ≥0 控制力度，η&gt;0 是每次更新的学习率。梯度是各方向上损失增速的集合；向反方向走可以在局部降低损失。</p>
+
+<div class="math-display"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mover><mi>L</mi><mo accent="true">̂</mo></mover><mo>=</mo><mi>L</mi><mo>+</mo><mfrac><mi>λ</mi><mn>2</mn></mfrac><munder><mo>∑</mo><mi>i</mi></munder><msubsup><mi>w</mi><mi>i</mi><mn>2</mn></msubsup><mo>,</mo><mspace width="2.0em"></mspace><mi>∇</mi><mover><mi>L</mi><mo accent="true">̂</mo></mover><mo>=</mo><mi>∇</mi><mi>L</mi><mo>+</mo><mi>λ</mi><mi>w</mi></mrow></semantics></math></div>
+
+<div class="math-display"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>w</mi><mrow><mi mathvariant="normal">n</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">w</mi></mrow></msub><mo>=</mo><mi>w</mi><mo>−</mo><mi>η</mi><mo stretchy="false" form="prefix">(</mo><mi>∇</mi><mi>L</mi><mo>+</mo><mi>λ</mi><mi>w</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo>−</mo><mi>η</mi><mi>λ</mi><mo stretchy="false" form="postfix">)</mo><mi>w</mi><mo>−</mo><mi>η</mi><mi>∇</mi><mi>L</mi></mrow></semantics></math></div>
+
+<div class="worked-example"><p class="callout-title">推演与示范</p><p>教学示例：w=2、η=0.1、λ=0.5、预测损失的导数为 −3；惩罚的导数是 1，总导数 −2，更新得 2.2。无惩罚会变成 2.3，因此“衰减”说的是单独的收缩项，最终权重仍可变大。在平稳点，预测损失的梯度与 λw 相互抵消。</p></div>
+
+<details class="prerequisite"><summary>基础补充 · 二次函数的斜率</summary><p>把 w 替成 w+h，平方增加 2wh+h²。除以 h 后 h 趋近 0，剩 2w；乘 λ/2 就是 λw。这解释了系数 1/2 的便利。</p></details>
+
+<p>含 ReLU 的连续两层有正比例缩放自由度：r(z)=max(0,z) 满足 r(cz)=c r(z)，c&gt;0。内层 B 乘 c，外层 A 除以 c，输出不变。若只惩罚 B，可用极小 c 人为降罚，把尺度挪到 A。两层的权重一起受罚才约束住这条自由度。此推理针对这个无额外项的结构；无需据此给每个偏置都施加相同惩罚。</p>
+
+<div class="math-display"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>A</mi><mi>⊤</mi></msup><mi>r</mi><mo stretchy="false" form="prefix">(</mo><msup><mi>B</mi><mi>⊤</mi></msup><mi>x</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mo stretchy="false" form="prefix">(</mo><mi>A</mi><mi>/</mi><mi>c</mi><msup><mo stretchy="false" form="postfix">)</mo><mi>⊤</mi></msup><mi>r</mi><mo stretchy="false" form="prefix">(</mo><mo stretchy="false" form="prefix">(</mo><mi>c</mi><mi>B</mi><msup><mo stretchy="false" form="postfix">)</mo><mi>⊤</mi></msup><mi>x</mi><mo stretchy="false" form="postfix">)</mo></mrow></semantics></math></div>
+
+<p>课件 6b 单元 22 的替换行把外层分子误写为 B，按前一单元的等式应为 A。示范代码单元 15 累加每个参数张量的 L2 范数，未平方；它的梯度通常并非 λw。若要实现上述推导，可用下列教学改写，weights 为选定的权重张量集合。</p>
+
+<pre><code>penalty = 0.5 * lam * sum((p ** 2).sum() for p in weights)
+loss = criterion(logits, labels) + penalty</code></pre>
+
+<p class="memory-cue">惩罚给更新加一个拉向零的分量，数据仍可把参数往外推。</p>
+
+<div class="checkpoint"><p>对单个正权重 w=3，λ=1，平方罚 w²/2 与范数罚 绝对值除以 2 的导数是否相等？</p><details class="answer"><summary>查看解析</summary><p>分别为 3 与 0.5。仅前者产生与原权重成正比的衰减；取范数时省去平方会改变优化目标。</p></details></div>
+
+<p class="source">来源（按原文件顺序，单元从 1 起计）　<a href="../../materials/#lecture-6" data-original="Lecture6/Lecture6b.html">Lecture6b.html</a>，单元 11–23；<a href="../../materials/#lecture-6" data-original="Lecture6/transcript.md">transcript.md</a>，原文行 2570–2857</p>
+
+<h3 id="stopping">Overfitting and Early Stopping（过拟合与早停）</h3>
+
+<div class="importance"><span class="rating">★★★★★ · 5/5 核心基础</span> <span>理由：验证集决定何时停止及返回哪一轮，可以防止把测试表现用于调参。</span></div>
+
+<p>网络在每轮训练后可能更准确地记住已有样本，验证损失却开始升高，说明对未参与拟合的样本没有同步改善。先固定验证集和监控指标，每轮用评估模式在同一批验证图上比较；刷新最佳值才保存权重，允许连续若干轮没有改善，最后恢复最佳快照。限定从初始点出发的训练步数，能限制沿优化路径走多远，是一种由验证集决定强度的正则化；并不等价于求某个固定 λ 的平方范数最小值。</p>
+
+<div class="worked-example"><p class="callout-title">推演与示范</p><p>教学示例：验证损失依次 0.50、0.34、0.36、0.38，耐心值 2。第 2 轮保存，第 3、4 轮各记一次未改善，第 4 轮停止并取回第 2 轮。若只保留停止前一轮，会交付第 3 轮，已偏离选择规则。</p></div>
+
+<figure><div class="figure-scroll" tabindex="0" aria-label="Lecture6b.html 单元 27 原图。横轴为轮次，看红色实线训练损失继续贴近零，红色虚线验证损失触底后回升；蓝线在右轴表示准确率。"><img src="../../assets/notes/06/overfit.png" alt="Lecture6b.html 单元 27 原图。横轴为轮次，看红色实线训练损失继续贴近零，红色虚线验证损失触底后回升；蓝线在右轴表示准确率。" loading="lazy"></div><figcaption>Lecture6b.html 单元 27 原图。横轴为轮次，看红色实线训练损失继续贴近零，红色虚线验证损失触底后回升；蓝线在右轴表示准确率。（窄屏可在图内横向查看。）</figcaption></figure>
+
+<p>课件文字用验证损失最低点讲早停，代码比较验证准确率。其保存位置还会在尚未触发停止的普通轮次覆写文件，未保证返回最佳轮。本节示例按“仅刷新最佳时保存”操作。准确率只看赢家类别，交叉熵还看分数；两种指标选中的轮次可以不同。</p>
+
+<p class="memory-cue">分开记录何时停止与哪轮最佳，最后取回后者。</p>
+
+<div class="checkpoint"><p>假如第 3 轮验证损失下降，但预测类别一个也没变，以验证准确率为指标会清零耐心吗？</p><details class="answer"><summary>查看解析</summary><p>若规则要求严格改善，就不会。更确信正确答案可使损失下降，却未改变正确个数。</p></details></div>
+
+<p class="source">来源（按原文件顺序，单元从 1 起计）　<a href="../../materials/#lecture-6" data-original="Lecture6/Lecture6b.html">Lecture6b.html</a>，单元 16、18、24–28</p>
+
+<h3 id="ensemble">Bagging and Neural Network Ensembles（装袋与网络集成）</h3>
+
+<div class="importance"><span class="rating">★★★★☆ · 4/5 重要方法</span> <span>理由：误差间的相关性决定多模型预测能减少多少波动。</span></div>
+
+<p>一个模型可能错在某张模糊数字上，另一个模型的分数可能更接近正确答案。Bagging（自助聚合）对原训练集有放回抽样，分别训练再组合；课件的五个 CNN 共用训练集，靠初值不同获得差异，属于模型集成。代码对各网络类别分数求和再取最大，求和和平均有相同赢家；与各自先选赢家再投票可得不同预测。</p>
+
+<p>用一个数的预测来分析平均。设各模型误差 ε 的二阶矩均为 V，不同两模型误差乘积的期望均为 C。展开平均误差的平方，K 个对角项贡献 KV，K(K−1) 个有序交叉项贡献 K(K−1)C。这里 C 是交叉二阶矩，不是归一到 [−1,1] 的相关系数。</p>
+
+<div class="math-display"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>𝔼</mi><mspace width="-0.167em"></mspace><mrow><mo stretchy="true" form="prefix">[</mo><msup><mrow><mo stretchy="true" form="prefix">(</mo><mfrac><mn>1</mn><mi>K</mi></mfrac><munder><mo>∑</mo><mi>i</mi></munder><msub><mi>ϵ</mi><mi>i</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow><mn>2</mn></msup><mo stretchy="true" form="postfix">]</mo></mrow><mo>=</mo><mfrac><mrow><mi>K</mi><mi>V</mi><mo>+</mo><mi>K</mi><mo stretchy="false" form="prefix">(</mo><mi>K</mi><mo>−</mo><mn>1</mn><mo stretchy="false" form="postfix">)</mo><mi>C</mi></mrow><msup><mi>K</mi><mn>2</mn></msup></mfrac><mo>=</mo><mfrac><mi>V</mi><mi>K</mi></mfrac><mo>+</mo><mfrac><mrow><mi>K</mi><mo>−</mo><mn>1</mn></mrow><mi>K</mi></mfrac><mi>C</mi></mrow></semantics></math></div>
+
+<div class="worked-example"><p class="callout-title">推演与示范</p><p>教学示例：五个模型的 V=4，若 C=1，平均后的均方误差为 0.8+0.8=1.6。五个完全相同的模型则 C=4，平均仍为 4。分类准确率不是均方误差，不能把此式套在百分数上。课件单元 36 五个单模测试准确率从 95.81% 到 96.58%，合并为 96.65%。</p></div>
+
+<p class="memory-cue">平均能抵消方向不同的错，一同偏向同一边的成分会留下。</p>
+
+<div class="checkpoint"><p>复制一个训练完成的模型五份，能靠五次预测获得 V/5 吗？</p><details class="answer"><summary>查看解析</summary><p>若输入与评估模式相同，五个输出与误差完全一致，C=V，均方误差仍是 V。</p></details></div>
+
+<p class="source">来源（按原文件顺序，单元从 1 起计）　<a href="../../materials/#lecture-6" data-original="Lecture6/Lecture6b.html">Lecture6b.html</a>，单元 29–36</p>
+
+<h3 id="dropout">Dropout（随机失活）</h3>
+
+<div class="importance"><span class="rating">★★★★☆ · 4/5 重要方法</span> <span>理由：训练与测试缩放约定不同，决定特征的平均幅度是否一致。</span></div>
+
+<p>训练很多独立网络昂贵。Dropout（随机失活）每次前向传播按概率 p 把激活置零，剩余连接共用原网络的权重。n 个能被保留或屏蔽的节点有至多 2 的 n 次方种掩码，但这些子网络并非独立训练。某次被遮掉的通道无法把该次梯度传回，相邻节点因而不能始终依赖同一个伙伴。随机失活会减小单次可用容量，过强也会欠拟合。</p>
+
+<div class="worked-example"><p class="callout-title">推演与示范</p><p>教学示例：某节点输出 4，p=0.25。原始约定训练保留 4 或 0，期望 3，测试时用 4×0.75=3。PyTorch 用倒置约定：训练保留时用 4/0.75，丢弃时 0，期望为 4；评估模式直接用 4。只选其中一个约定，否则推断时会再缩小一次。</p></div>
+
+<div class="math-display"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>m</mi><mo>∼</mo><mrow><mi mathvariant="normal">B</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">r</mi><mi mathvariant="normal">n</mi><mi mathvariant="normal">o</mi><mi mathvariant="normal">u</mi><mi mathvariant="normal">l</mi><mi mathvariant="normal">l</mi><mi mathvariant="normal">i</mi></mrow><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo>−</mo><mi>p</mi><mo stretchy="false" form="postfix">)</mo><mo>,</mo><mspace width="2.0em"></mspace><msub><mi>h</mi><mrow><mi mathvariant="normal">t</mi><mi mathvariant="normal">r</mi><mi mathvariant="normal">a</mi><mi mathvariant="normal">i</mi><mi mathvariant="normal">n</mi></mrow></msub><mo>=</mo><mfrac><mrow><mi>m</mi><mi>h</mi></mrow><mrow><mn>1</mn><mo>−</mo><mi>p</mi></mrow></mfrac><mo>,</mo><mspace width="2.0em"></mspace><msub><mi>h</mi><mrow><mi mathvariant="normal">e</mi><mi mathvariant="normal">v</mi><mi mathvariant="normal">a</mi><mi mathvariant="normal">l</mi></mrow></msub><mo>=</mo><mi>h</mi><mspace width="1.0em"></mspace><mo stretchy="false" form="prefix">(</mo><mn>0</mn><mo>≤</mo><mi>p</mi><mo>&lt;</mo><mn>1</mn><mo stretchy="false" form="postfix">)</mo></mrow></semantics></math></div>
+
+<p>课件先用 Dropout2d 屏蔽整张通道特征图，再在第一个全连接隐层后用普通 Dropout 屏蔽单元，二者 p=0.5。推断前调用模型的 eval()，才能按框架的测试约定预测。随机掩码提供的是共享权重的集成直觉，非线性网络一次完整推断通常不等于所有子网输出的精确平均。</p>
+
+<p class="memory-cue">保留概率决定该补回多少幅度；用 PyTorch 时测试阶段由 eval() 管理。</p>
+
+<div class="checkpoint"><p>p=0.5，输入 2，PyTorch 训练时见到哪些输出，测试时见到什么？</p><details class="answer"><summary>查看解析</summary><p>训练时有一半概率给 0，一半给 4，平均 2；测试固定给 2。</p></details></div>
+
+<p class="source">来源（按原文件顺序，单元从 1 起计）　<a href="../../materials/#lecture-6" data-original="Lecture6/Lecture6b.html">Lecture6b.html</a>，单元 37–46；<a href="../../materials/#lecture-6" data-original="Lecture6/transcript.md">transcript.md</a>，原文行 3141–3423</p>
+
+<p class="chapter-bridge">除了改参数与训练方式，还可以改变每轮见到的图像。下一章检验这对小人脸分类和整图扫描有什么实际影响。</p>
+<h2 id="detection">From Image Patches to Detections（从图块到候选位置）</h2>
+
+<p class="chapter-guide learning-goals">能选择保持标签的训练变换，读懂混淆矩阵，并从图像尺寸推出滑窗预测数。</p>
+
+<h3 id="augmentation">Data Augmentation（保留标签的数据变换）</h3>
+
+<div class="importance"><span class="rating">★★★★☆ · 4/5 重要方法</span> <span>理由：决定哪些变化应被模型忽略，也影响验证曲线的可比性。</span></div>
+
+<p>同一个数字稍微向右移动，类别通常不变。训练时随机做小平移、旋转、缩放、裁剪、剪切，或加入可控噪声，让许多外观看起来不同的图与同一标签配对。标签必须经得起所选变换；把 6 旋转到像 9 就违背假设。先划分训练、验证、测试，再只对训练部分随机增强，防止同一原图及其近似副本分落两边。</p>
+
+<div class="worked-example"><p class="callout-title">推演与示范</p><p>课件的灰度图缩放至 [0,1]。单元 60 加入零均值高斯噪声，代码把标准正态随机数乘 √0.05，故截断前噪声方差为 0.05。之后把结果夹回 [0,1]。教学示例：像素 0.95 加 0.12 得 1.07，夹到 1；截断后实际扰动只有 0.05，所以最终噪声不再处处保持原方差。</p></div>
+
+<figure><div class="figure-scroll" tabindex="0" aria-label="原图出自 Lecture6b.html 单元 63，可观察到笔画和背景同时带有颗粒。代码从不同样本逐一取增强图，因此这些格子并非同一张数字的九个独立版本。"><img src="../../assets/notes/06/noise.png" alt="原图出自 Lecture6b.html 单元 63，可观察到笔画和背景同时带有颗粒。代码从不同样本逐一取增强图，因此这些格子并非同一张数字的九个独立版本。" loading="lazy"></div><figcaption>原图出自 Lecture6b.html 单元 63，可观察到笔画和背景同时带有颗粒。代码从不同样本逐一取增强图，因此这些格子并非同一张数字的九个独立版本。（窄屏可在图内横向查看。）</figcaption></figure>
+
+<p class="memory-cue">变换图像时要能保留标签，验证样本则保持固定。</p>
+
+<div class="checkpoint"><p>数字分类中的小平移能直接证明随机水平翻转也适合文字识别吗？</p><details class="answer"><summary>查看解析</summary><p>不能。平移不改变字符方向，翻转可能产生镜像字符或改变标签含义，需按任务判定。</p></details></div>
+
+<p class="source">来源（按原文件顺序，单元从 1 起计）　<a href="../../materials/#lecture-6" data-original="Lecture6/Lecture6b.html">Lecture6b.html</a>，单元 47–70；<a href="../../materials/#lecture-6" data-original="Lecture6/transcript.md">transcript.md</a>，原文行 3566–3852</p>
+
+<h3 id="monitoring">Data Generators and TensorBoard（按需取样与监测训练）</h3>
+
+<div class="importance"><span class="rating">★★★☆☆ · 3/5 理解支撑</span> <span>理由：把图像变换、批次生成和曲线记录连接起来，才能追溯实验设置与数值。</span></div>
+
+<p>Dataset 在取样时做变换，DataLoader 分批交给模型；数据存不进内存时可只保留文件路径，取到该样本才解码。固定验证原图有助于辨别模型变化。课件将 loss/train、loss/valid 等随轮次写入 runs/ 下的目录，启动 TensorBoard 时把 logdir 指向实际写入的父目录。训练发生随机变化时曲线可起伏，不宜凭一个批次选做法。</p>
+
+<p>6b 单元 69 的历史汇总表中，LR 为 89.11%，三层 MLP 为 95.29%，浅 CNN 为 95.34%；同表深 CNN、加 Dropout、再加增强和噪声分别为 95.64%、97.13%、98.95%。其中加增强不加噪为 98.93%。单元 45、58、67 当次代码的三项结果为 96.77%、98.57%、98.75%；两组记录应各自比较。测试集用于报告，增强力度与训练轮数可在验证集选择。</p>
+
+<p class="memory-cue">比较曲线时先对齐运行目录和记录指标，避免把汇总表与本次日志混为同一试验。</p>
+
+<div class="checkpoint"><p>训练把事件写入 runs/daug，但可视化工具只读取另一个空目录，会看到该曲线吗？</p><details class="answer"><summary>查看解析</summary><p>不会。让工具读取实际目录或其父目录，再用运行名区分多个实验。</p></details></div>
+
+<p class="source">来源（按原文件顺序，单元从 1 起计）　<a href="../../materials/#lecture-6" data-original="Lecture6/Lecture6b.html">Lecture6b.html</a>，单元 48–56、59–69；<a href="../../materials/#lecture-6" data-original="Lecture6/transcript.md">transcript.md</a>，原文行 3709–3852</p>
+
+<h3 id="patches">Detection using CNN（人脸图块分类与误差）</h3>
+
+<div class="importance"><span class="rating">★★★★☆ · 4/5 重要方法</span> <span>理由：用真实数据展示为何验证满分仍需检查测试集分布及两种错误。</span></div>
+
+<p>压缩包中 19×19 的 PNG 含 RGB 与透明度信息，练习读取成灰度单通道。训练有人脸 2429、非人脸 4548，共 6977；原始测试有人脸 472、非人脸 23573。完成版保留所有训练图，单独留 698 张验证；测试按每类上限 472 取平衡的 944 张。实验中的准确率对应这个平衡子集，不能直接当成完整负样本较多时的正确率。完成版的训练抽样率为 1，覆盖文件末尾“使用八分之一”的旧文字。</p>
+
+<p>先用展平像素的逻辑回归作基线，再试两层 3×3 卷积、ReLU、2×2 最大池化。19 经两次池化变为 9 再变 4。比较 8/16 与 16/32 通道，用验证准确率最高、并列时损失最低选模型。胜出的 16/32 型得到 32×4×4=512 个特征，随后 64 个隐节点、Dropout 和两类输出。在此实验，未增强的逻辑回归测试约 55.72%，增强版约 68.43%。</p>
+
+<div class="table-wrap"><table><tr><th>行是真类，列是预测</th><th>未增强：判非脸</th><th>未增强：判脸</th><th>几何增强：判非脸</th><th>几何增强：判脸</th></tr><tr><td>非脸</td><td>472</td><td>0</td><td>472</td><td>0</td></tr><tr><td>脸</td><td>258</td><td>214</td><td>225</td><td>247</td></tr></table></div>
+
+<div class="worked-example"><p class="callout-title">推演与示范</p><p>未增强模型测试正确数 472+214=686，686/944≈72.67%；几何增强后为 719/944≈76.17%。后者的脸召回率为 247/472≈52.33%，显出仍有许多真实人脸被漏掉。未增强模型在其验证划分得到 100%，不能据此许诺测试满分；数据差异或抽样均可能影响结果，单次输出不鉴定具体原因。</p></div>
+
+<p>增强练习给出高斯噪声、随机像素置零、调整亮度与对比度等函数。分类器可在取样时使用几何变化或几何加噪声。完成版验证中，单用几何与叠加标准差 0.02 的高斯噪声均得 99.71%，按验证损失选几何；提高到 0.05 得 99.57%。噪声更强不必然更好。</p>
+
+<p class="memory-cue">从矩阵先问哪类被漏，再看正确数共多少。</p>
+
+<div class="checkpoint"><p>若全部预测为非人脸，在此测试子集的正确率是多少？完整压缩包又会怎样？</p><details class="answer"><summary>查看解析</summary><p>平衡子集只判对 472/944=50%。原始测试中非脸占 23573/(23573+472)≈98.04%，全猜非脸会显得很准，却一张脸也找不到。这说明样本选择和召回率必须一同说明。</p></details></div>
+
+<p class="source">来源（按原文件顺序，单元从 1 起计）　<a href="../../materials/#lecture-6" data-original="Lecture6/tutorial6/Tutorial6.ipynb">tutorial6/Tutorial6.ipynb</a>，单元 6–51；<span>配套练习的既有运行记录</span>，单元 7–31、34–51；<a href="../../materials/#lecture-6" data-original="Lecture6/tutorial6/faces.zip">tutorial6/faces.zip</a>，faces/train 与 faces/test 的 face、non-face 图块</p>
+
+<h3 id="window">Sliding-window Face Detection（滑窗定位）</h3>
+
+<div class="importance"><span class="rating">★★★★☆ · 4/5 重要方法</span> <span>理由：将图块分类输出还原到整图位置，区分检测窗口数与人数。</span></div>
+
+<p>一个分类器只知道输入的 19×19 小图像不像脸。把整张图左上角作为第一个起点，每隔四个像素抽一个小窗口，用同一分类器评分。记录窗口在原图的行列索引，预测后按原网格排列。窗口坐标是左上角，若画中心，应在行列各加 9。</p>
+
+<div class="math-display"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>n</mi><mi>h</mi></msub><mo>=</mo><mrow><mo stretchy="true" form="prefix">⌊</mo><mfrac><mrow><mn>210</mn><mo>−</mo><mn>19</mn></mrow><mn>4</mn></mfrac><mo stretchy="true" form="postfix">⌋</mo></mrow><mo>+</mo><mn>1</mn><mo>=</mo><mn>48</mn><mo>,</mo><mspace width="2.0em"></mspace><msub><mi>n</mi><mi>w</mi></msub><mo>=</mo><mrow><mo stretchy="true" form="prefix">⌊</mo><mfrac><mrow><mn>480</mn><mo>−</mo><mn>19</mn></mrow><mn>4</mn></mfrac><mo stretchy="true" form="postfix">⌋</mo></mrow><mo>+</mo><mn>1</mn><mo>=</mo><mn>116</mn></mrow></semantics></math></div>
+
+<div class="worked-example"><p class="callout-title">推演与示范</p><p>原图共 48×116=5568 个候选。将图块从末轴是通道的格式换为 NCHW，每 512 个窗口分批预测。按验证表现选择的未增强 CNN 标出 16 个正窗口。相邻窗可重复包含同一张脸，小徽章也可能触发响应；没有逐人标注就不能用 16 推出整图检测率。</p></div>
+
+<figure><div class="figure-scroll" tabindex="0" aria-label="Tutorial6_completed.ipynb 单元 59 的已保存输出。看上图候选网格与下图叠加标记，多个窗口的响应可落在同一片区域，另有徽章等干扰。"><img src="../../assets/notes/06/windows.png" alt="Tutorial6_completed.ipynb 单元 59 的已保存输出。看上图候选网格与下图叠加标记，多个窗口的响应可落在同一片区域，另有徽章等干扰。" loading="lazy"></div><figcaption>Tutorial6_completed.ipynb 单元 59 的已保存输出。看上图候选网格与下图叠加标记，多个窗口的响应可落在同一片区域，另有徽章等干扰。（窄屏可在图内横向查看。）</figcaption></figure>
+
+<p>固定窗口有固定尺度；脸若远大于 19 像素，窗口只看局部，若远小于 19 像素，背景可能占主导。减小滑窗步幅只能增加位置密度，不能扩大单窗实际视野。</p>
+
+<p class="memory-cue">一张小窗给一个分类，整图的定位还依赖窗的位置和尺度。</p>
+
+<div class="checkpoint"><p>步幅从 4 改为 1，其余条件不变，有多少窗口？人脸大小失配也会消失吗？</p><details class="answer"><summary>查看解析</summary><p>行起点有 210−19+1=192 个，列起点有 480−19+1=462 个，合计 88704 个。采样更密、计算更多，单窗仍是 19×19，尺度问题仍在。</p></details></div>
+
+<p class="source">来源（按原文件顺序，单元从 1 起计）　<span>配套练习的既有运行记录</span>，单元 52–61；<a href="../../materials/#lecture-6" data-original="Lecture6/tutorial6/Tutorial6.ipynb">tutorial6/Tutorial6.ipynb</a>，单元 52–61；<a href="../../materials/#lecture-6" data-original="Lecture6/tutorial6/nasa-small.png">tutorial6/nasa-small.png</a>，全图 480×210 像素</p>
+
+<h2 id="sources">Sources and Limitations（来源覆盖与限制）</h2>
+
+<div class="table-wrap"><table><tr><th>本讲资料</th><th>采用范围</th></tr><tr><td>Lecture6a.html</td><td>信号、卷积、网络形状、MNIST 代码与内嵌运行图</td></tr><tr><td>Lecture6b.html</td><td>L2、早停、集成、随机失活、增强、历史表与逐次输出</td></tr><tr><td>transcript.md</td><td>原行号定位，选择可与公式或示范逐项核对的讲解</td></tr><tr><td>tutorial6</td><td>原始题面、已完成 notebook、两种数据源；提交 PDF 是作业导出副本</td></tr></table></div>
+
+<p>课件的 imgs/ 示意图及 MNIST 原始 IDX 缺失，本文用可访问的内嵌图和手算解释，有关实验数字均为已保存输出。转录缺少逐段时间码，译文局部错位，使用英文原行号；开场连线、含混术语、图外指代及不同讲次间未经复核的比较不作证据。重要性衡量本讲学习依赖，5 级为核心、4 级为重要方法、3 级为理解支撑、2 级为局部拓展、1 级为背景，不代表考核概率。</p>

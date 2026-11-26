@@ -1,0 +1,1269 @@
+I mean, probably gonna by the way I 1st learning grammar model I mean, I'm going to...
+uh, game host, again?
+uh, by the way, I was 1st learning um, grammar dentist model.
+was asking Oh, this one was asking.
+Oh, okay.
+of the day, but for 8 o'clock.
+Okay.
+And this time, we would like to consider another task, in case of power in question.
+So regression is very different from the transportation because for the other Asian, we just saw det to do the option of some difference in it create po Um, we just want you to do this option, of course, some of difference, and this creates poises.
+right Like giving M but they want to write design the object from 5 different calories
+
+So that just do the recreation 5 So then adjusted to the recreation of the five.
+And even if I just to run, I can still get a ballistic kind of experience, I would say.
+But for the regression, uh, we need to be precise.
+right So we have to make sure the difference.
+carry thend and also conscious to be as a small small I mean, and they could really, what we are mabbering the, uh, mean, square an hour.
+so basically a the rock album 2 distance between the particular kind of proress.
+Okay.
+So, for the question, went more, um, Crownway finally involved in this, uh, 4 different stops.
+the lead Russ No, well, not only is the leader of Russia.
+Bas just stuff lead
+
+Uh, with.
+Basically, just to use stuff, leading a model.
+I my formation between the input and Um, I think my answer is information between the input and all.
+And then we are considering how to feature star show.
+So, for both, I mean, like, There are going to be one all that risk regarding the being their budget, because we also have this that theater, Russia, right?
+But the in both cases is notized I took some processing for doing some non operations on the only and then think that 3% not intoing.
+The, the, the, the, the, in both cases, is not bized.
+I took some, processing, or doing some, uh, media operations on the ink, only.
+And then, think that, 3%, they not, into the, medium.
+
+So being a Russianion is won be, you know the most general and work correctfully any Banian asking for So, being a Russian is won't be the, you know, the most general thing.
+And work correctly, and in Bunganians, asking for the data.
+part of it will be to do the Part of it will be to do the creature selection.
+Okay, so this is got all the logic of, I mean, one, we have this 4 different, uh, uh, like, ups, you know, with restaurant, okay?
+And also, you know, like, uh, we can, indeed, the not to be there, reduction will be ways to remove some online.
+So why he was give you something and both they still like given the inf conversationervation, which is the apps and get single on the white say like given the prinal Nav whatever kind of amateur or different I mean like you know difference things and we want to So, maybe he was giving you something and both.
+So, still, like, given the infinite conservation, which is the abs, and, um, we will get single on the white, say, like, given the principal, maybe, uh, whatever kind of amateur, or different, I mean, like, to, uh, you know, difference, uh, things, and we want to,
+
+Oh, so maybe we can consider over I mean like there's some job they have which is specify the Oh, yes, so.
+Maybe we can consider it.
+I mean, like there's some job they have, which is based by the house price.
+so we have So we have one.
+I mean, wine, compromise, and also it could be related because then we have, uh, not regarding age, whether they have snow, and also, I mean, depending in Alabama.
+Okay, so, so this is my point.
+On means And this is a battery.
+I apparently interestju example that we can some point you link a single meter small version can single a line that through things I mean, apparently, injuries, to example, that we can, some way, you link a single meter, small, but you can see a line, that's actually one thing.
+
+So this.
+So this test, you can get there.
+will.
+Like, well, be good, well.
+like you can do the like better, more.
+So which is the model?
+I mean the off water again perhaps American here I's not but.
+I mean, it's not...
+.
+Um, for make sure.
+Okay.
+but still I Um, but still, frustrating.
+how family we love How family love?
+Like in the mall because one story about Like, I'm telling the company in the mall because one of the story about cooking.
+Well that' why Well, that's why you don't need it at all.
+Uh, we will always, uh, you know, uh, have some, uh, friends.
+for the labor version.
+So, uh, for the labor question.
+
+The population will be very simple they fly S to another tax actually.
+The population will be very simple.
+They'll fly an SCG on to, um, other tax, actually.
+So that is we.
+So that is we.
+in sc on the Internetact and then all our on buy with causes to like share I mean the scale tax.
+So that one is not weights.
+It is.
+So very, uh, in the scale of the insects.
+And then, what all of our times on buy, which is closer to, like, share.
+Uh, then, I mean, the scale, perhaps.
+okay Okay?
+Um, and just have one, hey, at least one, that was central still in.
+ating inter in the, uh, interception.
+So So like given this kind of the asimate come and B will be like extraant off look and and sorry.
+
+Okay.
+but that's a problem in how is something an A of pets and I because having ad adopt songs from ide and we have introduced in the other pat.
+But that's a problem in how is something is an A's of pets.
+And I'm pretty kind of, I mean, adult songs from the cinema, I think, because we have introduced in other patients.
+So we'll all 1st a model, which is, um, I mean, interest in it, and we just uh, feeding all of them both of them have in the bottle, and that's not handle prediction.
+right And our goal is to minimize the distance between the prediction and the approaches.
+Um And here is a Um, And here is our competition.
+
+Um So Okay, so actually before weroduce how is trans is produced Um, So, Okay, so actually, before we, uh, introduce how this process is produced, uh, capital, into.
+Al So, yeah, so it is rush, but after it comes through that here, but before we move to this, uh, so we've been to 1st scale, kind of, uh, the, um, formal foundation.
+Because of here, the game book out is just a single.
+I it just a single one side in Very, I mean, it's just a single one side.
+Invertual value.
+But in my case it's all like d.
+So we'm able for be.
+So, I'm able to be, um, deep down.
+That's right.
+Okay.
+So Since way are transferering and the restaurant is for the
+
+Um, so, Since we are transferring, I mean, the restaurant is done for the in, it could be.
+have different dimensions, like for the house price, where you have to have the house, styles, the house, eggs, and also the natural rules within the house, or you have everything all different types of the variables.
+Okay?
+And it's sounds going to be this great and some would be convenient but they don't care about that most because And it's not going to be, um, this great and some would be, um, convenience, but they don't care about that.
+They both pay this, because that was okay.
+ically in French develop
+
+I was.
+Medically, uh, in French, I think.
+Uh, again, for the impact feature, uh, we will have speed of one.
+Run to learn.
+Runs to learn.
+for each time we need house we need to house gat and for the I mean we definitely have understandology.
+Yes, for each time, we need house, uh, we need to have gathered, and for the, I mean, we definitely don't have.
+Oh, it's, understandable.
+And maybe also thing that this is actually something called Yeah, I mean it's just a pos transation actually sell for the if it's actually the d password, it is tus.
+Uh, And that would be also one thing, uh, than this is actually, uh, something called, uh, yeah, I mean, it's just a positive, uh, translation, actually.
+So, for the airport, if it's actually a deduct password, right?
+It is, uh, it's, uh, tampus.
+
+And then we can extend the dimension of the acts by one nothing.
+And the internet of algony and and then the value of the extensive intern, in that extent, I'm very will be, obviously, well.
+So then you have, you want to exam, a lot of the things that between the factor of family, you can master of acts, like, I mean, it's just a very simple, uh, factor, uh, thought, uh, thought of picture.
+Okay.
+uh Yeah And once, um, and, and why is exactly coming in the final output, uh, that way, uh, we are trying to estimate, right?
+So then will fall what personal 3 that all employer we have in the function, which is that transpport taxacks
+
+So, then, we'll fall with, uh, what type of, personal, well, that's another 3D, uh, that, all employer we have in for the big function, which is, uh, download transport, tax, tax.
+And just like what I've mentioned before, so you assume that you are expanded by extending max, by white lock, and it is always locked.
+So you are just doing the locations to the dub and apps.
+and also you for new formation.
+Okay.
+And then, uh, You just, uh, try to minimize this album, and like, I want instrumented by the, uh, I mean, the mixworks, animal.
+for I mean that' the I mean, I mean we train the predictent and oneu over all of the.
+
+Okay, so I'm here.
+So why?
+I mean, it's after, it stands for the, actually, the front of all the data we have.
+And similarly for the apps, you know, it is a big act.
+It's not a small product, So with the big assets for the combination of all symbolics, and this water space, actually, data instance.
+Okay, but but here using the combination it now worse with who saying devicepect because when they are fun about like calculating we are the feature and the different features of the same is and work using the word sting in the sand we are stacking the features of across different.
+Okay, but, but, but here, directly, using the combination, it's now also good worse, uh, with who's saying advice, suspect.
+Because, uh, when they are functioning about, uh, like, calculating, we are taking the feature and the different features of the same experience, and well, well, using the word stacking, in the standard, we are stacking, the features, of course, different sense.
+
+So what is one So what is.
+One.
+I mean this is kind of Correct, uh, I mean, this is kind of different.
+so just my I say and while us So, so, just my, you know, I say, you know, space, and a while it is living, uh, back nervous for all the best.
+And then, we just explanates, and main reset.
+Um and how to made?
+Okay, we just did a, uh, 1st uh, taking the derivative of this information, and times having feel, because AVC actually, uh, that's a recommendation, so an ensure that we can get, uh, make the bags.
+right.
+So like Then modals solution, which is the high the most Mario numbers should be the indoor
+
+I mean the sooverse or X um And do I mean to the I to the back between the device accident also the life.
+I mean, the solo inverse or X, um, And, um, and, uh, do, I mean, to the wallet, I mean, to the back turn, or, between the solo device, the, uh, accident, and also from the back person.
+Okay, so from the things I piece So the works.
+So so why is all food Because way are probably about immer like need to make sure that con major mix that we are calculating the giverse of should be a sprillants Because, Well, we are talking about, uh, immersed, like, need to make sure that, uh, a major mix that we are calculating the universe of.
+Should be less brilliant teachers.
+
+Right Because if it is now three, then, which cannot, to any numerous.
+So here it's actually viewing for we change the apps and act post following.
+Uh, so here, it's actually viewing, mentioned, okay, check the acts and actual posts, uh, following.
+Uh, I mean, uh, um, I mean, Australian music, and then we can have with uh, uh, immerse origin and can walk past through that.
+other so is about pseudo Otherwise, himself, this is about pseudo-y person.
+And and so once we have these very jobles and cannot communicate information Okay?
+And, and so once we have these very jobs and giving cannot communicate information,
+
+Uh, and then we can play a certain party.
+So we can set a buying because here we are preferring each level of deep different languages.
+And here we doesn't feel, okay, the basically for one So it's just not one of us.
+So.
+So I just buy all of those that won beroduced like know high it is.
+So...
+I'll just...
+a buy.
+All of those.
+That won't be introduced, like, you know, high it is.
+ask why they appair into theation gear to estimate.
+X why they appear into.
+The information gear to estimates what one.
+And part of the code kitchen is And one of all the code, you know, the kitchen, anyway, is strong here.
+
+So, I mean, it's actually very simple, due to that detail, but you're definitely going up to, uh, like, do the contact themselves, but they can just, uh, divide on the inner version, follow 1st by living, then feeding all of the inkodes.
+I mean, because the X and Y and smaller and having small, like automatic place, uh, pick value, right?
+pick value So then got So, then it's got a...
+to That makes sense.
+Aw So and in const So, and in constant was a part.
+Okay.
+Yeah.
+But of course, we need to write them up, please.
+Like leaders movies Like, leaders, movies.
+not lot of schools It's not a lot of schools, particular.
+
+talking about the right So these are 2 exemptits.
+So indeed has say there going be someven convions.
+you know maybe we can take the fast I mean take the conversationation within hospital price and the age.
+as that getball So, there is, indeed, some, like, not information, because, uh, if the, I mean, I mean, if perhaps, it's old, then perhaps, will be enough.
+Okay, You the sick of to.
+Okay, but, but, you're in the sick of it, Molly, down for about, to learn with them.
+these kind of they.
+Um, these kind of, they know, trends.
+So we all have to make a measurement more like.
+right Uh, right?
+So okay just flight you can stay where I'm having uh I mean the MSE which is the beingans spread car which is so
+
+So, okay, with the flight, uh, due to staying, where I'm having, uh, I mean, the MSE, which is the bean spread carrot, uh, which is in the area, so large.
+So it is, it's actually average over, uh, all of the plus.
+Um, and you can say that because we are, uh, using the, uh, home price.
+at the final prediction of the final prediction of why.
+So you can see the price.
+You know, likeender like 59 whatever okay.
+But for the baseball era, it could be, I mean, as water present, trending a planet.
+So bring sp of pretty have type of group see it would be like So, it brings, uh, sprays on pretty cabinet type of group, but I can see, it would be, like,
+
+500,000.
+So it needs the task for something plus the prediction could be 500 offline the Right.
+So it, it is the main task, for something plus, the prediction could be 500 um, off-line, the ground trips.
+so we all them thinking about.
+So we're all thinking about that, um, being, again, them all.
+and then when make considerring, okay, so how about Canada you mean those and just here for each class we only doing the cost 25 lowercast Um, and then, when we considering, okay, so how about, how Canada do you mean those?
+And just here for each class, we're only doing the 1st 25 overcast.
+I mean as theicator for the for the leer model
+
+So how about, like, kind of dig together?
+Um, and then they have this kind of camera bike.
+I mean like having this So uh So, uh, So here the ask and why they are responding class, which is the edge and also the size of house okay.
+So here, ask and why they are responding to that, which is the edge and also the size of.
+Okay.
+and and it art I mean like for all the dogs see there is a color So different, uh, home pipes is, is colored.
+COVID So if the price is low, And then the car is open, and if the part of the high, it will be water.
+Okay.
+and we have say I mean it sounds I hard And we have to say, I mean, it sounds, I'm going part of the bag.
+
+Out of all this is, uh, by just looking at...
+I mean, just feel the right.
+According to the, they.
+Right.
+Decreasing from...
+100s of percent.
+But think it still a be is Uh, but think it's still, maybe it's a beast.
+so we need to make So we need to...
+I mean takes a I mean, it takes a report.
+Uh, so it could be nice, nice, that's all.
+Oh, sorry.
+no less than No less than one.
+If that's done, okay.
+and also like really it's quite And also, okay, really, it's fine.
+I sorry about that Okay, it should be less than 50.
+I mean 15 to 60 I mean, 15 to 60.
+say is about like 64.
+But this is about like 64.
+
+uh yeah Uh, yeah.
+Yeah, but that's, that's still, I mean, about, about, well, we, uh, very, very, very to me.
+So we need to, for Apple, and mostly with it, uh, by the weekend.
+Okay.
+Um So yeah, I will consider something about the favorite Russ So, Again, like, not with, no, definitely from the house, box prediction.
+they' be like um you know, more than people.
+I mean, like, you've been to Beatures, it's not good enough.
+But we, like I said, we have, like, uh, saying, like, uh, child.
+So, which one should be used?
+Like is very clear that none of them go useful and in some cases that's why it will be a talking about the transportation and mass
+
+Right.
+Um, Like, it's very clear that none of them go useful, and in some cases, uh, that's why it will be a talking about the transportation, the must lecture.
+So we'll hear about books, they are highly recording it together, which means that point one is promotion.
+Right So again, like the following 3 extension, and who I'm not, only trying to remove the 3 different or non-sball.
+I can tell it, 10 or not, please.
+I mean, like, um, that means, like, perpetration, but they're also trying to remove the numbers, uh, to, convolution would be legalized per by a lot of variables.
+Okay.
+and uh And then we know how some This is kind of lost, which is like indating how the correlation of the differenceations are
+
+Um, and uh, And then, I don't know, we know how some, how is it?
+This is, uh, kind of, of bust, which is, like, indicating how the correlation, the difference, generations, are.
+Uh, so for all of the players in the Wagnon, it is actually entertaining the, the, the, I mean, the history part.
+I just like for the top left corner me Uh, I'm just like, from the top left, the corner will be.
+link A I think complex So it's kind of like advance, better in the transforming it.
+So like it would be I mean then for be aboutail it probably be in a.
+Um, so, like, it'll be, I mean, then, for me, Blackhail, it will be in a coffee.
+
+I mean like I would say both of the and we always think something then it's have so manyvir rock.
+I mean, like, I would say, both of them, probably, and we always think of something, then it's, um, have so many environments, people, people, rocks, stuff.
+and also there are so many like different discreteles in this bar and also like the and everyone drawing the 2 ball and And also, like, join the correlations, everyone, drawing, uh, 2 guard balls, and then adults.
+Um, in the, I mean, in the, uh, in Disney, and, I mean, some of that's what we were talking about.
+Right.
+like for They were like for the.
+
+il of fire Boil of fire on Asia.
+Right?
+and also when it is the And also when it is the 8th show, right?
+I we cannot really matter our all I think, we cannot, really manage our position.
+Yes, all.
+a moment.
+I mean, I mean because the I mean the egg already is drawing enuating or like values and they all 3 different.
+I mean, I mean, because the, I mean, the egg already is drawing, enumerating or like, or values, and and each.
+Well, they're, uh, all, 3 different types of names, yeah.
+So, so we need to use all of it, like, uh, pick up the most correct or like the mostly use properties.
+different too on
+
+So this is why we do the frequ So, so this is, uh, why are we into the uh, frequent selections?
+Okay?
+and then Like What talking McDonald transation we do finish action by 1st bedroom coll Um, and then, Like, What about the transportation that we can do, uh, finish action, but 1st to bedroom, just collapse.
+Right.
+but on far for the from back as Um, but on far as, for the, Um, from the back, I never can have that as well.
+Um, but here we've all, uh, to finally use a more like generative smart wave or, or like, uh, new lane, um, Yeah, can you, it could be, uh, smartly more like, even say, uh, past group?
+Because one we are trying man I mean man like mention.
+
+I mean, might be from the dimensions, right?
+day and be there.
+But it will just look at it.
+we cannotchange Why partications will.
+We cannot exchange.
+Why do the participations will compose?
+I mean think it's possible.
+I mean, it's possible.
+for all of the For all of them.
+I mean I'm given the alien.
+Otherwise, I mean, I'm given the station alien.
+Right So, for all of they have, they all will, I mean, their batteries are always, say, say, like, they found out a house.
+Uh, size, house, age, all, all, place, they're all like of the size, 5 language.
+and all that age And all that age.
+maybe like Okay, they' all close So then decation
+
+Okay, they're all close.
+So then decoration, right?
+Right.
+But well, they use more like through the house twice p No because.
+No, because, yeah, no.
+But so, so do I play or like only Miami?
+will not be cut so we will go use those the restraction performance and also find by certain tricks.
+So books always again also becomes g small on So we will go, uh, use those the distraction performance and also find out when, uh, run by certain tricks, uh, so, both, all this again, also becomes greater, small business, spotlight.
+Okay, so then we won't, an option called Shrink Cage.
+Okay, so drinking is I actually where most
+
+Okay.
+So drinking is actually, uh, very simple.
+I mean because here for each right we will have something weights and both we attracted to your Russian training is to worry about it pump the w I mean, because here, for each direction, right, we will have something of weights.
+And what we attracted to your Russian training is to worry about it, comp the weight.
+Okay?
+and then with past is And then, with passion.
+A down.
+What is the correlation?
+and like I mean And is important.
+I mean, I, I, I, I, Okay, so you can infer that when the weights are low, uh I mean, actually just lot into it because I Uh, I mean, actually, it's just a lot of into it, because I have music fashion.
+Okay, so you kind of infer that when the weights are low, I mean, the evidently responding period emission moving.
+Yeah, yeah.
+
+And, um, if so, wait, but it is high, then it will be more important.
+Okay?
+So Any weight All like ink fish is So, Anyways, the weight, all like ink, the fisher is bloody.
+Then we should try to figure away.
+Make office, that was funny.
+And as close.
+Yeah, as close to their must.
+Okay.
+so the sh So, the shrinkage.
+Operation is to go number values to do as much.
+Operation is to go.
+Straight number values to do as much more.
+Okay.
+and We'll start away and And We'll start with the, uh, and we got 2 more.
+of the uh w.
+So, uh, we all have.
+I mean, when we are trying to minimize, uh, the difference, or tooth, sure.
+
+We will also have a penalty for our recreation firm, which is also trying to victimize the norm.
+of the.
+Okay?
+And we are trying to, I, and going different album, which is trying to balance the work.
+On like how, how much folks need to apply to reduce kinds.
+Okay.
+Uh, And how did the, I mean, how did this, tomorrow is not, is where people just like, uh, doing the spirit of the morning and then some, and somehow.
+And I say that it life And here I say, that games are, like, large.
+If it's that we are included, possible force to force the subjects to be pure.
+So more, more than we love.
+And then more features will be a straight, right?
+
+But if I'm in small, It's more enough to 0 and then it will be exactly the same as the world I'm getting up to afford, which is, if I'm ready, like.
+Yeah, it got paid.
+So with the half is 0 and we're selling my penalty is a lot.
+And we havejusted doing and place of spirit make Okay.
+Okay, so again, uh, we can still, I mean, you are definitely welcome to this on Instagram, I call it, you know, as well.
+Um, but we can, uh, still, very easily get, um, full strong solution about how dumb them can be derived from most alpha, and also getting done, which is the coming from, um, um, um, I mean, not tax, why?
+So, you can, here can see that it's almost the same, but I was like, wait, 1st uh, get an experiment matrix, that by doing the basic position between the apps and all data, and also it's just transposed.
+
+And then I can outlaw, I didn't think.
+I mean, I mean a buy and I make stay offa that is addedid was.
+I mean, I mean, I'm buying at, I didn't think it makes me stay off at Taba, that is added, it was.
+Discriations And, and because he got with the inverse right.
+So if makes that one that are is large So it makes sense that once that offer is large.
+Okay.
+Okay, what is soup?
+Then must will be small Then, because it must, but it will be small.
+Right?
+And this one's not as loud.
+Good.
+And it small than every it is like less don will And if I was small, then every, and it's like, let's go, maybe, will imply.
+
+right So when alha is there eggact So what's the alpha is there all egg of an exact, but instead?
+Okay, so here is kindization.
+This one.
+Okay, so here is kind of an organization.
+Yeah, so here time ofation about the I mean how we as long means Yeah.
+So, here, it's time of, uh, the like, I mean, how often it's done, uh, as long means.
+Okay.
+And so actually, for both cases, so here, we actually apply no cover.
+Uh, and here we are applying, and I mean, some kind of, um, of, and I mean, if we've always compared to, uh, like, it's not, uh, an angles, nothing, because it's, I mean, the car is only digging the floration, because, with the, um, features, but we can check out the neighbors value.
+
+Right I mean we don't I mean we don't then Well it something been so large It's liket know Oh It's, oh, like, I don't know, hotel, oh, wait.
+What is weird?
+Yeah, I mean, I mean, never so much.
+I mean so I mean one the is uh on games.
+I mean, uh, I mean, like, guess for you, we should have to watch him, I think.
+Um that uh Um, that, uh, Yeah, like follow the age Yeah, it's not like for the age.
+I know it would be like we were given between 0 and 100, right?
+And also for the $500 price, it could be like a handle sometimes.
+So it's very easy to result in some very large value when they are doing the computation.
+
+right like for the data is I mean, we there have something up Uh, right?
+So, like, when the data is, I mean, when there's something to pick up.
+But this Robbie very bad for the I mean 8 qu without example or.
+I mean here we only in the linear case.
+So it's fine, but when we are preparing more, non-linear fish, or like, uh, Different type of skills, then it will result in some already shows.
+And also, one by following, which is, any person to the top size, I have, you just, the 1st I'm sure, which is, I mean, it's probably the step out here for the training.
+So women, numbers so locked, right?
+Uh, eating for the bottle through like resolving some non value, which has all, I mean, has already like, Out of the range, and can be inflated by a flow of the 1st point, yeah.
+
+Okay, so so that's why we need to apply this.
+My hair is like constrained.
+.
+Yeah.
+Um, Yeah, but, but of course, but I would like, you need to, like, I mean, it's kind of on the hyperbriker.
+Uh, so you just need to have a book, like do the, with search myself, uh, try different skills along the apply and maybe after MSE.
+I part the least basically album.
+But I found it was like other, okay, you can't do them.
+Okay, so, uh, like sometimes here, you're, uh, having the 5 problems, possibility challenges, like, uh, like sping the day I mean, I mean reading data into the 5 12 and each time you will as and we for for the training and you can find different follow and testest size.
+
+So when the possible car island, the stuff is, only in how fun, uh, uh, weight support it.
+test.
+Test, uh, as much.
+And kind of once.
+this kind of training This kind of training is finished.
+then you will have one value which is the value I mean, like, you can just, uh, you need this rich, uh, save this function here.
+like how corres responding down the value right So I mean it will what funny which is learn on all the featuresis.
+So, I mean, it will...
+What is the 1st funny, uh, which is that you learn on all the fishes?
+So, good, and it means that when the absolute live, of the, uh, which is large, as it is.
+
+that picture is part.
+Uh, that picture is the top one.
+But it was the absol Valley.
+All right.
+But it was the absolute value, look, is low.
+Then they miss the feature of being blasting flight.
+Okay, and from this, I mean, I mean, from this life, uh, shit, I mean, this kind of thing.
+Um, it's kind of reasonable because of like, uh, for the nanos, astrols, right?
+You know, like for most cases, they all have the same number of the basketball.
+I mean, out of the conf so Uh, if, I mean, it's out of the content, so much.
+Okay And then for the 5, I mean, the level of places and also the level of looks.
+They have lots of like kind of constant values.
+
+So, it's really, like making less contribution to the uh, final, like, of course, expression, right?
+But for the like the size not that the area girls and basement area like right I mean they are very important.
+Yeah, sometimes, uh, okay, so, yeah, it like, when, when the, uh, I mean, with the, um, housing, kind of, old, then the price probably below.
+but I still have all the liars cannot of it break like Uh, well, we can still have those, all the liars can off it break in, like.
+the natural.
+The natural bathrooms.
+And when they are warm, that's the, the past also.
+I mean, it's, I mean, it's why I'll say, like, mother is, rhythm or not, but, but we can spell, do this kind of statistic.
+
+They will like infer of I mean, I like explain why the for me by Okay, so I mean goali gets all of the professionals he to like explain one the.
+We are just providingics.
+We need to hear about problems that are' from to really sure that they bombing traveling.
+and then regarding how this stand will be inreded well other provion And then regarding how the standards will be included, well, it's not other professionals.
+not.
+No, not out, I think.
+But of course us here we need to be very careful about the um I mean, So here we have to make well Um, but of course here, we need to be very careful.
+Um, about the, um, I mean, So, so here, wait, I have to make too much as well.
+
+So, so, so that person, that we are interpreted parties, we are trying to remove the features.
+set up by another turn for the final pred.
+Set up by another turnbook in the flash for the final prediction.
+Okay?
+but like I say, here, most of them, they are all and I' like 0 my humorable then it's I mean who's w are I mean there are kind of exc small enough to like indicate theseers will be less infl.
+So it actually means that the law will all, I mean I' not j a good as I mean, I'm not joy, uh, good as.
+I mean like what if more features, right like trust thatit both fers are not Apple say like for all of those nations, I mean for all of people that wh sp come good I mean boo place is more like maybe it's from the over n to the final area right.
+
+I mean, like, what if I want more features, right?
+Like, trust that entitled, you know, for both fingers, like, are not.
+Apple, say, like, for all of them, nations, I mean, for all of them, that, uh, that whose bad news come good.
+I mean, uh, uh, who's come, comes, is, uh, is more, like, maybe it's from the overall nation to the final area, because, uh, age, right?
+So all of them should be close to the other one.
+Then how can we do that?
+It actually another Um, it actually, another...
+I mean, this is Africa, Australia, how can we do a better street bridge?
+And then we'll lookcle So after this is possible.
+
+And the front wheels also is to replace the tuna panel.
+I mean, the truth of healthy or the weight to the white on it.
+Okay.
+But but why want So we actually can compare.
+I mean, do this show.
+So.
+So here the apps access is innovating the value of nothing and then the Then then a lot kind of indicating the difficulty that we giving to model when when the W that okay.
+So, hey, I see, that's the, and the bandies of the, of the, I mean, of the tunnel, it's regarded, I think, large.
+to be pre always not to be available, always not too large.
+This departments for like l I mean whether does the perfect All
+
+What?
+This is departments for like lensing.
+I mean, whether it does the perfect, all more.
+But what I already been smoke But what?
+I've already been smoking enough.
+The elm of 12 show, that's how.
+compared to Compared to.
+The one month.
+Right.
+guess Yes, yes.
+I mean, it's really the media.
+But, I mean, like, suppose for any, uh, bio language between minus one, then we take the sphere, then absolutely be much smaller.
+So.
+Right.
+So, so...
+You can at risk.
+but just' for theation or there some issues like of but I believe Europe will be more you know so so the pastor is like the compatibility and white point to the law
+
+It's not lobbying.
+the I mean the weight that is on But I mean, it's really your.
+Okay, they have really was and also Okay, they have to believe that wasting.
+and also not bank also.
+they talk about the onwinding Uh, they start about the on my list.
+Okay.
+yeah Yeah.
+And here do like this is I mean like how this A is flight aberg to that model conversation.
+Um, And, and here, you're going to do that, like, this is, um, I mean, like how this, uh, this, but, uh, Ava, is flight, a boomberg, the muscle to do that, uh, model of conversation.
+right Right?
+Yeah, so here stay yeah this is origin comp.
+So we have want to switchboard pharm
+
+So, we have one to switch more to pharmacy exams.
+So it have like 7 So it's like 7 feet.
+still always forward including such.
+still expore it, including such different.
+Yeah, I guess all, uh, but, but here I have not.
+deal here is not their absolutely sound viol embar why Absolutely sound valid and embarrassed, why not?
+enience all like chall your v organ wall Lenience, it all might, uh, challenge your virus, to reopen by its wall.
+Okay, I mean, it not constr regarding the I mean the Korereek and that lost members for Okay, I mean, it's not a constraint regarding the, uh, I mean, the, the, the, the, the, the, the, the, the, the,
+
+1 they stay much more deal So still, they stay much more deal, right?
+So we are removing more features.
+Okay, so when you are doing much longer, right?
+you arely l, you can find to Rembote oran.
+Uh, well, if you are applying loss of, you can try to...
+Remote orphanage.
+Yeah, so for this is, that's why it was just, yeah.
+So yeah, we well nature is going Uh, So, yeah, we, we spell nature, we know, problem nature.
+like like different not also I mean you you just try try for just movie some people type finders.
+Uh, like, like, different, uh, I mean, you, you know, just try to, uh, try to, uh, try to, to, uh, try to, to, to.
+
+inside is Uh, inside is...
+I mean sav sense.
+I mean, saving sense, of course, publication.
+Yeah.
+So actually I'm back to school.
+Well is that probably I fine to know um removing featuresers by constraints.
+Well, on it, is that?
+Well, we are fine to go, um, removing plus features by constraints.
+Uh some of the was they.
+Okay?
+This is, uh, I mean, Our monitors we were trying to do.
+I mean, I mean, one type of, uh, in Malaysia, well, I mean, like the movie, those kind of less producers, but on the other, um, I mean, I'm more, um, group theory, like, um, aspects, where nobody, like, involves the most possible.
+.
+
+So everything, that's where I'm doing on much more, uh, sports.
+section Selection.
+Right, so, so, and the address, mostly, is actually, um, I mean, it is actually very important to issue.
+So, uh, what does cost me, I mean, what's the degree of, of staying in overly?
+if it actually means some movie like Uh, and it actually means, Some, some, like, some, more, more, more, like, I am reading.
+Because if we are only multiple to only have 2 videos, sometimes it's so hard.
+We have to fact 3 or one.
+but when the sp last then is actually similar to like involved.
+Right?
+Uh, but when the sponsor came next, last again, then it's actually similar to life involved.
+
+Okay, so it's locked up, you know.
+balance of love Balance of love.
+and here she actually And here she actually.
+know rec you know, recovering or.
+.
+.
+4.
+Yeah, four.
+And okay.
+So So I mean here I mean this was very constaint you know, this is not really mindful.
+So.
+So, uh, I mean, here, I mean, this was very constraints.
+Um, you know, this is not really, um, smartful.
+Obductors Obductions.
+Okay, because here's the 0 uh, they will actually, they are not secret.
+but we are just the uniqueest one too fly inic game how I mean what's the degree of sports?
+Of course.
+Okay, so it's not really for the condition, but really, uh, for some kind of rotation.
+
+Okay.
+Yeah.
+Um, but, but again, um, since we have a Facebook account, but we can still do some travel journalism, but it's not, in a way, that.
+I mean, it's nothing in a differentgeaible way because for all like uh I mean what we are doing the basement I don't know if I really in the house, It's actually different.
+I'm not if I really in the white house, right?
+It's actually different.
+either like 10 probably later a regression post Oh, yeah, either like 10, like I'm probably, uh, later, a regression and postpone culture.
+Um, but when we are doing these exposit offerings, uh, And we cannot do the, I mean, uh, do the math for that reason, but just that at each innovation.
+
+Oh, the model will force weight because the, I mean, like, sometimes they are, I mean, I mean, the Australian is K, which means that, and each, uh, automatic iteration, it will force the incident, release the K, uh, with to the zero.
+And return it back to the model for another competition.
+Okay, so, um, so this is not about, uh, uh, the best title to, uh, the, the, the, the most office, yeah.
+now being easily travelized the for some deep or some larger of hous, but for some simple of like just the baby inress or some virus sy data or we have ti.
+So, England now being, uh, easily generalized for some deep, or some larger open houses, but for some simple house of, like, just the baby, a leader, uh, regression, or some virus simulator, or we have stuff tight.
+
+Okay, but plan we just try Okay, then, then we, we just made it, we try.
+Yeah, I guess sometimes, it's, you know, it's very simple, and vibrants feel like, you know, but that's, it's not nice to live.
+right Right.
+So whatever very sw Um, so, very, very switchy.
+Uh, and here they are actually, uh, some other, I mean, some other than, like, we are 4th thing, the non-zale computers is going to, and for all the 10, they should be there.
+Okay.
+Yeah, it kept saying I mean, they can actually tr the 1st all see so it will be very Uh, yeah, it kept on saying, uh, I mean, this actually trapped, the 1st of all, the NFC, so it will be very large.
+
+like also But when you have a concern about this, less it be like 500 also Uh, let's know, maybe like 500 also.
+and I love is.
+Uh, and I love it, I was wondering about, what is.
+Yeah, like five, 5 kind of things.
+So like for the 11 novel, 2 more constraints, they met I mean I mean, if I want to see hard at a similar level, but weeks I need the problem which will be a lot better.
+Okay.
+Uh, But once we are, like, overly enforcing the, uh, smart constraints, then it's by your possible, like, through topics on the camera, you can go, so of them all, you know, it's serving the match.
+the transponding is distution.
+
+The transponding is a distribution.
+Okay?
+yeah Um, yeah.
+so I have this but cannot E then Okay and I' like sure the desktop would also be like Okay.
+Yeah, so we can take a rest and then we'll come back and take care, okay?
+you know, what about how involved transation?
+We actually opened one of the standard outcome lives, probably, because for some, I mean, for some data, we cannot, you know, like, I mean, they are nationally, uh, cannot be distinguished.
+right generation not involving our modelels to like I mean to kind of over travel by soft.
+Then we should not involving our models, you know, like, I mean, to kind of over travel by some software area.
+
+So there' severalents for the produion and Am trying for theaction problem it will be much more sy So, uh, there's several minutes for the profession, and I'm trying to form a reaction problem, law, it will be much more similar.
+much more than like That's pretty much more than like, the other life, guys.
+I guess, like, for the last picture, you know, it's just like, uh, I mean, when the model is traveling to recognize, This.
+outl then I mean just not like do have, I mean doing the action difference than uh, outlier, uh, then, I mean, just not pretty like, do we have, uh, I mean, doing this, actually, for difference, uh, these script bags.
+
+But for the regression, and they can revolve on throwing some hiring, I mean, a higher older function.
+I mean, kind of, I guess, I'm not, maybe a reference balls.
+If we foundation And we foundation.
+I runers to make the olderly like outliers and live trying with the I mean the general Cent mountain.
+Have runners to make the, um, elderly, like, horrific to the outliers, and live trying to infuse.
+The, uh, I mean, the general central mountain, you know, no.
+Okay.
+so my long know like both not fire So let's 1st take and when people like really time So here we can say that they're actually 2 2 groups of fore by far but also thisount
+
+So, here, uh, we can say that, uh, they're actually 2 2 groups of falls, by far, by also this kind of bike.
+And if I, in the way, you know, I mean, if I need to drop a line, that's the right part is, they're all, as we, and we should pay us, but you know, other, or even, like, jumping more.
+Okay.
+And that's password that gave the follow us Wait that like Uh, And that's the password that gave me the follow-up was.
+Waiting at that bike.
+Oh, something.
+okay.
+wait to so I Wait, cry out to you, so.
+I don't.
+So determining one fire and w on ways.
+So, determining one.
+Fire and wide and present on the wave.
+
+And then, what was it?
+So they' to be walkways and and we can just start with some some opergrating from the uh random champ consensus.
+okay Okay?
+then that Okay, then that's it.
+So is that.
+So we just do the random family.
+About the Trinidad and use the run of some of the dollars, you know.
+Askimimate.
+Asimates of all.
+And then activate, how, my name, how, are covered by the last.
+And most of the voice cover.
+Then, it is that, okay, the mall is what we invest.
+times notire It means not.
+But if But it's.
+Last month.
+is our it with us we are using some outliers for the best and then we can use lab both the because the the reason why is combin I is called online is because well you need to otherwise to ask calls
+
+Last month, it's our work, it with us, women are using some outliers for the lowest, and then we can use labor both, right?
+Because, the, the reason why, let's say, it's combined with that, I mean, is called online, is because, well, you need to otherwise to ask them with calls.
+they will They will not be run for safe.
+and they cannot even cult data And they cannot even...
+Right So why they online all.
+So that's why they're on, online, online wings.
+Yeah.
+So Then the how.
+So.
+Then, the question is, how to go?
+And here we are from Friday in the 1950, concerning that here.
+We are, we are still, sorry, but here, uh, regarded.
+
+Soina and Russia we need to askimate.
+So, Balavina and Russia, we need to estimate.
+The by run The vault, by the in run of them.
+And one president was in the misses and numbers, that means the number 10 more.
+to do the lean them all, especially.
+right Person too, right.
+2 both coming like So well some lot then we just In 2 months, I mean, like, Right.
+So, well, some more, dear, then we just run away.
+Then again, I also like properly to like 3 or 4 of them.
+But, But the most is about, we just, rotation body.
+Okay?
+sorry Sorry.
+ation.
+Reservation stairs.
+And teststills and all as been like and I how may.
+
+And so we can actually find a region.
+Uh, which is, So, like, So, it's about here, we are, we want the white thing of this report.
+And then, a balance would all allow of patients.
+This pat has is occas and I have we will moving the estimated bo and to a specific size and from same distance and this case called havingatients form and different This page has been occasional, and I haven't, I guess, we will, uh, moving the estimated bolo, class, and twice to a specific size, and uh, I mean, plus from the same distance, and this case, it's called, I mean, patience, call, and different.
+So what we' always this the points as follow will 1st have will have pat that to time
+
+So what we're always...
+California, this is the points as follow.
+Well, 1st have, I mean, will have patients that to time on time.
+And in this era, let's say how many boards are by this.
+And what we are picking our liers okay, maybe on my story once often tance power plus won wear the And when we are paying our liars, okay, maybe on my 311s of the tendance power, plus won't wear off the revides data.
+Okay, so like AA or like 400.
+So it's already, you know, we should keep the...
+I mean, okay, this one has them all that kind of shit.
+' And sometimes, that's the most.
+So it just.
+So it's just...
+I made some help some
+
+Yeah.
+What happened?
+What.
+What?
+And then you can do that in combination, like it's like, say, bucket or two.
+So my charge are gone imagine So, my major charge, I don't give much, like, too.
+So it would be like a, uh, 45 4 for 5 I Uh, 4 and 5, uh, 5, um, I don't know the car.
+officeice I mean, so you have perfect to likeets.
+Okay, but but there could be my I don't knowommendation of all my b balance in the one Okay, but there could be my name, I don't know, recommendation of all the banner balance, right?
+I mean, the one wrong back then.
+Uh, I mean, you mean like weight research, or like, or like, you're booking some points that are after, like, uh, on myers, uh, when the cover in, in, uh, United States.
+
+makes so level.
+Yeah, so as my one to weeks is kind of Magabad like Saint Holl airports are like inside area We also have one for base on table and okay We also have one for our base here on table.
+Okay, uh, So, so, so this is, uh, about, but the, but the definition of AI is not.
+Perfectly the corner bottom of Perfectly, the color model of the offline.
+on itself naturalual I mean some natural stuff that is outside the Because on the island, you need to get yourself natural.
+Uh, I mean, some natural stuff that is outside the true distillion.
+So it is, you have an Indian from well selection.
+But for like him, I, you know, I go.
+
+like the they founded by the normal and that family Like, the, actually, they found it by the normal and normal, that would probably have.
+so it's actually And so it's actually going to give, uh, I mean, it's not, uh, I mean, the level of device, all the definition of buyers, they pet a lot of methods.
+It's not in the, it's, regarding the mobile navigation.
+Yeah So um so there are lot exactly playing so that same deg great but but just they're not thous un sorry for the but just walk over.
+Yeah.
+So, um, so there are a lot, exactly, so that they, same degree, but, uh, but just the, but, but, they're not talking, uh, like, sorry, um, for the, um, but just walked over, you know.
+
+So I can say that on white kind of call function which cost.
+Um.
+So, I was going to say, that, um, we kind of call, um, visiting a function, which didn't cause a lot of brands and acts, new washers.
+they'll when kind of feed all fl Uh, they'll um, when you kind of feed all the floors.
+in the bottle will involves the wine In the bottle, it will involve the supply.
+And then, well, of my slavery house, with sports, online, and right, and then use the right to have a perfect exhibition.
+Yep, so this is the benefit of the, like, random, stand mobile fashion.
+for the online rule.
+Okay.
+Um, Okay, so, next week, Nito, Javaise, the concept of the linear Russia, to non-lear Russian.
+
+So so just like for the not aggression will be very similar to living Russian except for the nonl successing and beginning.
+So what do So what it means?
+Uh, will they watch a start with some simple examples?
+Uh, which is called, uh, polynomial regression, and one, but only from either.
+Uh during this single of in field.
+Uh, uh, during the single of the interview.
+So so I thought tri dam the theme is what of we.
+tly So, so, I imported a trigger damage, and the theme is what?
+Okay, we just...
+Tenderly considered that.
+and then will all and will be party the peace water opt function as at So like suppose they are the I the colors of this starting from uh to
+
+So, like, suppose, uh, they are the, I mean, the colors of this way starting from, uh, and still, actually.
+okay.
+then I'm trying the that there Then I'm trying to, that will, uh, their role.
+Uh, you can have little trade data for the, for the new order because, uh, I mean, the little order of any value is walking, right?
+ex.
+Exam on it.
+Yeah.
+whatever So so the d they're all commissioned it as the was for the 0 over right and s have stand for the day.
+So, uh, so, so the double, they're all, like, commissioned it as the waste for the 0 overalls in total, right?
+I mean, suddenly they have a dump.
+Uh, stand for the day.
+Okay.
+
+and then recend Um, and then, uh, uh, recommend.
+So wait we function.
+So, wait, wait, can you find, you function?
+No, no.
+We can find a new optction is bad, right which includ action of each theal vari, which is tested in the axe place one life factors.
+Where can you find a new option?
+It's bad, right?
+Which is including the action of each, uh, retinal, uh, varium, which is tested in the axe, uh, true, based, uh, one of life factors.
+Okay.
+and then we plan of find and recion function has the some cla up and theacture W multip with the was structure.
+Okay.
+And then, uh, we plan of the finance and the problem, the recuction, function, uh, has the W, uh, claiming the, I mean, the we factory W, uh, multiplying with, uh, what, up, it was a country structure.
+
+Yeah.
+So it's I'm very interested in the I kind' than just a So it's, I'm very interested in the, I don't know why it's more competition than just a lot.
+Okay.
+Yeah, so There are ex Yeah, so.
+There are some examples.
+Uh so here I say that the point here, I mean, they definitely 5 single Friday guys there, the future I mean there are some crews.
+Yeah.
+Uh, so here, I say again, the point here, I mean, the that, they definitely cannot be represented by a single, uh, minimum, Friday guys there, the future, I mean, there are some crews there.
+Uh, and here, uh, this is February is one, which is fine.
+and then we have pull it from from one to 6
+
+and you can say roller is from itself but And you can say, roller is correctly, from itself, but all will be really...
+Um, and the exploit is not necessary to have regrets to um, form, 6.
+Okay, so like we probably doing thiss data to So you can, uh, let me, like, wiggle it, you can observe, have, uh, the current green, uh, I mean, from liberate, I don't think, right, six.
+because one I say right but when you are.
+I'll say, right, but what you are, John, I didn't.
+more like large you will see there are.
+Okay.
+um yeah Um, yeah.
+So we can apply it to the house and then again.
+So here still lab during the Hongo fun for the single life
+
+Um, so here, still, we're living during the, um, or normal, uh, functional for the single life.
+So here the same one I is that we went from flring possible Tsh Um, so, so here, the same one I miss that we're away from flooring, possible t-shirt.
+just like what I for, right myself uh Yeah, so we are preferring the age of the Uh, just like what I'm looking for, right?
+So, uh, Yeah, so we are preferring the, uh, age of the house.
+As the, you know, as the as access and the wise is just comprised.
+So and here we are from hering and transing MC So, and here we are from heroin and transporting MBC.
+So you can see if you have the Messi.
+
+Well like when the people is develop high I think so obviously for me d from um certainving border h also to go started to a plan, you know like can say that wasn't that say of article is not a version enough Well, like when the paper is different, I think, um, so obviously for me, from, um, a certain border, kind of also, you know, started to have a plan, you know, like, you can say that one, one in that same article is not a version we have.
+no matter how large.
+I mean, the matter favorite how large the owner of the job optction No matter how large.
+I mean, the matter is, how large, the owner of the job function you're on should be.
+
+The pat.
+So sometimes what we need to do that as do the I mean right Deciding whether to include more vegetables, all, like just the integrating, having just a, came the number of very long to be saying.
+but just.
+I mean, right.
+so waiting to make the choice Yeah, they're, I mean, there are so different choices in life and also in the town.
+And all of them, there, depends on your head of time, you're set up, okay?
+Okay Um, And similarly, we can use the personalization to do with the divorce market.
+and again and for possiblement justice bring the they int different faults and you can use wonderful tool lab out and use a rest ball training and then for the and then use the holdout full
+
+Uh, and uh, again, and for the possible management, you justice brings the data, uh, intro, uh, different faults, and you can use uh, wonderful, uh, labels out, and use the restful training, and then for the, and, and then, uh, use the holdout, uh, full of full development.
+then you can on take this all the clothes Okay.
+and I'm trying one the machineion is that for the pr for val Um, and I'm sorry, one moment in the motion is that for the pros for validation.
+Um, they have been very good for the classic originator, because the Trinidad is not really simple, and also we should say, okay, it's not.
+I mean, something that's why, if way I'm trying to split the line, blood training, the validation task, so that was only in 100 points.
+
+then maybe like 17 Oh yeah, 75 for I mean 7 day from training and 15.
+for the Malayian 25 for Yeah, 75 for, I mean, uh, 7 days from training and 15 for the Malaysian 250 for the past.
+Theponding results be now of on Uh, the, the, the, the, the, the, the, the, the, So that's why we need to touch possibleibility Uh, I mean, it's just like, uh, repeat.
+to random data The random data spreading.
+Different times, and at each time, we're all cans, it's place for the training for the uniform.
+so that's why we need f relation.
+Okay, so, so that's why we need to go close relation.
+Uh, when the data is small, and also, also, when the, um, I mean, for the classic company really helps.
+
+But for the liberating, wait, wait, wait, totally do the most, I guess.
+somebody and it's not a smart to learn form We have some of it up, and it's not as much to, to not impossible.
+And also the, And then, uh, and also the normal scientists.
+And do the population, well, be very hard doing it.
+right So we ch turned down living explorationia the running I mean in a d side Okay.
+Yeah.
+Uh, so, so this is, uh, actually doing, you can just start going, uh, and then you can say like, what is the performance, uh, what you are selecting different, uh, uh, the grade?
+Uh, and this is corresponding MSE over the postal game.
+
+Yeah.
+oper I've been operating.
+Yes.
+Yeah, so.
+Uh, but again, it depends on whether the training of data you have.
+and who like not cor represent the whole data So, yeah, so, so then the problem, so the problem is that the weather, like, tracing the degrade, cans on indoor rating.
+to something deg great Uh, so something great.
+Yes.
+if the data is from nothing say And the data is from nothing to capture, doesn't say that.
+But for this one, you say that's, what do you like to see in the declaration?
+So, actually, the drawing of the is cannot saturate this, right?
+So then, instead, they are not open enough, you have to include some new definition.
+
+s Also, I can figure this.
+Yes, yeah.
+and then I guess here all the the Uh, and then, uh, I guess here, all the, all the, all the, all the, all.
+for the number we here For the trolling number, then we've been here.
+they just pred a single bag.
+I mean same way like like more pictures right?
+So that's why we have like, 0 no, you respond So, that's why we have, like, 0 no, the 1st one is really.
+.
+Example.
+I mean like all I mean, like, all the to them.
+Uh, so here, like, because, uh, say, like, we have both the age and also the area, you know, the size of cows.
+And then the projection, uh, like, if it's a liberation for the transformation, then it'll be like, uh, some house.
+
+On b is X one S 2 then have the month square to 2 and it's so good On the computer battery is X, one, S, two, then get what I have on the next month square, it's 25 to 2 and it's so good.
+So they say it's the 1st morning to, I mean, degree 2 of the development formation.
+and similarly for the 3, we have another.
+So this is afterwards similar to go to the, um, along along, uh, expansion expansion, right?
+Like where you are calcululating the last one, last X tool square.
+Like, where you are calculating the next one, last, next 2 square.
+I mean, sorry, I in the square, all of X pl So when you're exping the all then you will say there's an item for the X1 square and then the follow that 2 square and b.
+
+I mean, sorry, I mean, in the square, all of X one, plastic.
+So, then when you're expanding, the all all, then you will say, there's an item for the X one square, and then the all that, uh, a 2 square can bump.
+iPhoneloud b I mean weight uh based the one 2.
+I mean, weight, uh, waste, uh, one, 2, I think.
+So so this is actually a widely quiet is onology.
+Okay.
+Yeah, and um And you can see we have um increaseased.
+I mean, so here we are need 2 different figureers and we using different de grades okay?
+so we don't repres transping like saying out in how how things.
+So, You can say the, I mean, the means for error is smoking a lot, uh, dropping from 37 also to, uh, I mean, the story is that also to the safety numbers, all like the volcano would buy.
+
+So maybe doesn compare what our most hours you going Also, maybe how, doesn't compare what, what are, uh, most of our say you wouldn't.
+I mean I mean the why I mean, I mean, the why?
+Yeah, it's like, uh, it's kind of the same.
+so so this is like for the 2 that feature but all the uh I mean like the I made the degree just a one.
+But here.
+.
+Yeah.
+actually it's eng game drops basically Yeah, but now, I mean, you approach with it to like try the increasing rate to really buy the quality.
+So you all see, like, 1000s of lowest, well, to my change.
+Okay.
+So that's the realll actually if let me introduce thed
+
+Uh, so, so that's the real, actually, if we, uh, let me introduce myself, a chunk of griddle.
+So this justves the bird to the consation I mean the media that we have to.
+I mean, there's a media experience that we have to choose to beers, like, So for the um nonar way, I mean in the most the we're actually doing the uh Pornldo, I mean, produ doing from doing some they need to dep a function fund.
+So for the, um, non-manear way, I mean, in the office, we're actually doing the, uh, Pornello, I mean, doing some productions, right?
+Doing from that, uh, doing some Mac, they need to deploy my function.
+
+which is if to get the more inf featuress to another Right But sometimes this production function is hard to represent Well you got hard calcul.
+Well, you got hard to calculate.
+So then from the last lecture, we all know that Well I think don't about So then, uh, from the last lecture, we all know that.
+Well, I think don't think about it.
+maybe I can take this one example I mean so still getting back to I mean, so still getting back to I'm sorry about that.
+Um.
+Yeah, so I'm think there is about a job like that.
+Yeah, I think there is about .
+Foundation.
+All.
+so we are calculating When we are traveling instead uh I mean calculating the um W,
+
+All right.
+Okay, so when we are calculating, When we are traveling instead, uh, I mean, calculating the, um, W, right?
+The W Uh, the W.
+Uh, So one way, I'd like to frame all these, I mean, the office in all programs that I've already missed squares.
+all the data and features, right?
+So we are really probably doing not from Paris all the Sals, So women need to do the self produ, be training So we need to do the health production, be training.
+all of them pick All of them picks.
+I mean Iving all of the sent Okay, so we need to do the.
+I mean, I mean, all of the sentence.
+Okay, so we need to do the power.
+
+And so what we have buying the production on each symbol?
+We are actually doing, we actually need to do the, uh, client by multiplication.
+You can pat You can't subtract it, patience.
+And then, partly, that sometimes the projection, It's my heart to remember this.
+but we only thing to care about what's theing Multlication as a space it should be somethingic But the only thing you care about, what's the question?
+Um, uh, Multiplication and uh, have a space, it should be sufficient enough.
+Okay, so be.
+Um, maybe I can call it here.
+Okay, so that would be...
+So uh.
+Yeah.
+So, uh, save another.
+In this way.
+
+Um, But I have to acknowledge that.
+there food based equivalent on Uh, there, there are food based on equivalent on the reservation.
+Okay.
+So So like it break consider this one.
+So, so, like, a break considered this one.
+Okay.
+Actually polit regress so Actually, for the regression, so I find for this.
+.
+So there's another.
+Yeah, so maybe we still have these you make that ones that we have used in the last l about the classation Okay Um, yeah, so maybe we still have these where you make that most that we have used in the last lecture about the classification.
+Okay.
+Yeah, so, so the overall idea is that we need to figure out some job way to have the estimation on parallel to do the direction, uh, they have a 1000 on the paralyzed introduction, uh, between this.
+but
+
+I mean, I mean about all of the cent So so this kind of thing is of.
+Okay.
+Uh, and I'm sure you can use the polynormal option, so 1st that have an expanding on what the polynormal kernel looks like, okay?
+But in, but in that case, uh, you can, I mean, you, again, do not need to do that much more renovation yourself.
+But just that it's a total reach, okay?
+so collect direct So it's not only through the, I mean, if this is an oil oil, uh, spacier itself, but adjust that, as a poly kernel, isn't here, and you will say that the, like, estimated.
+It won't be exact same as the curve that you have used.
+I mean that you about
+
+I mean, that you've got 10.
+here Uh, here.
+All right, so there They are living about Okay.
+Yeah.
+Um, and that's really, we definitely would like to do sour ground depends about the, you know?
+and one turn out is called AbF Uh, and the one turnout is called ABF Furl.
+I mean, it's very, I mean, exactly, kernels, and I mean, the video best, uh, auction, a lot.
+Even just imagine, one basic example about how they are, below, below, is adoption.
+Okay.
+And in the public parallel, there is, um, I mean, there is a paragraph, which is called gama.
+So when the small gala, I mean like one down line is small then they trying to escate authority most market
+
+And the window is large, uh, you can say, depending matter, dysfunction will be some very, uh, explable one and there's a various, uh, well environment launch.
+So so here see that's like when when the government pick very is worse like almost equivalent too a linearation Uh, so, so here, I see that's, like, when the, when the government is very, very, very, very, like, almost equivalent to, a linear station.
+but with a go is large But with the government is large.
+you can see the I mean the I mean, uh, the baller is trying to overfading, um, through that data, right?
+There will some kind of collaboration.
+
+Right?
+Uh, a month may have to fast, like, all of it to the different data.
+Okay.
+so so like for the b shaking, you you' say like those the meat barrel and also the thing about having has a single one parable which is the standard d So, is actually understandable of the, uh, I mean, of this career, uh, standard that we for.
+So there n way corrected.
+So, there are health, uh, networking way, corrected.
+Okay.
+yeah Um, yeah.
+yeah, so So yes, the yeah, when is large then it means the standard dim with the constructionunnel and moment and then they will then will imagine the golfing kernel will be and need look more like
+
+And then they will, and then you will imagine the golfing kernel will be, and you look more like us back.
+Right?
+Kind of like checking.
+trading.
+Trading person.
+Yeah.
+And again, you can just learn.
+Do that multiply each other.
+of frost this like tri data.
+to have tra started among the countries.
+Um, of frost, this, like, um, trinada, to have, um, trauma structure, among the countries, right?
+Yeah.
+and later you can pick find that the I mean black are all all the transolving way near the boundary looks bad.
+Uh, and later, uh, you can, you can find that, uh, I mean, planks are control, all the transforming, the boundary, it looks very, very similar.
+
+I'm not sure whether the Eastern average college here.
+Um, but I believe the last will be a very small.
+Yeah, because real always trying to like horrific.
+Yeah.
+Um, and again, surprise, there is another variance, about the, like, about the government.
+They say South Africa are very similar with a small vacuum machine.
+in as pat So in the small doctor machine it can follow the variation we 35 what about the data that are used determin the final transration model Right?
+Yeah certainly here we are trying to use all like determining the how used to determine the final reguction.
+So Disneys apps are standard to the online ide right now that fl because when we are trying to remove the fire
+
+So, Disney's actually are similar to the online ideal, but not exact flame, because when we are trying to remove the fire, I mean, for the online thing that we have introduced the purpose way, uh, it's more like, like, removing something other than is.
+actually well actively impact Uh, actually, well, actively impact.
+the moment vi The moment by.
+for the long back in Russia is more like pay out the bad But for the long bachelor in Russia, it's more like paying off.
+The badger.
+I mean like better of the for the world station Okay, so but but again, you not' learn much about the Spanishball details you can find these album but the main idea is my this change so you all use some kind of best mental information to beering a small sites.
+
+Okay, so, uh, but, but again, you're not even learning much about the Spanish, all your details, you can find these albums.
+But the main idea is my similar to this is gonna change, so you will, uh, use some kind of best mental information, to be learning a small site.
+of the books.
+And all of small silent bones will be covered by the band, between the wings influence.
+Yeah, so Uh I mean like like so like thisl area, I mean like even most the simple and this linear example, right?
+So, the point that is inside this, uh, vinylized area, uh, I mean, will be used to, like, performing what the final kernel food look like.
+All like once the body progression model will
+
+Right?
+I'm sorry, but I don't like I went on through once but we definitely still pick outation and I mean the I I'm sorry, but I don't look like it, I'm going to.
+Uh, I think, I went on to, uh, once, but we definitely still pick it up.
+Astolation and reports.
+So, I mean, I mean, the estimate is possible.
+Okay.
+Yeah.
+Uh, and then there will be multiple uh, things we need to consider, uh, like, 1st of all, like how to define the weight of the two.
+So, like, how large the size of the element is?
+Um, so, I mean, but by the way, we are just trying to apply, uh, some kind of, uh, some, uh, some kind of, uh, uh, like error, like, uh, what, uh, what the airport is within from the Pacific Range, then the bus will maybe like cut.
+
+right and also again the well applied the same um regularul case of Malaysia.
+So, the one was is equivalent for the ITR, that we have to do for.
+but just the trying to get a better idea of like on battery population.
+So we'll just uh, uh, I mean, because the size.
+All like, uh, I mean, the, I mean, the penalty, uh, of one offering too.
+one fr Uh, one where, uh, you, uh, frank bird.
+I mean one only using what you you aboutaja, we are probably un with one type of stre.
+The band of the The value of the duct, right?
+But here, we apply some constraints.
+London I mean, it's not only for all obviously it's not
+
+It's not travelally for constume value It's not traveling for constant values, W.
+Uh, but to control the networks, that is outside this area.
+Okay I mean, I mean if I mean, I know some about you I attended the strongug in the last way shirt and I some lar that it allow and you can always some off lights for theange And you can always have off wipes, uh, for the second, the extreme, the Amazon, normally.
+right So so stay after the So, so say, after the same artist.
+Uh, state, it's different like how many, but how about, outside, all the, inside, this cube area.
+So we never, so like London is different variables to, like, differentiates and constrolling different terms.
+
+.
+Oh, things.
+Yeah.
+um And here we are just I'm having the money model so we have C and also the They have different values.
+and you can say that they are you're going um move all this.
+Right.
+Uh, I think you think the incident has end will be the 1st uh, obvious, outside.
+like will we are having ref for the 6 when I played a lot of different neighbors inside all my all s suit Okay, so so this is or like removing more Like, well, we are having a referred to six, when I play, a lot of different neighbors, uh, inside all my, all sides.
+Okay, so, so, uh, this is, uh, all like removing mobile.
+So this is actually the small benef direction
+
+So, so I hope this part is, uh, clear.
+Yeah, so, but if you have anything, uh, passwords, please, probably something like that.
+Okay, so we can pass as well.
+Okay, Okay Okay, okay.
+ing Okay, fantastic.
+Yeah, so, and then we can come by, notice, a bomb act for reaction, waste of turtle, and then boil like the thermos.
+Uh, yeah, and then we can combine the curl organ and also as well.
+I don't know.
+I in the kernel as we are the curdles and blackers pre And in the kernel, as we are, the kurtles and the black flavors, prevention.
+So we just provide all of them, so we'll buy, uh, perfection, okay, on the data.
+to making from that
+
+Uh, so I'm making fun of that space.
+and we find out the hotel Uh, and look, we have 5 out of the hotel.
+we're the, and we also like have transonding some And we also like have super transponding, uh, small factor.
+Uh, I mean, the state and also the league center, they could be like, how many boss could be used to be farming.
+.
+From all over.
+Okay So it's really kind of combination.
+But of course, I don the best direction and hard we like the difference is now we Uh, But of course, I don't know the best man in the direction, but we like to the difference, it's not like we'll talk about that.
+again.
+
+Again, yeah.
+Um, They are, most of the difference have comparable since.
+Yeah.
+Um, Okay, so along the way, uh, I'm actually introduced the, I mean, another way for the, the navy of the Russian, which is called the lower extent.
+So, uh, in the in the um, last, I mean, like, so all all of the examples, all of them, the bottles that we kind of introduce for farmer, well, what I used was.
+Right?
+But what if we can use both different models?
+So then we can, um, consider, um, like chair waves, for example, one is comparing, another one in composting.
+So the primary difference between a bagging, like I'm saying, is that the bagging is building voltage for bottles in power.
+
+But booing is doing them in But boosting is doing them in mostly crucially.
+So what is about my name is life.
+So, what is about it?
+My name is life.
+We most let We most, like, data.
+I mean, I don't know, right now, whatever, probably the way they like the different parts.
+wait so were up do the London section Monday nothing different Um, oh, wait, just, uh, so we're going to do the London selection on Monday, not different types.
+So we' not places.
+So one way I even the worst, right, is this that.
+the data model The data is to share the model.
+I mean, I mean the different data is to treat different modles grow all have no order
+
+But here.
+No, we do allow overlap across different set of things that we find infiltrated.
+Okay, this is object.
+So the most stable idea, by instance, just so the random selection, uh, different types, okay?
+And at each time you've got some data, and then you go, and then you do some trick.
+And what all The final vation will be like I given a delete the final operation will be the average across all of among And what?
+The final vulneration will be, like, like, like, given a delete of, uh, the final operation will be the average across all of the most.
+And thats And that's it, that's right.
+And then, what is what?
+
+means that the 1st half of initial.
+And then we want to use some new one to correct the errors that made by it, 1st of all.
+And then, like, I've started about not to retract the aerobic by the 1st 2 models, the end of the day, the process, and the end of the day, it's sick.
+Okay.
+so so like this is grow in a of the random forest production So like this forest or like each each model for really vol kind of regression.
+So, uh, but, but I want to, uh, do, so let me, like, through the, uh, the weather selection, you can download the belts, the random inspection, the balance of the delay status, and also the transaction to all the features.
+So because you have like one of them I mean, like 10 the travel different
+
+Right?
+So because you have like, one of them, I mean, maybe like 10, the travel different uh, figures.
+And if I 100%, you can do the rhythm of all.
+Okay.
+those were.
+Uh, those were...
+Um, But I think in the example, uh, by default, it is only doing the run-up selection over the disc.
+On like over the set.
+If you want to, Like, allow the strength snatcher over your computers.
+They're, I mean, there should be a function with color, uh, bands, baters, whatever.
+I mean, which is taking any, the maximum network of features, uh, telling you a lot.
+So it's about, like, you have 75, and then the 3 person have, like, 12, maybe, 12?
+
+But it not a law like But then it's not a lawyer, but it's like five.
+10 minutes.
+And then rent slides maybe some instances on the flight languations and then and And then rental slides, uh, main, maybe some instances on the flight languages and then to the market.
+And that's good.
+All right.
+Yeah Um, Yeah.
+and again, that's at the 8 1st time So at the inner time, music comes and wellV affect into the mod So at at the inner style, the music comes, MLB affecting through the models.
+all and then we just stick on the average throw all themles found All of them.
+And then we just stick on the average, throw all of them all the humples and foundation.
+
+And and this is exactly, again, we are training into most the same, and there is no writing.
+and there is return the.
+Return the monster.
+Okay, running these steps.
+So now we have, maybe like this 3 modes, right?
+Then if you manage, I need to ask, which one which should feed this act too?
+So that, it actually means that the width of the modest mixture will not be employable.
+It will be 120, hold it on one, 4 life.
+one One, one, one.
+Uh, but but now it's an equal like not not ones Okay Yeah, and it could also be like some weighty damage.
+So like one is I mean, I mean the waste of one will be won and the waste for the others will be like liter w or like or even that that is.
+just
+
+okay, Okay, 1st of all.
+maybe my 1st months ago Yeah.
+Um So so this is the I doctor the fore Um, so, so this is the, I read out the, from the forest.
+Again, I mean there are different uh like for I mean differentronies involved I mean, different technologies involved.
+can I that So again, I've entered that.
+And you can also, like, change, like, the rental states, or, you know, different lakes that will, uh, even say, how the bones will change.
+And the other way, for the, for the boosting.
+Yeah, that means for all of the part that I'm, that I have picked.
+it's like 3 sub Malaysia say like how many months you
+
+Okay?
+Uh, let me try anything to say that it was.
+I mean with small models, with more infections, you can always get I mean, you can always get better office, but the degree, uh, regarding the form is, uh, drugs.
+I mean, I mean, the great, always control it.
+Um, is kind of dropping because, um, you know, like when, when, I mean, sometimes when your house always, um, like, uh, what the data stand is for, like, 100, then if you have one, I mean, if you have 100 balls, it actually is I mean then you act like a one standard that you have and then the moment book I mean clean the pop over the dembo best bagging will
+
+Then it actually is, I mean, then you'll act like a warm standard tree that you have.
+And then the homeless book, I mean, clean the published over the candle, best bagging, will be kind of saturate.
+So so this really you can kind of intorod.
+job you know will be different kind advancors than you okay?
+Okay?
+Uh, and the following for the, uh, hostage, uh, the my idea is that, uh, when the 1st they have all, to estimate, the, I mean, like, after the small, they have, and then for the specific, uh, large errors, we have a new model.
+They will try to pass the Mexican airports, to train the prediction and also the classrooms.
+
+And then at each time, Hmm, I'm not sure if there's anything.
+Okay.
+Yeah, so this no bigger.
+but like so so you have to so you can update information that number of small that you have.
+Okay?
+But you can also be targeting stage by, I mean, our website, by chatting, how well, the Airbase.
+Say, like, only with the arrow of the, of the gender game dropping to a 6 thick number.
+I mean like below was never then we can choose to that's not the I the const not Monday right Uh, I mean, like below September, then we can choose to go.
+That's not the, uh, I get the constraining, not Monday trip, right?
+So I we go from to like try on this but I did is again you know try students use that model to estimates the drop
+
+I mean, to estimate the difference between the uh, current balls, prediction and waste of projects.
+And one of the things that I validation is that, one way are, one way in the post.
+the of time we are still aggregating the sum of the of all Okay, then the end of time, we are still aggregating the, I mean, summing up the, all of the, of all the, Well not only having a lot to only has the g.
+so specific largely and erotic prediction Well, not only having a lot of work to only has to miss the gap, so specific, uh, largely, and erotic prediction.
+We actually need to I mean we go down the car and that why delay by way we definitely need to um I us the same.
+and no matter what comes we obviously doing is all piction and stuff.
+
+We actually need to, I mean, yes, we go down the car, and that's why, about, was the delays, by the way, we definitely need to, um, output us the same, and no matter what, uh, what, without tons, uh, we obviously need to use all of the prediction and stuff like that.
+So So since is something that I need to college So, So, since it's something that I need to call, I'm like, okay.
+okay, yeah, so uh Yeah and the mountain there some veryaged from having different all of us right like what is theumion or was the training of the suring and also that this moneyograp And also a that when you regard she shakes
+
+And also a monology that what you're regarding, she shakes.
+I like I mean if you're like like remebering the speak much I mean they not be like because my apartment like all time But I like, I mean, if you're, like, like, remembering the speakers, I mean, they're not, like, it's, kind of, they, I guess, in any, my apartment, like, involved with time.
+but those kind ofray will be like I mean they can colized some 8 for like better stand for I mean, otherwise why working why But those kind of spray will be like, uh, I mean, I think I'm colonized on 8, 10 times, but like better stands for funny, um, only, um, I mean, otherwise, why, looking at, why?
+
+Okay?
+Yeah, that's all okay.
+and I And I was like,

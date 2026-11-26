@@ -1,0 +1,385 @@
+{
+  "versions": {
+    "numpy": "2.4.6",
+    "sklearn": "1.8.0"
+  },
+  "feature_names": [
+    "yr",
+    "holiday",
+    "workingday",
+    "temp",
+    "atemp",
+    "hum",
+    "windspeed",
+    "season_1",
+    "season_2",
+    "season_3",
+    "season_4",
+    "mnth_1",
+    "mnth_2",
+    "mnth_3",
+    "mnth_4",
+    "mnth_5",
+    "mnth_6",
+    "mnth_7",
+    "mnth_8",
+    "mnth_9",
+    "mnth_10",
+    "mnth_11",
+    "mnth_12",
+    "weekday_0",
+    "weekday_1",
+    "weekday_2",
+    "weekday_3",
+    "weekday_4",
+    "weekday_5",
+    "weekday_6",
+    "weathersit_1",
+    "weathersit_2",
+    "weathersit_3"
+  ],
+  "shapes": {
+    "train": [
+      365,
+      33
+    ],
+    "test": [
+      366,
+      33
+    ]
+  },
+  "cv": [
+    {
+      "train_n": 65,
+      "validation_n": 60,
+      "train_last_index": 64,
+      "validation_first_index": 65
+    },
+    {
+      "train_n": 125,
+      "validation_n": 60,
+      "train_last_index": 124,
+      "validation_first_index": 125
+    },
+    {
+      "train_n": 185,
+      "validation_n": 60,
+      "train_last_index": 184,
+      "validation_first_index": 185
+    },
+    {
+      "train_n": 245,
+      "validation_n": 60,
+      "train_last_index": 244,
+      "validation_first_index": 245
+    },
+    {
+      "train_n": 305,
+      "validation_n": 60,
+      "train_last_index": 304,
+      "validation_first_index": 305
+    }
+  ],
+  "parameters": {
+    "Ridge": {
+      "alpha": 0.01
+    },
+    "LASSO": {
+      "alpha": 0.1
+    },
+    "RBF_KernelRidge": {
+      "alpha": 0.01,
+      "gamma": 0.01
+    }
+  },
+  "scores": {
+    "dummy_mean": {
+      "train": {
+        "RMSE": 1376.8636667749531,
+        "MAE": 1197.7539801088385,
+        "mean_prediction_error": -1.5947304359854084e-13
+      },
+      "test": {
+        "RMSE": 2829.3083242385123,
+        "MAE": 2488.6733587843405,
+        "mean_prediction_error": -2194.1727823938927
+      }
+    },
+    "dummy_median": {
+      "train": {
+        "RMSE": 1416.8517338156587,
+        "MAE": 1172.8849315068494,
+        "mean_prediction_error": 334.23835616438356
+      },
+      "test": {
+        "RMSE": 2578.749205425156,
+        "MAE": 2260.841530054645,
+        "mean_prediction_error": -1859.9344262295083
+      }
+    },
+    "OLS": {
+      "train": {
+        "RMSE": 549.2811066744396,
+        "MAE": 407.40419100694714,
+        "mean_prediction_error": -1.7566952458901764e-12
+      },
+      "test": {
+        "RMSE": 2298.9324675145003,
+        "MAE": 2121.7649628987633,
+        "mean_prediction_error": -2058.968029670183
+      }
+    },
+    "Ridge": {
+      "train": {
+        "RMSE": 549.3225369715957,
+        "MAE": 407.394188493435,
+        "mean_prediction_error": -1.131261903027149e-12
+      },
+      "test": {
+        "RMSE": 2299.408472800951,
+        "MAE": 2122.629053880099,
+        "mean_prediction_error": -2059.934257303055
+      }
+    },
+    "LASSO": {
+      "train": {
+        "RMSE": 549.3281001881162,
+        "MAE": 407.35852285022503,
+        "mean_prediction_error": -5.432050547575297e-13
+      },
+      "test": {
+        "RMSE": 2299.2696367067833,
+        "MAE": 2122.481995407844,
+        "mean_prediction_error": -2059.8104314167394
+      }
+    },
+    "OMP_10": {
+      "train": {
+        "RMSE": 590.5936331958195,
+        "MAE": 439.7448312112189,
+        "mean_prediction_error": -1.0876559926681731e-12
+      },
+      "test": {
+        "RMSE": 2349.9456165230667,
+        "MAE": 2148.4320044373494,
+        "mean_prediction_error": -2088.8478030897863
+      }
+    },
+    "RBF_KernelRidge": {
+      "train": {
+        "RMSE": 491.8996734922517,
+        "MAE": 364.0602820546877,
+        "mean_prediction_error": 0.002631805134755368
+      },
+      "test": {
+        "RMSE": 2340.117869600289,
+        "MAE": 2161.176350494298,
+        "mean_prediction_error": -2106.0896276153135
+      }
+    }
+  },
+  "LASSO_intercept": 3112.340768104868,
+  "LASSO_coefficients": [
+    {
+      "feature": "temp",
+      "coefficient": 3091.8177874466696
+    },
+    {
+      "feature": "windspeed",
+      "coefficient": -1977.514929077245
+    },
+    {
+      "feature": "weathersit_3",
+      "coefficient": -1325.8494113227907
+    },
+    {
+      "feature": "hum",
+      "coefficient": -1281.7693032465309
+    },
+    {
+      "feature": "mnth_5",
+      "coefficient": 934.8013381317205
+    },
+    {
+      "feature": "season_1",
+      "coefficient": -858.6713820540745
+    },
+    {
+      "feature": "mnth_1",
+      "coefficient": -673.7873073149568
+    },
+    {
+      "feature": "mnth_6",
+      "coefficient": 639.5205582323962
+    },
+    {
+      "feature": "mnth_2",
+      "coefficient": -493.0603397820351
+    },
+    {
+      "feature": "mnth_9",
+      "coefficient": 428.8845701958908
+    },
+    {
+      "feature": "season_2",
+      "coefficient": -418.00192433645196
+    },
+    {
+      "feature": "mnth_3",
+      "coefficient": -328.3956467508081
+    },
+    {
+      "feature": "holiday",
+      "coefficient": -314.34361416060483
+    },
+    {
+      "feature": "season_4",
+      "coefficient": 296.03474383365153
+    },
+    {
+      "feature": "weathersit_1",
+      "coefficient": 293.9191326640247
+    },
+    {
+      "feature": "mnth_10",
+      "coefficient": 273.6256551494786
+    },
+    {
+      "feature": "mnth_4",
+      "coefficient": 193.17682157910662
+    },
+    {
+      "feature": "mnth_12",
+      "coefficient": -188.54809611035313
+    },
+    {
+      "feature": "mnth_11",
+      "coefficient": -134.30547181640316
+    },
+    {
+      "feature": "mnth_7",
+      "coefficient": -121.1979526304067
+    },
+    {
+      "feature": "weekday_6",
+      "coefficient": 113.56863791073997
+    },
+    {
+      "feature": "workingday",
+      "coefficient": 74.01742055964917
+    },
+    {
+      "feature": "weekday_5",
+      "coefficient": 45.17498352386872
+    },
+    {
+      "feature": "weekday_2",
+      "coefficient": 40.076974198472186
+    },
+    {
+      "feature": "weekday_0",
+      "coefficient": -26.568540217121907
+    },
+    {
+      "feature": "weekday_4",
+      "coefficient": -25.38222716163694
+    },
+    {
+      "feature": "weekday_3",
+      "coefficient": -2.986972791521038
+    },
+    {
+      "feature": "season_3",
+      "coefficient": 2.8795051173981268
+    },
+    {
+      "feature": "weekday_1",
+      "coefficient": 0.0
+    },
+    {
+      "feature": "atemp",
+      "coefficient": 0.0
+    },
+    {
+      "feature": "weathersit_2",
+      "coefficient": -0.0
+    },
+    {
+      "feature": "mnth_8",
+      "coefficient": 0.0
+    },
+    {
+      "feature": "yr",
+      "coefficient": 0.0
+    }
+  ],
+  "OMP_selected": [
+    {
+      "feature": "temp",
+      "coefficient": 3214.2724317296647
+    },
+    {
+      "feature": "season_1",
+      "coefficient": -780.2587291734225
+    },
+    {
+      "feature": "season_3",
+      "coefficient": 372.5154675035774
+    },
+    {
+      "feature": "season_4",
+      "coefficient": 739.0195103815137
+    },
+    {
+      "feature": "mnth_1",
+      "coefficient": -212.36468632283479
+    },
+    {
+      "feature": "mnth_5",
+      "coefficient": 855.3307052523246
+    },
+    {
+      "feature": "mnth_6",
+      "coefficient": 718.3283488074005
+    },
+    {
+      "feature": "mnth_9",
+      "coefficient": 412.0392765525526
+    },
+    {
+      "feature": "weathersit_1",
+      "coefficient": 492.1083662090002
+    },
+    {
+      "feature": "weathersit_3",
+      "coefficient": -1544.45272568132
+    }
+  ],
+  "adaptation": {
+    "new_train_n": 91,
+    "future_test_n": 275,
+    "combined_train_n": 456,
+    "scores": {
+      "old_model": {
+        "RMSE": 2311.115005579961,
+        "MAE": 2139.1487309923623,
+        "mean_prediction_error": -2055.7076562752777
+      },
+      "new_only": {
+        "RMSE": 1236.2088207052202,
+        "MAE": 990.9707029021757,
+        "mean_prediction_error": -55.70313206773246
+      },
+      "combined": {
+        "RMSE": 1041.0060394506286,
+        "MAE": 815.8289922654168,
+        "mean_prediction_error": -123.5204555328348
+      },
+      "residual_correction": {
+        "RMSE": 1715.8529293677357,
+        "MAE": 1314.3532768011985,
+        "mean_prediction_error": 1231.383270718287
+      }
+    }
+  }
+}

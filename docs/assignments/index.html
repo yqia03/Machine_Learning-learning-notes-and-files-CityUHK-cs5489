@@ -1,0 +1,72 @@
+<!doctype html><html lang="zh-CN" data-base="/Machine_Learning-learning-notes-and-files-CityUHK-cs5489/" data-week=""><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light dark"><title>作业与项目 · CS5489 机器学习手册</title><meta name="description" content="CityUHK CS5489 Machine Learning 十二讲的中文学习笔记、课程作业、项目说明与配套资料。"><link rel="canonical" href="https://yqia03.github.io/Machine_Learning-learning-notes-and-files-CityUHK-cs5489/assignments/"><link rel="icon" href="/Machine_Learning-learning-notes-and-files-CityUHK-cs5489/assets/favicon.svg"><script src="/Machine_Learning-learning-notes-and-files-CityUHK-cs5489/assets/theme.js"></script><link rel="stylesheet" href="/Machine_Learning-learning-notes-and-files-CityUHK-cs5489/assets/textbook.css"><link rel="stylesheet" href="/Machine_Learning-learning-notes-and-files-CityUHK-cs5489/assets/site.css"><link rel="stylesheet" href="/Machine_Learning-learning-notes-and-files-CityUHK-cs5489/assets/course.css"><script type="module" src="/Machine_Learning-learning-notes-and-files-CityUHK-cs5489/assets/app.js"></script></head><body>
+<a class="site-skip" href="#site-main">跳至正文</a><header class="site-header"><a class="site-brand" href="/Machine_Learning-learning-notes-and-files-CityUHK-cs5489/" aria-label="CS5489 机器学习手册首页"><span class="site-brand-mark" aria-hidden="true">CS</span><span><strong>5489</strong><span class="site-brand-label">机器学习手册</span></span></a><nav class="site-header-actions" aria-label="主导航"><button id="site-nav-open" aria-haspopup="dialog" aria-controls="site-navigation">目录</button><a class="nav-extra" href="/Machine_Learning-learning-notes-and-files-CityUHK-cs5489/assignments/" aria-current="page">作业与项目</a><a class="nav-extra" href="/Machine_Learning-learning-notes-and-files-CityUHK-cs5489/materials/">课堂资料</a><button id="site-search-open" aria-haspopup="dialog"><span aria-hidden="true">⌕</span> 搜索 <span class="site-key" aria-hidden="true">/</span></button><button id="site-theme" aria-label="切换主题">主题</button></nav></header>
+<main id="site-main" tabindex="-1" class="site-page"><div class="site-document assessment lesson-content"><h1>作业与项目</h1><section>
+  <h2 id="assessment-overview">本学期怎样计分</h2>
+  <p>2026/27 Semester A 的两次个人作业合计占课程总评的 20%，小组项目占 30%。其余为 Tutorial 10%、期中测验 10% 和期末笔试 30%。个人作业练习在同一组数据上比较方法，项目则把问题定义、实验设计、结果解释和交付连成一次完整研究。<a href="https://canvas.cityu.edu.hk/courses/70596/assignments/syllabus">Canvas 课程大纲（需登录）</a></p>
+</section>
+
+<section>
+  <h2 id="assignment-1">Assignment 1 · SMS Classification</h2>
+  <p>给定一条英文短信，预测它属于普通短信（0）、垃圾广告（1）还是短信钓鱼（2）。原始训练文件有 2,985 条短信，其中普通短信就有 2,454 条。只预测普通短信也能获得很高的训练集准确率，却会漏掉另外两类。题目因此采用 <strong>balanced accuracy</strong>，即分别计算三个类别的召回率，再取算术平均。<a href="https://canvas.cityu.edu.hk/courses/70596/assignments/325672">A1 课程原题（需登录）</a></p>
+  <h3 id="wtasks-part-1">从短信到预测</h3>
+  <ol>
+    <li><strong>读入数据。</strong>训练文件同时含短信及标签。另一份文本含 2,986 条短信；划分表按 <code>Id</code> 和 <code>Usage</code> 标出 1,493 条验证样本和 1,493 条测试样本。保留原始行号，把一条短信的预测对应回同一个 ID。</li>
+    <li><strong>对照不同方法。</strong>自行选择文本表示和分类器。一个可解释的起点是固定分类器，比较词是否出现与词频两种表示；再固定表示，比较朴素贝叶斯与另一种分类器。词表及其他依赖数据的预处理只从训练数据拟合。<a href="../weeks/02/">第 2 周 · 贝叶斯文本分类</a></li>
+    <li><strong>选定最终模型。</strong>记录特征、超参数的候选范围及验证结果。训练集可做交叉验证，指定的验证集可用于选配置或训练轮次；保留测试集到最后一次评估。<a href="../weeks/03/">第 3 周 · 分类器与模型选择</a></li>
+    <li><strong>解释错在哪一类。</strong>记录预处理的依据、尝试过的方法，以及判对和误判的短信样例。若使用深度学习，补上训练和验证曲线。最终预测表的两列为 <code>Id,Prediction</code>。</li>
+  </ol>
+  <p><strong>评分。</strong>多种分类器和表示的实验占 45%，尝试课堂或 Tutorial 以外的特征或方法占 30%，报告与分析占 20%，最终测试表现占 5%。最后一项要求提交的代码能复现预测。</p>
+  <p><strong>提交。</strong>2026 年 10 月 2 日 23:59 前，提交一个 ZIP，内含实验记录 <code>Assignment1-Doc.ipynb</code>、由它导出的 PDF、最终预测 CSV，以及能重建 CSV 的 <code>Assignment1-Final.ipynb</code>。复现模板读取划分表时用到 <code>pd.read_csv</code>，在全新的内核运行时需先 <code>import pandas as pd</code>。</p>
+  <p>课程版短信及标签可在 Canvas 下载。题面一处将测试文本简称为 <code>smishing_test.txt</code>，实际附件及读取代码均使用 <code>smishing_val_test.txt</code>。<a href="https://canvas.cityu.edu.hk/courses/70596/files/15817481?wrap=1">训练短信</a> · <a href="https://canvas.cityu.edu.hk/courses/70596/files/15817480?wrap=1">验证与测试短信</a> · <a href="https://canvas.cityu.edu.hk/courses/70596/files/15817482?wrap=1">划分和标签表</a></p>
+</section>
+
+<section>
+  <h2 id="assignment-2">Assignment 2 · Optimization of Deep Neural Network</h2>
+  <p>这次个人作业把“一个梯度是怎样算出来的”和“拿到梯度以后怎样更新参数”分成两个实验。Canvas 作业入口满分 20 分，原题内部按 40 分与 60 分划分两部分。<a href="https://canvas.cityu.edu.hk/courses/70596/assignments/325680">A2 课程原题（需登录）</a></p>
+  <h3 id="wtasks-part-2">第一部分 · 从损失反推每一层的更新（40 分）</h3>
+  <p>在 NumPy 多层感知机中补全七处反向传播代码。跟随一个批次从交叉熵走回线性输出层、带 Leaky ReLU 的隐藏层和带可学习参数的自定义激活层。检查权重梯度的形状是否与权重一致，再在红葡萄酒数据上训练。标签由质量评分生成，低于 6 为 0，达到 6 为 1。比较手写网络与 scikit-learn 的 <code>MLPClassifier</code> 的训练及测试准确率。<a href="../weeks/05/">第 5 周 · MLP 与反向传播</a></p>
+  <h3 id="wtasks-part-3">第二部分 · 看优化器怎样移动（60 分）</h3>
+  <p>实现并比较全批量梯度下降、SGD、带动量的 SGD、AdaGrad 和 Adam。绘制等高线或曲面上的迭代轨迹，比较过大和过小的学习率、Matyas 函数狭长谷地里的动量、monkey saddle 鞍点附近的移动，以及多极值函数上的局部停滞。观察图时分清起点、步长、迭代预算和优化器各自改变了什么。题面将 Nesterov 动量列为阅读内容。<a href="../weeks/07/">第 7 周 · 随机梯度与优化方法</a></p>
+  <p><strong>提交。</strong>2026 年 10 月 30 日 23:59 前，将可运行且保留各单元输出和图像的 notebook 与其导出 PDF 放在同一个 ZIP 中。原题要求两份文档均填写作者姓名和 EID。课程依赖清单中的 <code>sklearn</code> 对应安装包 <code>scikit-learn</code>。红酒数据采用课程提供的逗号分隔版本。<a href="https://doi.org/10.24432/C56S3T">UCI Wine Quality 数据来源</a></p>
+</section>
+
+<section>
+  <h2 id="course-project">Course Project · 从选题到展示</h2>
+  <p>课程导论要求每组 2–3 人，日间班与晚间班可跨班组队。2026 年 9 月 15 日 23:59 前，在 Canvas 的 People → Groups 加入带 Project 标签的预设组。自拟题目须先提交 PDF proposal 与教学团队讨论；采用预设题目的小组可选择提交。Proposal 截止于 10 月 20 日 23:59。<a href="https://canvas.cityu.edu.hk/courses/70596/assignments/325693">组队说明</a> · <a href="https://canvas.cityu.edu.hk/courses/70596/assignments/325694">Proposal 要求</a></p>
+  <h3 id="wtasks-part-4">课程提供的五个选题</h3>
+  <ol>
+    <li><strong>机器翻译。</strong>将源语言的 token 序列生成为目标语言序列，在指定的双语语料上评估。公告举例 WMT14 和 IWSLT 2017。<a href="../weeks/11/">第 11 周 · 序列建模与 Transformer</a></li>
+    <li><strong>命名实体识别（NER）。</strong>从句子中找出实体并给出类型，例如从新闻里标出一个完整的机构名。可从 token 级序列标注入手，在 CoNLL-2003 等有标注语料上评估。<a href="https://aclanthology.org/W03-0419/">CoNLL-2003 任务论文</a></li>
+    <li><strong>视频动作识别或检测。</strong>识别短片中的动作类别；扩展到检测时，还要在长视频中输出动作开始和结束的时间。可比较 CNN 和 Transformer 的视频表示。<a href="../weeks/07/">第 7 周 · 深层视觉架构</a></li>
+    <li><strong>单目三维目标检测。</strong>从单张 RGB 图像预测目标三维框的位置、大小和朝向。在 KITTI 等数据上分析预处理、损失、预测可视化与评估。<a href="../weeks/06/">第 6 周 · 卷积特征</a></li>
+    <li><strong>自然语言图像检索。</strong>利用预训练的图文共享表示，按相似度由文字检索图像或反向检索。解释对比学习如何建立共同空间，可进一步在特定数据集上微调或测试模型。<a href="../weeks/12/">第 12 周 · CLIP 与多模态检索</a></li>
+  </ol>
+  <p>选题公告列出了各方向的任务背景、数据和可选扩展。<a href="https://canvas.cityu.edu.hk/courses/70596/discussion_topics/623127">Canvas 项目选题公告（需登录）</a></p>
+
+  <h3 id="wtasks-part-5">怎样分配实验与报告篇幅</h3>
+  <p>Canvas 的项目总评分表为 100 分。教学团队强调分析和对照实验。可先确定评估单位和特征表示，再用相同的数据划分比较方法，最后用图表和错误案例解释差异。<a href="https://canvas.cityu.edu.hk/courses/70596/assignments/325686">报告要求与完整评分表</a></p>
+  <ul>
+    <li><strong>实验结果 40 分。</strong>多种方法 15，验证集与交叉验证等实验设计 10，不同特征表示 10，降维或聚类 5。<a href="../weeks/08/">第 8 周 · 降维</a> · <a href="../weeks/09/">第 9 周 · 聚类</a></li>
+    <li><strong>拓展实验 25 分。</strong>数据探索与可视化 5，新方法 10，新特征 5，尝试这些方法的理由 5。</li>
+    <li><strong>报告 15 分。</strong>方法与实验描述 9，结果讨论 3，图表 3。</li>
+    <li><strong>展示与代码 20 分。</strong>展示质量 15，代码 5。</li>
+  </ul>
+
+  <h3 id="wtasks-part-6">最终交付 · 2026 年 12 月 1 日 23:59</h3>
+  <ul>
+    <li><strong>报告。</strong>在 Course Project 入口上传单个 PDF。教学团队未指定版式。</li>
+    <li><strong>代码。</strong>在 Code + Video 入口交 <code>ProjectGroup_[YourGroupNumber]_Code.zip</code>，含运行所需的代码。README 要说明数据来源、预处理命令、目录结构和运行步骤；大型公开数据提供下载方式。<a href="https://canvas.cityu.edu.hk/courses/70596/assignments/325688">代码与视频入口</a></li>
+    <li><strong>展示。</strong>视频上限 5 分钟，标题使用 <code>Group X: Y</code>（组号和题目），在视频中说明组号。将视频存入本学期 CS5489 的 Panopto 作业文件夹，在 Canvas 提交框内嵌入视频。截止后每名同学观看至少三组视频，并留言或提问。<a href="https://www.cityu.edu.hk/dlsupport/student-canvas-assignment-panopto.html">CityUHK 的 Panopto 提交说明</a></li>
+    <li><strong>成员贡献。</strong>在单独入口按姓名、EID 和贡献百分比填写，比例总和为 100%。评分页另附贡献不均时的计分示例。<a href="https://canvas.cityu.edu.hk/courses/70596/assignments/325692">贡献声明入口</a></li>
+  </ul>
+</section>
+
+<section>
+  <h2 id="project-example">本组选题示例 · 英文新闻中的实体识别</h2>
+  <p>本组选择课程给出的 NER 方向。以 CoNLL-2003 英文新闻为例，模型需要在原句中找出人名、地点、机构和其他命名实体。小组用五类方法做比较，从简单标签或词表基线、特征工程 CRF、BiLSTM-CRF、微调 BERT，到提示式语言模型抽取。这个次序是小组的实验设计。</p>
+  <p>怎样判断一次预测正确？假设标注中的机构是“North Bay University”，模型只识别出“Bay University”，即使类型猜中也没有命中完整实体。按实体边界和类别同时匹配来计算 precision、recall 和 F1，就能区分“多数词都标对了”和“把完整名字认出来了”。当不同模型只能在部分语料上比较时，要用同一批句子计算指标。<a href="https://aclanthology.org/W03-0419/">任务背景与评价方法</a></p>
+</section>
+</div></main><dialog id="site-navigation" aria-labelledby="site-navigation-title"><div class="site-navigation-head"><h2 id="site-navigation-title">阅读目录</h2><button id="site-nav-close" aria-label="关闭目录">关闭 <kbd>Esc</kbd></button></div><div class="site-navigation-tabs"><button type="button" data-nav-tab="course" aria-pressed="true" aria-controls="site-nav-course">课程目录</button></div>
+<nav id="site-nav-course" aria-label="十二讲课程"><ol class="site-week-list"><li><a href="/Machine_Learning-learning-notes-and-files-CityUHK-cs5489/weeks/01/"><span class="site-week-number">01</span><span>机器学习、Python 与概率基础</span></a></li><li><a href="/Machine_Learning-learning-notes-and-files-CityUHK-cs5489/weeks/02/"><span class="site-week-number">02</span><span>贝叶斯分类与文本分类</span></a></li><li><a href="/Machine_Learning-learning-notes-and-files-CityUHK-cs5489/weeks/03/"><span class="site-week-number">03</span><span>逻辑回归、支持向量机与特征工程</span></a></li><li><a href="/Machine_Learning-learning-notes-and-files-CityUHK-cs5489/weeks/04/"><span class="site-week-number">04</span><span>回归、正则化与集成学习</span></a></li><li><a href="/Machine_Learning-learning-notes-and-files-CityUHK-cs5489/weeks/05/"><span class="site-week-number">05</span><span>神经网络与反向传播</span></a></li><li><a href="/Machine_Learning-learning-notes-and-files-CityUHK-cs5489/weeks/06/"><span class="site-week-number">06</span><span>卷积神经网络与正则化</span></a></li><li><a href="/Machine_Learning-learning-notes-and-files-CityUHK-cs5489/weeks/07/"><span class="site-week-number">07</span><span>训练深层网络与迁移学习</span></a></li><li><a href="/Machine_Learning-learning-notes-and-files-CityUHK-cs5489/weeks/08/"><span class="site-week-number">08</span><span>降维与流形学习</span></a></li><li><a href="/Machine_Learning-learning-notes-and-files-CityUHK-cs5489/weeks/09/"><span class="site-week-number">09</span><span>聚类与图像分割</span></a></li><li><a href="/Machine_Learning-learning-notes-and-files-CityUHK-cs5489/weeks/10/"><span class="site-week-number">10</span><span>自编码器与深度生成模型</span></a></li><li><a href="/Machine_Learning-learning-notes-and-files-CityUHK-cs5489/weeks/11/"><span class="site-week-number">11</span><span>大语言模型的训练与推理</span></a></li><li><a href="/Machine_Learning-learning-notes-and-files-CityUHK-cs5489/weeks/12/"><span class="site-week-number">12</span><span>视觉语言模型与图文对齐</span></a></li></ol><p><a href="/Machine_Learning-learning-notes-and-files-CityUHK-cs5489/assignments/">作业与项目</a> · <a href="/Machine_Learning-learning-notes-and-files-CityUHK-cs5489/materials/">课堂资料</a></p></nav></dialog>
+<footer class="site-footer"><p><strong>CS5489 机器学习手册</strong><br>City University of Hong Kong · Machine Learning</p><nav aria-label="页脚"><a href="/Machine_Learning-learning-notes-and-files-CityUHK-cs5489/assignments/">作业与项目</a><a href="/Machine_Learning-learning-notes-and-files-CityUHK-cs5489/materials/">资料索引</a><a href="https://github.com/yqia03/Machine_Learning-learning-notes-and-files-CityUHK-cs5489">GitHub 仓库</a></nav></footer>
+<dialog id="site-search" aria-labelledby="site-search-title"><div class="site-search-top"><h2 id="site-search-title">搜索学习手册</h2><button id="site-search-close" aria-label="关闭搜索">关闭 <kbd>Esc</kbd></button></div><form id="site-search-form" role="search"><label for="site-search-input">术语、讲次或作业</label><input id="site-search-input" type="search" placeholder="例如 PCA、梯度下降、Lecture 8、Assignment 2" autocomplete="off"><button type="submit">搜索</button></form><p id="site-search-status" role="status" aria-live="polite">输入关键词开始搜索</p><ol id="site-search-results"></ol></dialog></body></html>

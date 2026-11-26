@@ -1,0 +1,5 @@
+{
+  "title": "自编码器与深度生成模型",
+  "english": "Deep Generative Models",
+  "summary": "从重建一个数字开始，比较 VAE、GAN 和扩散模型生成新图像的过程。"
+}

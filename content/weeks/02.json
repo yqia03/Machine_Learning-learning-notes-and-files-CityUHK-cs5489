@@ -1,0 +1,5 @@
+{
+  "title": "贝叶斯分类与文本分类",
+  "english": "Bayesian Classification",
+  "summary": "从鸢尾花测量值和邮件词频估计类条件分布，再用后验概率做出分类决策。"
+}

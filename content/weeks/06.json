@@ -1,0 +1,5 @@
+{
+  "title": "卷积神经网络与正则化",
+  "english": "Convolutional Neural Networks",
+  "summary": "怎样把同一个滤波器用于图像的每个位置，并让分类器在新图上也能工作？"
+}

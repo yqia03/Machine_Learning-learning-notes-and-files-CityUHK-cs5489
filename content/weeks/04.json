@@ -1,0 +1,5 @@
+{
+  "title": "回归、正则化与集成学习",
+  "english": "Regression and Ensemble Learning",
+  "summary": "从房价拟合到共享单车需求预测，比较回归模型，并分析跨年测试误差。"
+}

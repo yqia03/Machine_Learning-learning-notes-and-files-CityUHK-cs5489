@@ -1,0 +1,835 @@
+[
+  {
+    "group": "exams",
+    "path": "materials/exams/finals/CS5489-final-2020-questions.pdf",
+    "title": "2020 期末试卷 · 题目",
+    "note": "",
+    "keys": [
+      "544b08ea921551040fefcfa2a4b321e9d4c078fd10bb395665ee2fe9744548a9"
+    ]
+  },
+  {
+    "group": "exams",
+    "path": "materials/exams/midterms/CS5489-quiz-2020B-questions-and-answers.pdf",
+    "title": "2020B 测验 · 题目与参考答案",
+    "note": "",
+    "keys": [
+      "a3120fd6cbec8a05b4a4eb096597eea022e493bed8ecaabfd5b4b27ef87bf2e8"
+    ]
+  },
+  {
+    "group": "exams",
+    "path": "materials/exams/finals/CS5489-final-2021-questions.pdf",
+    "title": "2021 期末试卷 · 题目",
+    "note": "",
+    "keys": [
+      "50d07c67a87f350ceeb6a07169028a94fdbfadd3f594ad1f291afb511ac7e1d5"
+    ]
+  },
+  {
+    "group": "exams",
+    "path": "materials/exams/midterms/CS5489-midterm-2021A-answers.pdf",
+    "title": "2021A 期中试卷 · 参考答案",
+    "note": "",
+    "keys": [
+      "83c080f94e5acfa32e8fc4ceb81c0363ad2c7563d7c0c015435071eb6d4eacb6"
+    ]
+  },
+  {
+    "group": "exams",
+    "path": "materials/exams/midterms/CS5489-midterm-2021A-questions.pdf",
+    "title": "2021A 期中试卷 · 题目",
+    "note": "",
+    "keys": [
+      "3aa74da21d4f40fa59c951956714fa2db0b0b21a802e5759335989cbb0fb9b6b"
+    ]
+  },
+  {
+    "group": "exams",
+    "path": "materials/exams/midterms/CS5489-midterm-2021B-answers.pdf",
+    "title": "2021B 期中试卷 · 参考答案",
+    "note": "",
+    "keys": [
+      "3c16a1a6d1d9a1c836b8f2bf664ab41b1b5570bef6113a84e6531c30283849ed"
+    ]
+  },
+  {
+    "group": "exams",
+    "path": "materials/exams/midterms/CS5489-midterm-2021B-questions.pdf",
+    "title": "2021B 期中试卷 · 题目",
+    "note": "",
+    "keys": [
+      "3a7781a91031cbc7a1c0d885727020bfcf673044c0e4e43729b2691fe3d047ab"
+    ]
+  },
+  {
+    "group": "exams",
+    "path": "materials/exams/midterms/CS5489-midterm-2023A-questions-and-answers.pdf",
+    "title": "2023A 期中试卷 · 题目与参考答案",
+    "note": "",
+    "keys": [
+      "18a37112c2a4d4170915025fe85aecde60cd5cbe990401fa8d414a1209116f93",
+      "98caab121bdea7d5c5975726f727ea977c5b2c747725e6e433cd5b48b6747b1e"
+    ]
+  },
+  {
+    "group": "exams",
+    "path": "materials/exams/midterms/CS5489-midterm-2023B-questions-and-answers.pdf",
+    "title": "2023B 期中试卷 · 题目与参考答案",
+    "note": "",
+    "keys": [
+      "0be29d895d31fb12d68708f71c2cd099ca951f74baffdbc02cabf068064fe82c"
+    ]
+  },
+  {
+    "group": "exams",
+    "path": "",
+    "title": "当期复习课逐字稿",
+    "note": "讲者在复习课中明确要求停止录音。课程通知请以 CityU Canvas 为准。",
+    "keys": [
+      "9ac0db97c77b20f2e866a0444d5025ccbda08f57ca13b02de8485f9b991666c0",
+      "fbcf4ce46c52dc0033a52b9fcd3f9a542586ad903993efd7dc9ada296e4a806b"
+    ]
+  },
+  {
+    "group": "exams",
+    "path": "materials/exams/midterms/CS5489-mock-with-answers.pdf",
+    "title": "模拟试卷 · 题目与参考答案",
+    "note": "",
+    "keys": [
+      "e2655626fc3510b71300f0d6740e6b8b2d9dfceea72f28cbd60f58a08a4c3d67"
+    ]
+  },
+  {
+    "group": "lecture-01",
+    "path": "materials/lecture-01/Week1_lecture1a.pdf",
+    "title": "课件 1A · Python 基础",
+    "note": "",
+    "keys": [
+      "421d97b7782799ee46179dd4c037b3a5ddbc4be71b1c7ec490dd4e59bc27f0f0"
+    ]
+  },
+  {
+    "group": "lecture-01",
+    "path": "materials/lecture-01/Week1_lecture1b.pdf",
+    "title": "课件 1B · NumPy 与 Matplotlib",
+    "note": "",
+    "keys": [
+      "28cb18d659eba45e5a96165e25ce7468e8c130b943f2732e879d40bf0d26dc1d"
+    ]
+  },
+  {
+    "group": "lecture-01",
+    "path": "materials/lecture-01/Week1_lecture_intro.pdf",
+    "title": "课程导论 · 机器学习与课程介绍",
+    "note": "",
+    "keys": [
+      "d6ea8e7580c80c0763410c69b122c56afb2356b43df0755bcb9d79105e81962d"
+    ]
+  },
+  {
+    "group": "lecture-01",
+    "path": "materials/lecture-01/transcript.txt",
+    "title": "课堂转写",
+    "note": "自动转写，术语和翻译请与同讲课件核对。",
+    "keys": [
+      "3e680f95fa3e78f52c2032955e8a22a2b0aeb16c88811ba3a8e72cbe88071ebc"
+    ]
+  },
+  {
+    "group": "lecture-01",
+    "path": "materials/lecture-01/tutorial/Tutorial1.ipynb",
+    "title": "Tutorial 1 · Jupyter、绘图与 Gram–Schmidt",
+    "note": "根据本地作答本恢复的空白练习本。",
+    "keys": [
+      "691d0a40d820740570900e5b6e11e6a8935b86ccb9a387a58a5ea272c05187cf"
+    ]
+  },
+  {
+    "group": "lecture-01",
+    "path": "materials/lecture-01/tutorial/data1.pickle",
+    "title": "Tutorial 1 · 二维样本数据",
+    "note": "将 data1.pickle 与练习本放在同一目录。",
+    "keys": [
+      "98c6b7f6efd274051e7a67c49702142b5075f88d5a8b03c83f2ff47dda35d609"
+    ]
+  },
+  {
+    "group": "lecture-02",
+    "path": "materials/lecture-02/Week2_lecture2a.pdf",
+    "title": "课件 2A · 贝叶斯分类器",
+    "note": "",
+    "keys": [
+      "702497bd41ea3bbd8670df8bb97250d20378bba7bea73a9022286a5dd3cf1e77"
+    ]
+  },
+  {
+    "group": "lecture-02",
+    "path": "materials/lecture-02/Week2_lecture2b.pdf",
+    "title": "课件 2B · 朴素贝叶斯分类器",
+    "note": "",
+    "keys": [
+      "37f592b791fd7b2b2153687e0c5586d9edf4c78b9b159f10f12cf87b263c702e"
+    ]
+  },
+  {
+    "group": "lecture-02",
+    "path": "materials/lecture-02/transcript-a.txt",
+    "title": "课堂转写 A",
+    "note": "自动转写，术语和翻译请与同讲课件核对。",
+    "keys": [
+      "89165d0eb4719063c4a0016dc32b06e5069a63b0e4ec49c573d306d97451889b"
+    ]
+  },
+  {
+    "group": "lecture-02",
+    "path": "materials/lecture-02/transcript-b.txt",
+    "title": "课堂转写 B",
+    "note": "自动转写，术语和翻译请与同讲课件核对。",
+    "keys": [
+      "830650baedb5294084216c0887f33ca40dc14d60afe21b5b6f3137c58161ed44"
+    ]
+  },
+  {
+    "group": "lecture-02",
+    "title": "Tutorial 2 · 朴素贝叶斯新闻分类",
+    "path": "materials/lecture-02/tutorial/Tutorial2.ipynb",
+    "note": "根据已填写的 PDF 重建空白题面，含 Bernoulli、多项式、Poisson 模型与调参练习。课程版 dataAG.json 未随原资料提供。",
+    "keys": [
+      "23057d8a2ad77433a669575d8b023dfb4adb07efa0b08d1434aed86654233c5f"
+    ]
+  },
+  {
+    "group": "lecture-03",
+    "path": "materials/lecture-03/Lecture3a.html",
+    "title": "课件 3A · 判别式分类器",
+    "note": "HTML 课件。原始导出缺少 3 处外部配图，文内已标明。",
+    "keys": [
+      "d7ab7cb09c34391ab1f5f42fe97a03622aa344487eec130808f2c3b851a2c2d6"
+    ]
+  },
+  {
+    "group": "lecture-03",
+    "path": "materials/lecture-03/Lecture3b.html",
+    "title": "课件 3B · 支持向量机",
+    "note": "HTML 课件。原始导出缺少 2 处外部配图，文内已标明。",
+    "keys": [
+      "7a8ab121d09b2ab21f1bcafce1fe3045f523c58cc72e217499734680b0e79196"
+    ]
+  },
+  {
+    "group": "lecture-03",
+    "path": "materials/lecture-03/Lecture3c.html",
+    "title": "课件 3C · 分类方法总结",
+    "note": "HTML 课件。",
+    "keys": [
+      "c185de8e0bcffc9c69c2d63b4c29c46e852be65e56b1b8f510636f676bc1bf6c"
+    ]
+  },
+  {
+    "group": "lecture-03",
+    "path": "materials/lecture-03/transcript.txt",
+    "title": "课堂转写",
+    "note": "自动转写，术语和翻译请与同讲课件核对。",
+    "keys": [
+      "25ed00b0c50a57b78af0d52aff9dfb81090879e6c500aac33c47c6ac77690d91"
+    ]
+  },
+  {
+    "group": "lecture-03",
+    "path": "materials/lecture-03/tutorial/Tutorial3.ipynb",
+    "title": "Tutorial 3 · 图像分类",
+    "note": "课堂练习本。",
+    "keys": [
+      "62eb569ac1ce9dbd264d5c0e21aa56807e55efb2035461318a69a69200fdbe4c"
+    ]
+  },
+  {
+    "group": "lecture-03",
+    "title": "Tutorial 3 · 人像数据获取与文件格式",
+    "path": "materials/lecture-03/tutorial/photos-bw.md",
+    "note": "50 张灰度人像。原包缺少公开传播说明，说明页列出课堂入口与使用方法。",
+    "keys": [
+      "e088f8647385dcd329afcd011fb1fe9ea857b9003d55e2c94525b8994ae14304"
+    ]
+  },
+  {
+    "group": "lecture-04",
+    "path": "materials/lecture-04/Lecture4a.html",
+    "title": "课件 4A · 线性与正则化回归",
+    "note": "HTML 课件。原始导出缺少 2 处外部配图，文内已标明。",
+    "keys": [
+      "e8777bffca54bbf1630cdd3e2fa032a847e42dcfff33eac0c6459362687d649f"
+    ]
+  },
+  {
+    "group": "lecture-04",
+    "path": "materials/lecture-04/Lecture4b.html",
+    "title": "课件 4B · 回归树与集成方法",
+    "note": "HTML 课件。原始导出缺少 1 处外部配图，文内已标明。",
+    "keys": [
+      "ffe45bef14017d1163227c26e06021965e19ebcc99acd4ce6f228b44e4b84ad0"
+    ]
+  },
+  {
+    "group": "lecture-04",
+    "path": "materials/lecture-04/transcript.txt",
+    "title": "课堂转写",
+    "note": "自动转写，术语和翻译请与同讲课件核对。",
+    "keys": [
+      "1c5f7ac3d1e5bea257342e6a535407f154023057abcf118c6e2edc9beb6c269f"
+    ]
+  },
+  {
+    "group": "lecture-04",
+    "path": "materials/lecture-04/tutorial/Tutorial4.ipynb",
+    "title": "Tutorial 4 · 共享单车需求回归",
+    "note": "课堂练习本。",
+    "keys": [
+      "6106a557c775c9c51bfbfe677052265fbf5175196cee5670519d17400977c46c"
+    ]
+  },
+  {
+    "group": "lecture-04",
+    "path": "materials/lecture-04/tutorial/Bike-Sharing-Dataset/day.csv",
+    "title": "Bike Sharing · 按天统计",
+    "note": "按练习本内的 Bike-Sharing-Dataset 路径存放。",
+    "keys": [
+      "99c9ed31161348fd0c1781cd09b0c12ca94d7ed96d813777718fb9c422799abb"
+    ]
+  },
+  {
+    "group": "lecture-04",
+    "path": "materials/lecture-04/tutorial/Bike-Sharing-Dataset/hour.csv",
+    "title": "Bike Sharing · 按小时统计",
+    "note": "按练习本内的 Bike-Sharing-Dataset 路径存放。",
+    "keys": [
+      "4ef465498a70ad78ab023da0f1ec23e0bb1f3fc3e69e9eb043274409477eba09"
+    ]
+  },
+  {
+    "group": "lecture-04",
+    "path": "materials/lecture-04/tutorial/Bike-Sharing-Dataset/Readme.txt",
+    "title": "Bike Sharing · 数据说明与原始引用",
+    "note": "按练习本内的 Bike-Sharing-Dataset 路径存放。",
+    "keys": [
+      "ac979388f552443794e2bfb891f0482b9ed969353aceed4fae77dc5fb29cc3a4"
+    ]
+  },
+  {
+    "group": "lecture-05",
+    "path": "materials/lecture-05/Lecture5a.html",
+    "title": "课件 5A · 神经网络基础",
+    "note": "HTML 课件。原始导出缺少 11 处外部配图，文内已标明。",
+    "keys": [
+      "1d240b74f469af0719de9aa73107dbb6bf7b8a5e61acef7e8850944a670d42a8"
+    ]
+  },
+  {
+    "group": "lecture-05",
+    "path": "materials/lecture-05/Lecture5b.html",
+    "title": "课件 5B · 神经网络的训练",
+    "note": "HTML 课件。原始导出缺少 10 处外部配图，文内已标明。",
+    "keys": [
+      "f0e1d8a8f985d31a02a4be18ddf6684695c3d4845b13eb9f92bf7b182171d695"
+    ]
+  },
+  {
+    "group": "lecture-05",
+    "path": "materials/lecture-05/transcript.txt",
+    "title": "课堂转写",
+    "note": "自动转写，术语和翻译请与同讲课件核对。",
+    "keys": [
+      "270a59217b1f9efe61f6caee4a676622594576dc66a574d6e887fcf12e3c8b89"
+    ]
+  },
+  {
+    "group": "lecture-05",
+    "path": "materials/lecture-05/tutorial/Tutorial5.ipynb",
+    "title": "Tutorial 5 · 使用 MLP 检测人脸",
+    "note": "课堂练习本。",
+    "keys": [
+      "f8f26313c5382884c25b967014d97c9b48de2dd5156dab935b6171f235aba66b"
+    ]
+  },
+  {
+    "group": "lecture-05",
+    "path": "materials/lecture-05/tutorial/nasa-small.png",
+    "title": "Tutorial 5 · NASA 宇航员集体照",
+    "note": "课堂检测示例，与本讲练习本同目录使用。",
+    "keys": [
+      "e4864fe2762b56a20ff703eca3ef9b96ba79c7c197133a8ff86df0a8e6c8fc84"
+    ]
+  },
+  {
+    "group": "lecture-05",
+    "title": "Tutorial 5 · 人脸检测数据说明",
+    "path": "materials/lecture-05/tutorial/faces-data.md",
+    "note": "含四个数据分组的样本数与课堂数据入口。",
+    "keys": [
+      "22608ef6524326305c63ae31b101b24cf86633243702444397c2d42aa642e8d7"
+    ]
+  },
+  {
+    "group": "lecture-06",
+    "path": "materials/lecture-06/Lecture6a.html",
+    "title": "课件 6A · 卷积神经网络",
+    "note": "HTML 课件。原始导出缺少 30 处外部配图，文内已标明。",
+    "keys": [
+      "51c2c9070033f0db76d1d2f86efb9e9345a057f9088993d6ae5df27b77fb0e70"
+    ]
+  },
+  {
+    "group": "lecture-06",
+    "path": "materials/lecture-06/Lecture6b.html",
+    "title": "课件 6B · 正则化",
+    "note": "HTML 课件。原始导出缺少 6 处外部配图，文内已标明。",
+    "keys": [
+      "c8c14e216d43c6811742453d4722fa6fb70744c911ede306b783eabcc39023ee"
+    ]
+  },
+  {
+    "group": "lecture-06",
+    "path": "materials/lecture-06/transcript.md",
+    "title": "课堂转写",
+    "note": "自动转写，术语和翻译请与同讲课件核对。",
+    "keys": [
+      "fdb15f5b93a6a514bf39d43a2f471ccacbc93eeb64e13573f4616e9b5064113a"
+    ]
+  },
+  {
+    "group": "lecture-06",
+    "path": "materials/lecture-06/tutorial/Tutorial6.ipynb",
+    "title": "Tutorial 6 · 使用 CNN 检测人脸",
+    "note": "课堂练习本。",
+    "keys": [
+      "cf404bd6dac2f3be3ced25f80a76dee839bdd67dc8fe2d132d226e945ebdb062"
+    ]
+  },
+  {
+    "group": "lecture-06",
+    "path": "materials/lecture-06/tutorial/nasa-small.png",
+    "title": "Tutorial 6 · NASA 宇航员集体照",
+    "note": "课堂检测示例，与本讲练习本同目录使用。",
+    "keys": [
+      "dcd4cd305ad977e2b2ad2e1e961fb2c3d062aa3a7819445f7a6b7ff0fd8e5d2f"
+    ]
+  },
+  {
+    "group": "lecture-06",
+    "title": "Tutorial 6 · 人脸检测数据说明",
+    "path": "materials/lecture-06/tutorial/faces-data.md",
+    "note": "含四个数据分组的样本数与课堂数据入口。",
+    "keys": [
+      "4f0343724fd47766bf687b428297bde01f5e5e7e214974e1a77b90a6b211f7bf"
+    ]
+  },
+  {
+    "group": "lecture-07",
+    "path": "materials/lecture-07/Lecture7a.html",
+    "title": "课件 7A · 深层网络的优化",
+    "note": "HTML 课件。原始导出缺少 11 处外部配图，文内已标明。",
+    "keys": [
+      "11cc2da41f67ac37acca24d7579c79dd4706e4a5711b7f122d1301baf5e515e0"
+    ]
+  },
+  {
+    "group": "lecture-07",
+    "path": "materials/lecture-07/Lecture7b.html",
+    "title": "课件 7B · 图像分类架构与注意力",
+    "note": "HTML 课件。原始导出缺少 43 处外部配图，文内已标明。",
+    "keys": [
+      "915ba3cb1e3d62208e6f5ad1d4f56b2c87dab15d331942f5c1e6434a0fa73636"
+    ]
+  },
+  {
+    "group": "lecture-07",
+    "path": "materials/lecture-07/transcript.md",
+    "title": "课堂转写",
+    "note": "自动转写，术语和翻译请与同讲课件核对。",
+    "keys": [
+      "4e60d296941c2387dd40ce64632d6b521dc58e76fd1ef9553ecd0f99978e19f6"
+    ]
+  },
+  {
+    "group": "lecture-07",
+    "path": "materials/lecture-07/tutorial/Tutorial7-torch.ipynb",
+    "title": "Tutorial 7 · 使用深度特征分类",
+    "note": "课堂练习本。",
+    "keys": [
+      "10a8b0890d73850627f16fea826964acbb099b977699e029dad09cb5d177836d"
+    ]
+  },
+  {
+    "group": "lecture-07",
+    "title": "Tutorial 7 · Food-101 甜点子集",
+    "path": "materials/lecture-07/tutorial/cakes-data.md",
+    "note": "保留 800 张图像的完整清单、原顺序及重建脚本，从上游数据生成 cakes.zip。",
+    "keys": [
+      "856e2d88bddd18f2ed954fe53844117dd6c6e65361e2ff1a4669cedff88ae90d"
+    ]
+  },
+  {
+    "group": "lecture-08",
+    "path": "materials/lecture-08/Lecture8a.html",
+    "title": "课件 8A · 线性降维",
+    "note": "HTML 课件。原始导出缺少 9 处外部配图，文内已标明。",
+    "keys": [
+      "67f06751cc6606ed8ea577fdf8a42e29605f37f3abe87adb2532df17d8e9f2c9"
+    ]
+  },
+  {
+    "group": "lecture-08",
+    "path": "materials/lecture-08/Lecture8b.html",
+    "title": "课件 8B · 非线性降维",
+    "note": "HTML 课件。原始导出缺少 8 处外部配图，文内已标明。",
+    "keys": [
+      "6c719b405692d141866710a2f644dcbbc5f31dac1799a94651afedd317d1b87b"
+    ]
+  },
+  {
+    "group": "lecture-08",
+    "path": "materials/lecture-08/transcript.md",
+    "title": "课堂转写",
+    "note": "自动转写，术语和翻译请与同讲课件核对。",
+    "keys": [
+      "d8acf98979d01996567860f79acf0d7b03c65f26ff24b33c74f8430bf3d79114"
+    ]
+  },
+  {
+    "group": "lecture-08",
+    "path": "materials/lecture-08/tutorial/Tutorial8.ipynb",
+    "title": "Tutorial 8 · 降维与人脸识别",
+    "note": "课堂练习本。",
+    "keys": [
+      "8cbc1f2c9bca59260e458eb903b39666cbda567beead59e64e816dac82d11895"
+    ]
+  },
+  {
+    "group": "lecture-08",
+    "title": "Tutorial 8 · Olivetti 数据获取",
+    "path": "materials/lecture-08/tutorial/olivetti-data.md",
+    "note": "运行原练习本的加载单元即可从上游获取 400 张图像。",
+    "keys": [
+      "5fbd4bc47db8e1ef85b68bbfc0bc859346fe68e87c5059c5021b6c6224466058"
+    ]
+  },
+  {
+    "group": "lecture-09",
+    "path": "materials/lecture-09/Lecture9a.html",
+    "title": "课件 9A · K-means、GMM 与 EM",
+    "note": "HTML 课件。原始导出缺少 1 处外部配图，文内已标明。",
+    "keys": [
+      "8e6195806e7d92bd17f897851c8554ee3273f19bc1e46bbba643cf38837a4c3b"
+    ]
+  },
+  {
+    "group": "lecture-09",
+    "path": "materials/lecture-09/Lecture9b.html",
+    "title": "课件 9B · 非参数聚类与层次聚类",
+    "note": "HTML 课件。",
+    "keys": [
+      "3e18230b0e6c007131aace39070aec6d54a6dd87f894c88f93f8ee4531c7f11a"
+    ]
+  },
+  {
+    "group": "lecture-09",
+    "path": "materials/lecture-09/tutorial/Tutorial9.ipynb",
+    "title": "Tutorial 9 · 图像分割与聚类",
+    "note": "课堂练习本。",
+    "keys": [
+      "e713f7fe8969092a74a205e3d109028f3e1da9fc96f10bccd8fc35b2838e2b5d"
+    ]
+  },
+  {
+    "group": "lecture-09",
+    "title": "Tutorial 9 · 图像与分割标注",
+    "path": "materials/lecture-09/tutorial/segmentation-data.md",
+    "note": "提供全部 14 张掩膜及获取配套照片的脚本，原照片逐张校验 SHA-256。",
+    "keys": [
+      "bb082ff51df5677672190fb157b9a2a60657c09e8118c34a470345dbd98bba99"
+    ]
+  },
+  {
+    "group": "lecture-10",
+    "path": "materials/lecture-10/Lecture10a.html",
+    "title": "课件 10A · 自编码器与去噪",
+    "note": "HTML 课件。已从 Canvas 补回 9 处原图。",
+    "keys": [
+      "4cb6f5ba7ad388cef8a42f04e3abdf85ff2be1038e96824037e702939ccf644d"
+    ]
+  },
+  {
+    "group": "lecture-10",
+    "path": "materials/lecture-10/Lecture10b.html",
+    "title": "课件 10B · 深度生成模型",
+    "note": "HTML 课件。已从 Canvas 补回 22 处原图。",
+    "keys": [
+      "fa8030ae273b09f88fa9d74182225cae0b06a8b1c16ec0ef77ec81eb5fc2d9a1"
+    ]
+  },
+  {
+    "group": "lecture-10",
+    "path": "materials/lecture-10/Lecture10c_Diffusion.html",
+    "title": "课件 10C · 扩散模型实验",
+    "note": "HTML 课件。",
+    "keys": [
+      "25cf8084f8f85d8a124531ddf955360791e84ffc66ea9236149e4580ae465ebd"
+    ]
+  },
+  {
+    "group": "lecture-11",
+    "path": "materials/lecture-11/lecture11a.html",
+    "title": "课件 11A · 大语言模型基础",
+    "note": "HTML 课件。已从 Canvas 补回 20 处原图。",
+    "keys": [
+      "9f910726a13ff6ceeb3029243280c3828b4cba51b41343a954378d84d683c470"
+    ]
+  },
+  {
+    "group": "lecture-11",
+    "path": "materials/lecture-11/lecture11b.html",
+    "title": "课件 11B · 大语言模型的训练与推理",
+    "note": "HTML 课件。已从 Canvas 补回 5 处原图。",
+    "keys": [
+      "ac15179446ab786b868edebe181954a575477bdd2131787f6e9d8639370d387b"
+    ]
+  },
+  {
+    "group": "lecture-12",
+    "path": "materials/lecture-12/Lecture12a.html",
+    "title": "课件 12A · 视觉语言模型",
+    "note": "HTML 课件。已从 Canvas 补回 18 处原图。",
+    "keys": [
+      "e9b5e508b4775d6c600bdb6ebe2aaaeecf8cb5480e2c71f197212cd389be503b"
+    ]
+  },
+  {
+    "group": "lecture-12",
+    "path": "materials/lecture-12/Lecture12b_CLIP.html",
+    "title": "课件 12B · CLIP 训练与表示",
+    "note": "HTML 课件。已从 Canvas 补回 2 处原图。",
+    "keys": [
+      "49502a3e230a49f1ac4a30e1aa26d0bc0ca68baaab3d7237488cff6b7d433c6b"
+    ]
+  },
+  {
+    "group": "lecture-12",
+    "path": "materials/lecture-12/Lecture12c_VLM.html",
+    "title": "课件 12C · 视觉语言模型输入输出案例",
+    "note": "HTML 课件。",
+    "keys": [
+      "c54516811bb2d144b906b74a2a0727d935738bc1dff04f4929a0f660c78f42e6"
+    ]
+  },
+  {
+    "group": "lecture-10",
+    "path": "materials/lecture-10/Lecture10a.ipynb",
+    "title": "Lecture10a · 课堂 Notebook",
+    "note": "Canvas 原始代码与说明，已清理历史执行输出。配套配图和文件随本讲归档。",
+    "keys": []
+  },
+  {
+    "group": "lecture-10",
+    "path": "materials/lecture-10/Lecture10b.ipynb",
+    "title": "Lecture10b · 课堂 Notebook",
+    "note": "Canvas 原始代码与说明，已清理历史执行输出。配套配图和文件随本讲归档。",
+    "keys": []
+  },
+  {
+    "group": "lecture-10",
+    "path": "materials/lecture-10/Lecture10c.ipynb",
+    "title": "Lecture10c · 课堂 Notebook",
+    "note": "Canvas 原始代码与说明，已清理历史执行输出。配套配图和文件随本讲归档。",
+    "keys": []
+  },
+  {
+    "group": "lecture-10",
+    "path": "materials/lecture-10/Lecture10a.pdf",
+    "title": "Lecture10a · Canvas PDF",
+    "note": "保留 Canvas PDF 的实际页序和配图。",
+    "keys": []
+  },
+  {
+    "group": "lecture-10",
+    "path": "materials/lecture-10/Lecture10b.pdf",
+    "title": "Lecture10b · Canvas PDF",
+    "note": "保留 Canvas PDF 的实际页序和配图。",
+    "keys": []
+  },
+  {
+    "group": "lecture-10",
+    "path": "materials/lecture-10/Lecture10c.pdf",
+    "title": "Lecture10c · Canvas PDF",
+    "note": "保留 Canvas PDF 的实际页序和配图。",
+    "keys": []
+  },
+  {
+    "group": "lecture-10",
+    "path": "materials/lecture-10/canvas-notebooks.md",
+    "title": "第 10 讲 Notebook 与数据使用说明",
+    "note": "本讲配图随 Notebook 放在同级目录。",
+    "keys": []
+  },
+  {
+    "group": "lecture-11",
+    "path": "materials/lecture-11/lecture11a.ipynb",
+    "title": "lecture11a · 课堂 Notebook",
+    "note": "Canvas 原始代码与说明，已清理历史执行输出。配套配图和文件随本讲归档。",
+    "keys": []
+  },
+  {
+    "group": "lecture-11",
+    "path": "materials/lecture-11/lecture11b.ipynb",
+    "title": "lecture11b · 课堂 Notebook",
+    "note": "Canvas 原始代码与说明，已清理历史执行输出。配套配图和文件随本讲归档。",
+    "keys": []
+  },
+  {
+    "group": "lecture-11",
+    "path": "materials/lecture-11/lecture11a.pdf",
+    "title": "lecture11a · Canvas PDF",
+    "note": "保留 Canvas PDF 的实际页序和配图。",
+    "keys": []
+  },
+  {
+    "group": "lecture-11",
+    "path": "materials/lecture-11/lecture11b.pdf",
+    "title": "lecture11b · Canvas PDF",
+    "note": "保留 Canvas PDF 的实际页序和配图。",
+    "keys": []
+  },
+  {
+    "group": "lecture-11",
+    "path": "materials/lecture-11/canvas-notebooks.md",
+    "title": "第 11 讲 Notebook 与数据使用说明",
+    "note": "本讲配图随 Notebook 放在同级目录。",
+    "keys": []
+  },
+  {
+    "group": "lecture-12",
+    "path": "materials/lecture-12/Lecture12a.ipynb",
+    "title": "Lecture12a · 课堂 Notebook",
+    "note": "Canvas 原始代码与说明，已清理历史执行输出。配套配图和文件随本讲归档。",
+    "keys": []
+  },
+  {
+    "group": "lecture-12",
+    "path": "materials/lecture-12/Lecture12b_CLIP.ipynb",
+    "title": "Lecture12b_CLIP · 课堂 Notebook",
+    "note": "Canvas 原始代码与说明，已清理历史执行输出。配套配图和文件随本讲归档。",
+    "keys": []
+  },
+  {
+    "group": "lecture-12",
+    "path": "materials/lecture-12/Lecture12c_VLM.ipynb",
+    "title": "Lecture12c_VLM · 课堂 Notebook",
+    "note": "Canvas 原始代码与说明，已清理历史执行输出。配套配图和文件随本讲归档。",
+    "keys": []
+  },
+  {
+    "group": "lecture-12",
+    "path": "materials/lecture-12/Lecture12a.pdf",
+    "title": "Lecture12a · Canvas PDF",
+    "note": "保留 Canvas PDF 的实际页序和配图。",
+    "keys": []
+  },
+  {
+    "group": "lecture-12",
+    "path": "materials/lecture-12/Lecture12b.pdf",
+    "title": "Lecture12b · Canvas PDF",
+    "note": "保留 Canvas PDF 的实际页序和配图。",
+    "keys": []
+  },
+  {
+    "group": "lecture-12",
+    "path": "materials/lecture-12/Lecture12c.pdf",
+    "title": "Lecture12c · Canvas PDF",
+    "note": "保留 Canvas PDF 的实际页序和配图。",
+    "keys": []
+  },
+  {
+    "group": "lecture-12",
+    "path": "materials/lecture-12/canvas-notebooks.md",
+    "title": "第 12 讲 Notebook 与数据使用说明",
+    "note": "本讲配图随 Notebook 放在同级目录。",
+    "keys": []
+  },
+  {
+    "group": "lecture-12",
+    "path": "materials/lecture-12/results/clip_features.npz",
+    "title": "CLIP · 示范缓存特征",
+    "note": "随课数据包中的特征缓存，原图、提示词和运行记录见仓库本讲目录。",
+    "keys": []
+  },
+  {
+    "group": "lecture-12",
+    "path": "materials/lecture-12/assets/task_manifest.json",
+    "title": "VLM · 十项案例清单",
+    "note": "随课数据包的输入、问题与参考答案索引。",
+    "keys": []
+  },
+  {
+    "group": "assignments",
+    "path": "materials/assignments/01-sms/Assignment1-Doc.ipynb",
+    "title": "A1 · 题面和实验记录模板",
+    "note": "含评分细则、读写 CSV 示例和空白实验区。已移除历史输出和示例中的电话号码。",
+    "keys": []
+  },
+  {
+    "group": "assignments",
+    "path": "materials/assignments/01-sms/Assignment1-Final.ipynb",
+    "title": "A1 · 复现模板",
+    "note": "填入可重建最终预测 CSV 的代码。",
+    "keys": []
+  },
+  {
+    "group": "assignments",
+    "path": "",
+    "title": "A1 · 原始短信与划分表",
+    "note": "训练和验证／测试文本含联系方式，划分表含标签。登录课程 Canvas 可获取原版三个文件，链接见考核页。",
+    "keys": []
+  },
+  {
+    "group": "assignments",
+    "path": "materials/assignments/02-optimization/Assignment2.ipynb",
+    "title": "A2 · 反向传播与优化实验模板",
+    "note": "保留原题、辅助函数和待实现单元，清除 Colab 执行记录。",
+    "keys": []
+  },
+  {
+    "group": "assignments",
+    "path": "materials/assignments/02-optimization/Section1_MLP_Primer.pdf",
+    "title": "A2 · Backpropagation Guide",
+    "note": "四页 MLP 推导参考，涵盖 softmax 交叉熵、隐藏层和矩阵微分。",
+    "keys": []
+  },
+  {
+    "group": "assignments",
+    "path": "materials/assignments/02-optimization/winequality-red.csv",
+    "title": "A2 · 红葡萄酒质量数据",
+    "note": "1,599 个样本，11 项理化指标及质量评分。Cortez 等，UCI，CC BY 4.0。",
+    "keys": []
+  },
+  {
+    "group": "assignments",
+    "path": "materials/assignments/02-optimization/DATA-SOURCE.md",
+    "title": "A2 · Wine Quality 来源与许可",
+    "note": "数据作者、DOI、许可链接及课程 CSV 的格式差异。",
+    "keys": []
+  },
+  {
+    "group": "assignments",
+    "path": "materials/assignments/02-optimization/requirements.txt",
+    "title": "A2 · 课程依赖清单",
+    "note": "安装时用 scikit-learn 对应清单中的 sklearn；代码使用 import sklearn。",
+    "keys": []
+  },
+  {
+    "group": "project",
+    "path": "materials/project/official-resources.md",
+    "title": "项目 · 学期官方材料索引",
+    "note": "选题、组队、proposal、报告评分表、代码、视频和贡献说明的课程入口。",
+    "keys": []
+  }
+]

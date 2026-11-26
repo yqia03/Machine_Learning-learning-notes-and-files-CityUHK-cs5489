@@ -1,0 +1,5 @@
+{
+  "title": "降维与流形学习",
+  "english": "Dimensionality Reduction",
+  "summary": "将样本压缩成少数坐标时，方差、类别分离和邻居关系各自保住了什么？"
+}

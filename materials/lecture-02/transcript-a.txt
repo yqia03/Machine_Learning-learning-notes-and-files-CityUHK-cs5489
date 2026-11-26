@@ -1,0 +1,427 @@
+But I mean like, that's probably or thing that can separate this two different type of maybe like all the left side is the right one and all the right side it is the great one.
+Uh computer is not as smart as ours, right?
+Like we need to have the merge to I mean kind of estimate the boundary that can right recognize for like separate this two different.
+Right?
+So so so this is basically the purpose of the tasks.
+of this question.
+Okay?
+So let's like formulate our general task problem.
+So basically the idea is that first for each example, right?
+So we have the corresponding uh marker, which is X2, right?
+And then we also have the label and we also given the corresponding observation, which is the feature X.
+Uh we wanna like predict whether it is class one or class two.
+Right?
+And to really have the general task problem, uh we need to basically use a model to estimate.
+So basically uh I mean we just for the class one and class two, I mean it just the two different tasks, right?
+It's not I mean, you can not do any estimation or like the estimation.
+So usually we will use some software to estimate the corresponding class.
+So we will use the proposal.
+So suppose given an image, we have estimate like there would be 90% uh I mean like 0.
+9 probability to be the class one and 0.1 probability to be class two.
+Right?
+So it's a probability.
+So probability means that uh I mean all I mean the sum of everything is I mean it should be one.
+Okay?
+And uh it's I mean they are all positive uh at the least uh not negative.
+Right?
+So something like that.
+And then based on the model so we can use the probability to uh like convert them to the corresponding class.
+Uh label because if the probability of class is much higher than others then the standard should be that right?
+And I mean predict at that class.
+Okay?
+I mean it's very intuitive, right?
+Uh and for the proposal model, there are I mean indeed two different ways.
+Uh I mean could be used.
+In the uh in the first case, a one is called parametric way.
+Another one is called discriminative way.
+Okay?
+But in this lecture, we will learn the generative way.
+And in the next training, we will know the discriminative way.
+Okay?
+So we will only talk about generative way this lecture.
+Oh this way.
+So what is the generative way?
+So generative means that given the corresponding observation, we well, first have a general probabilistic estimation, about the sample.
+It costs Uh I mean, maybe I should first say this.
+Okay.
+Maybe this is an online at all.
+So the other, I mean, like how to derive that later, but I'll first give an example um or really this is not Yeah, so okay, we are using the Gaussian model.
+I mean the Gaussian model, okay?
+to estimate the probability of each class.
+So the last Gaussian, the Gaussian of there are for the class one, and those and the right one is another uh Gaussian.
+to I mean to like estimate the probability of the class two.
+And you can see that uh within the circles like some some lighter color, some darker color, right?
+And for the lighter color, I mean like I mean the brighter color, it means that there is a high probability.
+And for the darker color, it means lower probability.
+Okay?
+And for higher probability it means that all the points in this area will be treated as that class with high probability.
+Because it very close to the center of the class.
+I mean, I mean, to the center of the Gaussian.
+Um but for the darker area, it means like, okay, it could be like some some confusing case and could be hard to determine whether it is uh this or not.
+Right?
+So it is a probabilistic.
+Uh generally, uh probability can also be represented as the density.
+A density means that, I mean, for the brighter area, it means more, I mean most of the examples will locate in this area.
+And for the darker, it means like much less examples will reside in this area.
+And if in some area, most of the I mean, most of the examples reside in the area, it means that I mean, if you give a point in that region, it means it will have high probability.
+to be there.
+I mean, to be of that class.
+Okay, so so just want to like give you some quick intuition about that.
+Okay?
+So uh So how to have this kind of generative probabilistic model?
+So the idea is very simple.
+So we first need to I mean, we'll be assume the probability of each class.
+Okay?
+And for each class, we have this different observations.
+Those observations are the features we have.
+So which has an X1, X2, and for different samples we have different values of X1, X2.
+Okay?
+So X1, X2 you can treat them as the attributes.
+Okay, like for the means for the for the flower, we have the length of the weeds and the attributes.
+And then for each attribute, different examples have different values.
+Okay?
+And this values of the attributes will form the features of that example.
+So these are some specific terminologies that I want to clarify at the very beginning.
+And based on this, features, we want to estimate the probability model.
+So, in case if this Uh I mean if this specific uh attribute or feature value corresponding to a high or low state, in the probability, that's the I mean, I mean in the probability of that class.
+Okay, so so so this is the idea of the probability.
+model.
+And the generative way, and then once you have the generative model, it means that for each class, you can have a probability distribution model for that one.
+And then you can just compare the different probabilities.
+to estimate what is the probability of this example belongs to those different classes.
+And then you can do the comparison among them.
+and pick the largest value.
+So this is the general idea.
+Okay?
+Um so overall, you need to have the uh features of each class, right?
+And also you need to define the class for each I mean like I mean, uh when you define the probability model, you need to define it for each class.
+Okay, so not for every but for each class, that's right.
+But of course, for each class, you can use the same probability model formulation.
+Which means like if you are using Gaussian right?
+So here, right?
+Okay.
+So both class one and class two, you all need you both use Gaussian, right?
+But I mean the model is same, but the parameters in the models will be different.
+Because different models will have different parameters to stand distribution and also different center.
+Okay, so well, just want to clarify everything in the way.
+So, let's take some uh short or like some very intuitive example.
+So, uh we can first consider the Bernoulli distribution.
+Uh okay.
+So uh you can take I'm not sure if I can say this clearly.
+Uh uh okay.
+Yeah, so for the Bernoulli distribution, the model, I mean the model is this one.
+So P of Y is equal to pi times and you can write function one Y equals one and times uh 1 minus pi toso on.
+So so so this is a model.
+This is a model.
+Okay.
+This is the model and you need to define all like estimates the parameters which is the I mean, which is a pi here.
+But but but this should be a very intuitive model because like if you have I mean you have already given uh some some ground truth.
+Right?
+Like so amount a bunch of examples, uh the probability that for the sample of plus one, is the and then for the plus two is this one like 3.6 then you can easily derive that okay, this pi should be 0.4.
+Okay, so so like you're smart.
+But computer is not that smart.
+And we need to have some mathematical way to learn from this to derive that the value of the pi.
+Okay.
+Uh how to do that?
+So, we will introduce another concept which is called the maximum likelihood estimation, MLE.
+So, This is actually very similar to the mathematical uh derivation like if you're having some gradient derivation, right?
+So you want to figure out, I mean, suppose you have a function and you want to uh so like if I mean, maybe the derivation of that function should be equal to zero and then you can have corresponding value like when it is equal to zero, then what the value should be.
+So I mean, this is very similar to that concept.
+And here, we are just doing the maximum likelihood estimation, uh which is I mean, a very common tool that can help us find the parameters that is trying to maximize the likelihood of the observing of the data.
+So, here, um because the likelihood is sometimes it's very hard to calculate.
+So we will use the log likelihood.
+Instead.
+Okay, because generally suppose like for this Bernoulli distribution, uh I mean the calculation is kind of complicated.
+Because it's equals to the multiplication between two the values and also consider like the path and the two uh in the function.
+So this is kind of hard to derive the gradient or do some mathematical derivation.
+So in most cases we choose to do log.
+Because the sum of log is equivalent to the multiplication of different numbers.
+Right?
+So we can use log to instead like replace those complicated uh operation.
+Okay?
+And here, by saying maximize or like or like find the maximum, which means that I mean because we have already been given those data, right?
+I mean, like in the dataset, so we have already got the scores.
+Right?
+So we want to say whether we can but but of course, uh either first Bernoulli we are not using those X and Y.
+I mean, just the for some more general, you know, but just not let you know that we have already got some data.
+And then you need to do some calculation.
+I mean, to how to estimate the parameters of this Bernoulli distribution, right?
+So we need to first convert those uh distribution into the log right?
+So like and then try and and then you are trying to do the maximization over all of the samples.
+So you have a sum of the log, right?
+for all data.
+And then you just want to pick out a pi that maximize by saying maximize it means that you're trying to maximize the similarity between the estimated value of this function to the ground truth.
+So try to like like you can also think that minimize the distance between the predicted value with the ground truth.
+So what is our So the process will be something that we can derive from the training data.
+Okay?
+But but but we can talk about later.
+But but here the most important thing is that we need to pick out a pi that this this equation.
+So the sum of log of P Y I for all the data.
+Right?
+So what it is?
+is I mean start is actually just have two different categories.
+Right?
+So what it cost to and for each categories, we can uh I mean like so like if it's belongs to this example, I mean, so suppose like we have N one samples of class one and N2 samples of class two, right?
+And then we can either write this equation.
+which is the uh maximum log estimation, right?
+based on the Bernoulli distribution of all the training data.
+Right?
+Okay?
+So here N1 and N2 are the data that we have.
+I mean, this is actually derived from the data.
+Okay?
+Or like I mean like derived but like indicates something, some property in the past.
+And here, because you are doing the sum, right?
+Like because if this example belongs to the class one, then you all got one log pi.
+And if there are N two examples belongs to the class two, then you all got N2 times log 1 minus pi.
+Oh sorry.
+And two log 1 minus pi.
+Okay?
+And then you can just do the sum overall so you have this equation.
+And then this the whole expression you want to maximize it, right?
+So how to maximize that?
+So it's it's our symbol.
+So you just got a I mean a function.
+And you want to find the pi value of that.
+You do what?
+Just do the mathematical derivation.
+Right?
+And how is the derivative with respect to pi equals zero.
+And those called and then go this way.
+Okay?
+And then and then the new and and then you know that pi should be equal to N1 minus plus N2.
+And this is the expected value.
+And and based on this value, you can have the maximum of this and of pi.
+which can maximize the likelihood of this function over the data.
+And by maximizing that, log option, you are actually maximizing this value, which is your estimate of pi.
+which is the process this question.
+Okay?
+And then, okay, so what's the problem?
+Uh suppose like maybe for example, there are 40 for into the class one, then you will derive that pi to be the formula.
+Of course, in the training data, so we actually have a formula, we have 100 uh samples of class one, one, two, then you got uh like which should be the point.
+And that's But but here, okay, you are not doing any uh I mean, I mean I mean, uh features.
+I mean like those lens or ways to stop.
+Uh we are not in that way.
+We just have this Bernoulli example to show some very simple example like what this I mean, how this procedure will work and then we can easily translate it to some other complicated calculation but particularly like starting this simple one time Bernoulli function to multi time Gaussian function.
+something like that.
+Okay?
+And Also, any question?
+Okay, so this is like something like that.
+Oh, yeah, yeah, yeah.
+Uh yeah, so actually we can definitely easily generalize this function.
+But but for the it's only one.
+Because it's only had one parameter, but if we want to consider more ways of classification, you need toif you have pi, you have right?
+And also pi is a four cost one, mu is a two, you know, I mean, depends on your but but I mean, this kind of equation, I mean, this kind of concept is generalized to all of this uh general class by the the right?
+Okay?
+No questions?
+Okay, so once we have that, we need to uh consider some more uh generalized case.
+Uh but again, we need to keep some very clear definition about uh I mean, about the uh how to say?
+Like I mean, there are different I mean, because here we we uh involve different types of or I mean uh of variables.
+And then we will have the function only involving.
+So we need to have some uh terms to like explain, you know, Uh the first one is called class condition distribution.
+This is actually very simple.
+It means that we want to have the probability as a function of each class.
+Right?
+So like for class one, it goes on something, class two is something.
+And then we need to have a unified formulation of all of this probability distribution.
+Then it's called class condition.
+So suppose like when you are conditioning on the class one, you only matter the probability distribution for samples in those you are not talking about this.
+Okay?
+But of course, you can also have the joint probability distribution.
+Right?
+And so so here it's like P X given Y, right?
+But you can also have P X comma Y.
+It's a joint probability distribution.
+Uh we can consider those things later, okay?
+Okay?
+So Uh the first term the this.
+So so I those kind of uh class conditional uh probability distribution.
+Right?
+I mean like in the first part, we know how this class wise probability is estimated.
+It's based on the probability uh I mean, we are just using this model, okay?
+And then we are considering how to measure the class conditional distribution over the observations.
+Okay?
+Right?
+I mean, but but here we typically consider one feature, we say, I mean, at least like this, but here we just choose the lens Okay?
+So again, in this histogram, we need to have uh I mean, we just always have the probability, right?
+We we are comparing the probability, so we need to consider uh I mean, how the statistics of everything.
+And here we have the histogram.
+So here is indicating how many examples all if that's the case, let's value is belonging to that class.
+Okay, so like for the class, one, we have the petal length from like to eight, to five point two.
+Okay.
+And and then you can say like for like so for each class, there are different numbers we want or it could be five could be seven, whatever.
+Yeah, so similarly for the other classes, uh we have the uh I mean the same histogram.
+And here we can easily say there are all, right?
+Those overlap things, the kind of difficult to uh recognize.
+and of course, that's if we just look at the things on linear ways, then we will definitely be like misrecognized.
+Uh but we can always cluster some more advanced version like some curve projection to improve the recognition accuracy, but we also like, okay, uh but but here we will first have the histograms.
+which can be used to like uh I mean estimate.
+Uh the probability of So here we need to have one model to represent uh this probability.
+And once we have the model, we need to estimate the parameter of the model.
+And to estimate this of the variable, we will use something.
+Okay.
+So here the Gaussian distribution uh single time, only for one time.
+Okay.
+So for the Gaussian, uh we have the equation here.
+I mean, it is actually uh uh very uh common so it has the a standard deviation, the sigma and also have the mean, or like uh so we have the mean here.
+So actually like to have the observation model, it means that we need to I estimate those parameters for each class.
+So like for class one, we need to estimate the sigma one and mu one, then for class two, we need to estimate the sigma two and mu two.
+Okay?
+So then how to do that?
+Similarly, we just have everything.
+We have the probabilities.
+And we do the MLE and then we got the iteration to maximize the likelihood.
+And then that's it.
+Okay.
+But of course, for the MLE, for the Gaussian, it could be kind of now that it is calculated, but still it can classify, right?
+So again, first of all, we can have all those examples, like so so for each class, we have those to access, right?
+So for each X, we fit it into the model, right?
+And then we calculate the cross entropy and then summarize overall.
+Right?
+But here, we only can only the probability, I mean the and I mean the class conditional probability for one class.
+So I mean like so for one, also only take up samples.
+of the first one.
+Not for the second.
+Okay?
+And then we can do the calculation here and have some overall.
+Right?
+And this is why I know equation that have.
+So the equation will be like some sum over multiple X minus mu square and minus some constant.
+And then we want to maximize the probability log like this.
+Right?
+So again, the derivation, of course, since this is constant value, so we just ignore it.
+And this is just a scalar.
+Just ignore it.
+Right?
+So we want to have this one, so you can see multiple uh I mean the sum of multiple X I minus mu is equal to zero.
+Then how to calculate the mu value?
+It should be basically the center, I mean the average of all of X.
+Right?
+So we can easily get X.
+So that's the formula.
+And then how to get the corresponding uh variance.
+I mean, it is also very simple because here uh we can I mean because when we are doing so here we are doing the I mean doing the derivation, we have to move and then we just need to do the derivation of I mean with respect to the variance.
+Right?
+Uh so I mean, just do some simplest.
+Uh and then have the corresponding sigma.
+So So here, I mean so actually for this uh mu is I mean like when calculating the mean or kind of the center this has been some very common properties.
+Right?
+So like we are trying to model something, we usually know that the distribution first have the mean, then have the standard deviation.
+But why we want to do that?
+Okay, so and this is because based on this MLE, uh maximum uh maximum likelihood estimation, uh and based on the Gaussian model, then you you can know how to do I mean then you can know why you need to do the I mean calculate the mean or the standard deviation.
+Right?
+But without this kind of I mean this kind of theoretical, background, you will not know what to do.
+So like any operation, it's not based on I mean it's not based on some theoretical condition.
+So this way, for this classifier, we really want to start from most, I mean this center one is just we want to use the constant observation, so like you know, why we need to do it.
+Okay.
+But of course, if you want to ask me why we need to do the observation, uh I mean like why the small um like the estimation.
+I would sayokay.
+Yeah.
+So in this way, we can actually repeat this process for both the first one and also class two.
+And then you will get something like this.
+So this is the condition for both.
+Okay, so you can see that uh like maybe for the class one is similar like 4.26 right?
+Uh and then most then it can be said most of the samples should exist.
+in this area, so like the corresponding should be from uh I mean uh rating four.
+And then for the uh plus two, most examples catalyst should be around 5.5.
+Okay.
+So so this is the meaning.
+uh like why we want to do the uh I mean using to estimate the optimal.
+Okay.
+And once you have the uh the optimal model, and once you have the probability model or the process, and then you can either using the Bayesian decision rule to estimate the optimal boundary.
+So this is why at the beginning we need to call it as base classifier.
+So we actually need to first estimate the probability distribution.
+of I mean for the data of each class.
+and then by comparing the probabilities, to say like which one is larger, which one is the which is the last.
+And then we can make the decision.
+Okay.
+And the way we do that is once you have the optimal model, and once you have the probability model over classes, given a new sample, you will estimate the probability that this sample is belonging to each class.
+And then compare them.
+So uh basically, the decision rule is basically just compare them.
+And anyone is larger, then just pick that.
+This is the decision.
+Okay.
+And to calculate that, we need to do some conversion because here we only, I mean, from the training data, we only have uh Uh I mean the I mean have the corresponding of the model, and we only have the class probability.
+But when we do the classification, right?
+So we actually consider different probabilities.
+So that's why we need to have those different terms in the back.
+So P given Y is the conditional model.
+But when we are doing the class, I mean, when we are doing the classification, we want to know, given the X, what what what is the Y should be.
+So there are two different probabilities that we need to consider.
+So based on this rule, we can have a transformation.
+Okay.
+A transformation.
+So once we have the probability distribution, of class, and also the class conditional probability, we can convert them into the posterior probability.
+And based on the posterior probability, we are actually doing the comparison.
+And and then have the final decision.
+Okay.
+And since we are only considering the two way recognition.
+So we have two classes only, right?
+So what is the P of X?
+P of X is representing the distribution over all samples.
+But without conditioning on the class.
+So it basically is right?
+But how to calculate the P of X?
+I mean, if you have learned like the vision rules, you know, I mean, concept like you just you have both the class one and also the class two, right?
+Now sum them up.
+So I mean just like when you are so just imagine like why is it as an intermediate variable.
+So to model X.
+And when you are trying to model the probability of X, the most simple way is to do the integration over the intermediate variable.
+to have the final And here we only have two classes, right?
+So we have two.
+Right?
+So just sum them up.
+Okay.
+But it also means that P of X is always, I mean the same thing.
+Right?
+Like if you I mean like so like if you are a considering like P of Y to Y given X, and P of Y equals to 2 given X, there plus one and P of X are the same.
+So so that's why we have P of X.
+Uh I mean, okay.
+Uh so I mean, so the main idea is that I want to say that P of Y equals to P of Y given X, is proportional to the P of Y times P of Y.
+So then in that way, it means that you don't need to care about P of X at all.
+Right?
+So I mean sometimes you can do the integration but but here because you have this similarity to two different classes.
+But in most cases, the I mean the corresponding Y will be I mean it is not discrete value, it could be some continuous value, you have even choices.
+of the Y.
+And then you cannot do I mean like doing the integration over Y will be very uh calculation heavy.
+And and in most cases, will be intractable.
+But if something is so hard to do, you need to first consider if you really need to do that.
+Right?
+But here, the main message that I would like to know is that you don't need to know, I mean, so like you don't need to always have to do that.
+So just ignore it.
+So it is proportional.
+Uh but of course, for this it's very simple, right?
+So like uh like so here, uh we have class condition of uh probability.
+Right?
+And then we can have but I mean this is all the same.
+We can have the post here.
+Right?
+which is P of Y given X.
+And this will be exactly the one we used for the prediction.
+So you can see that there are like I mean this two different approaches.
+So why the shape will change like this?
+Because we are always doing the comparison between these two different values, right?
+So like suppose we are right here, not for the amount.
+So So suppose we are at this uh parallel is equal to four, right?
+And then we have two values one is from this curve, another one is from this spring curve.
+And where do we the proportion amount to match them, to here.
+So we can say like right away so large and where is still low, and there are always some what?
+Because we are talking about probability.
+Right?
+And similarly, like if we are like this 5.5, right?
+Remember it's still high and still low and change them to this one.
+And then I mean it will be some kind of conversion.
+And this will be like how the conditional probability is.
+converted or transformed to the posterior.
+And the inner part and this ones will be exactly the decision number.
+So any thing that is on the left side of this decision boundary will be the right class one.
+And on the side and on the right side, it should be the green one.
+So I have to acknowledge that on the left side, there are still some probabilities that are exactly belonging to the class two, but based on the decision boundary, I mean, all those these are just some tiny or like tail case.
+So or like minority.
+So based on the result, without significant the decision decision.
+So just ignore it.
+I mean, just like similar to like we are trying to solve the power if if any of you is working on some software design, there are some box and it may be caused, I mean, further cases of so many.
+test cases.
+So what do you should you not try to fix all of them.
+I mean, yes, but you need to fix all of them.
+You may need to

@@ -1,0 +1,554 @@
+<!doctype html><html lang="zh-CN" data-base="/Machine_Learning-learning-notes-and-files-CityUHK-cs5489/" data-week="12"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light dark"><title>视觉语言模型与图文对齐 · CS5489 机器学习手册</title><meta name="description" content="用图文检索与十个视觉问答案例，检验模型如何配对、定位和使用图中证据。"><link rel="canonical" href="https://yqia03.github.io/Machine_Learning-learning-notes-and-files-CityUHK-cs5489/weeks/12/"><link rel="icon" href="/Machine_Learning-learning-notes-and-files-CityUHK-cs5489/assets/favicon.svg"><script src="/Machine_Learning-learning-notes-and-files-CityUHK-cs5489/assets/theme.js"></script><link rel="stylesheet" href="/Machine_Learning-learning-notes-and-files-CityUHK-cs5489/assets/textbook.css"><link rel="stylesheet" href="/Machine_Learning-learning-notes-and-files-CityUHK-cs5489/assets/site.css"><link rel="stylesheet" href="/Machine_Learning-learning-notes-and-files-CityUHK-cs5489/assets/course.css"><script type="module" src="/Machine_Learning-learning-notes-and-files-CityUHK-cs5489/assets/app.js"></script></head><body>
+<a class="site-skip" href="#site-main">跳至正文</a><header class="site-header"><a class="site-brand" href="/Machine_Learning-learning-notes-and-files-CityUHK-cs5489/" aria-label="CS5489 机器学习手册首页"><span class="site-brand-mark" aria-hidden="true">CS</span><span><strong>5489</strong><span class="site-brand-label">机器学习手册</span></span></a><nav class="site-header-actions" aria-label="主导航"><button id="site-nav-open" aria-haspopup="dialog" aria-controls="site-navigation">目录</button><a class="nav-extra" href="/Machine_Learning-learning-notes-and-files-CityUHK-cs5489/assignments/">作业与项目</a><a class="nav-extra" href="/Machine_Learning-learning-notes-and-files-CityUHK-cs5489/materials/">课堂资料</a><button id="site-search-open" aria-haspopup="dialog"><span aria-hidden="true">⌕</span> 搜索 <span class="site-key" aria-hidden="true">/</span></button><button id="site-theme" aria-label="切换主题">主题</button></nav></header>
+<div class="site-reading-layout"><main id="site-main" tabindex="-1" class="site-main"><div class="site-reading-tools"><a href="/Machine_Learning-learning-notes-and-files-CityUHK-cs5489/">课程首页</a><span>第 12 / 12 讲</span><button id="site-print" type="button">打印本讲</button></div><div class="site-progress-row"><span id="site-progress-label">阅读位置 0%</span><progress id="site-progress" max="100" value="0" aria-label="阅读位置"></progress><button type="button" id="site-resume" hidden>继续上次阅读</button></div><noscript><details class="site-fallback-nav"><summary>阅读目录</summary><ol class="site-week-list"><li><a href="/Machine_Learning-learning-notes-and-files-CityUHK-cs5489/weeks/01/"><span class="site-week-number">01</span><span>机器学习、Python 与概率基础</span></a></li><li><a href="/Machine_Learning-learning-notes-and-files-CityUHK-cs5489/weeks/02/"><span class="site-week-number">02</span><span>贝叶斯分类与文本分类</span></a></li><li><a href="/Machine_Learning-learning-notes-and-files-CityUHK-cs5489/weeks/03/"><span class="site-week-number">03</span><span>逻辑回归、支持向量机与特征工程</span></a></li><li><a href="/Machine_Learning-learning-notes-and-files-CityUHK-cs5489/weeks/04/"><span class="site-week-number">04</span><span>回归、正则化与集成学习</span></a></li><li><a href="/Machine_Learning-learning-notes-and-files-CityUHK-cs5489/weeks/05/"><span class="site-week-number">05</span><span>神经网络与反向传播</span></a></li><li><a href="/Machine_Learning-learning-notes-and-files-CityUHK-cs5489/weeks/06/"><span class="site-week-number">06</span><span>卷积神经网络与正则化</span></a></li><li><a href="/Machine_Learning-learning-notes-and-files-CityUHK-cs5489/weeks/07/"><span class="site-week-number">07</span><span>训练深层网络与迁移学习</span></a></li><li><a href="/Machine_Learning-learning-notes-and-files-CityUHK-cs5489/weeks/08/"><span class="site-week-number">08</span><span>降维与流形学习</span></a></li><li><a href="/Machine_Learning-learning-notes-and-files-CityUHK-cs5489/weeks/09/"><span class="site-week-number">09</span><span>聚类与图像分割</span></a></li><li><a href="/Machine_Learning-learning-notes-and-files-CityUHK-cs5489/weeks/10/"><span class="site-week-number">10</span><span>自编码器与深度生成模型</span></a></li><li><a href="/Machine_Learning-learning-notes-and-files-CityUHK-cs5489/weeks/11/"><span class="site-week-number">11</span><span>大语言模型的训练与推理</span></a></li><li><a href="/Machine_Learning-learning-notes-and-files-CityUHK-cs5489/weeks/12/" aria-current="page"><span class="site-week-number">12</span><span>视觉语言模型与图文对齐</span></a></li></ol><ol class="site-chapter-list"><li class="site-toc-level-2"><a href="#visual">Visual Application（从图像表示到物体定位）</a></li><li class="site-toc-level-3"><a href="#patch">Tokenization（将图像切成序列）</a></li><li class="site-toc-level-3"><a href="#position">Absolute Position Embedding &amp; Relative Positional Embeddings（绝对位置与相对位置）</a></li><li class="site-toc-level-4"><a href="#w12-part-3">Absolute Position Embedding（给每个位置一个地址）</a></li><li class="site-toc-level-4"><a href="#w12-part-4">Rotary Position Embedding（相对位置怎样进入点积）</a></li><li class="site-toc-level-3"><a href="#rcnn">Region-Based CNN &amp; Fast R-CNN（从候选框到共享特征）</a></li><li class="site-toc-level-4"><a href="#w12-part-6">R-CNN（逐个候选提取特征）</a></li><li class="site-toc-level-4"><a href="#w12-part-7">Fast R-CNN（整图共享特征）</a></li><li class="site-toc-level-3"><a href="#rpn">Faster R-CNN &amp; Region Proposal Network（在共享特征图上提议区域）</a></li><li class="site-toc-level-4"><a href="#w12-part-9">Region Proposal Network（学习候选框）</a></li><li class="site-toc-level-4"><a href="#w12-part-10">Faster R-CNN（两阶段检测）</a></li><li class="site-toc-level-3"><a href="#yolo">You Only Look Once（用网格直接预测检测框）</a></li><li class="site-toc-level-3"><a href="#detr">DEtection TRansformer（用集合匹配训练检测器）</a></li><li class="site-toc-level-3"><a href="#segmentation">Segmentation（像素属于哪一类、哪一个物体）</a></li><li class="site-toc-level-2"><a href="#clip-lab">CLIP: Training, Representation Space, and Checkpoint Comparison（从训练信号走到检索结果）</a></li><li class="site-toc-level-3"><a href="#triplet">Triplet Loss（三元组损失）</a></li><li class="site-toc-level-3"><a href="#simclr">Self-Supervised Learning &amp; InfoNCE Loss（从数据构造正例）</a></li><li class="site-toc-level-3"><a href="#dual">CLIP &amp; Symmetric Contrastive Loss（双编码器与双向损失）</a></li><li class="site-toc-level-3"><a href="#temperature">Temperature（温度如何改变候选份额）</a></li><li class="site-toc-level-3"><a href="#retrieval">Extract Features &amp; Retrieve（提取特征并执行图文检索）</a></li><li class="site-toc-level-3"><a href="#geometry">Joint PCA &amp; Representational Similarity Analysis（投影和表示几何）</a></li><li class="site-toc-level-4"><a href="#w12-part-21">Joint PCA（画出同一模型的图文投影）</a></li><li class="site-toc-level-4"><a href="#w12-part-22">Representational Similarity Analysis（按相同样本对比较）</a></li><li class="site-toc-level-2"><a href="#fusion-overview">Vision Language Models（从图文配对到视觉问答）</a></li><li class="site-toc-level-3"><a href="#vqa">Visual Question Answering &amp; Captioning（看图回答与图像描述）</a></li><li class="site-toc-level-3"><a href="#zeroshot">Zero-Shot Learning &amp; Open-Vocabulary Detection（零样本迁移与开放词汇检测）</a></li><li class="site-toc-level-4"><a href="#w12-part-25">Zero-Shot Learning（利用目标类别的描述）</a></li><li class="site-toc-level-4"><a href="#w12-part-26">Open-Vocabulary Detection and GLIP（把短语接到候选区域）</a></li><li class="site-toc-level-3"><a href="#deepfusion">Cross-Attention Based Deep Fusion &amp; Custom Layer Based Deep Fusion（在语言模型内部接入视觉）</a></li><li class="site-toc-level-3"><a href="#earlyfusion">Non-Tokenized &amp; Tokenized Early Fusion（在输入端合并两种模态）</a></li><li class="site-toc-level-4"><a href="#w12-part-29">Non-Tokenized Early Fusion（连续特征接入）</a></li><li class="site-toc-level-4"><a href="#w12-part-30">Tokenized Early Fusion（离散视觉码接入）</a></li><li class="site-toc-level-2"><a href="#case-lab">Vision–Language Models: Inputs and Outputs（读图、定位、时序与弃答）</a></li><li class="site-toc-level-3"><a href="#caption">Image Captioning &amp; Visual Question Answering（描述与短答）</a></li><li class="site-toc-level-3"><a href="#count">Counting and Spatial Relationships &amp; Comparing Two Images（计数、方位与跨图比较）</a></li><li class="site-toc-level-3"><a href="#structured">OCR and Structured Extraction &amp; Chart Reading（字段抽取与图表运算）</a></li><li class="site-toc-level-4"><a href="#w12-part-34">OCR and Structured Extraction（按约定交出数据）</a></li><li class="site-toc-level-4"><a href="#w12-part-35">Chart Reading and Arithmetic（从量表走到计算）</a></li><li class="site-toc-level-3"><a href="#gui">GUI Grounding（把语言指令定位到像素框）</a></li><li class="site-toc-level-3"><a href="#time">Temporal Reasoning &amp; Audio–Visual Event Alignment（有序帧与声音起点）</a></li><li class="site-toc-level-4"><a href="#w12-part-38">Temporal Reasoning from Ordered Frames（从采样位置推方向）</a></li><li class="site-toc-level-4"><a href="#w12-part-39">Audio–Visual Event Alignment（跨输入对齐时刻）</a></li><li class="site-toc-level-3"><a href="#abstain">Recognizing an Unanswerable Question（识别证据不足的问题）</a></li><li class="site-toc-level-3"><a href="#protocol">Try Fresh Model Inference &amp; Create the Controlled Inputs（怎样比较一次模型运行）</a></li><li class="site-toc-level-3"><a href="#applications">Bias and Ethics Issues &amp; VLMs: Applications and Future（应用里的证据与责任）</a></li><li class="site-toc-level-2"><a href="#sources">Source Coverage（来源与资料限制）</a></li></ol></details></noscript><div class="lesson-content"><header class="book-header"><p class="site-eyebrow">LECTURE 12 · Vision Language Models</p><h1 id="page-title">视觉语言模型与图文对齐</h1><p class="book-subtitle">用图文检索与十个视觉问答案例，检验模型如何配对、定位和使用图中证据。</p><a class="chapter-materials" href="/Machine_Learning-learning-notes-and-files-CityUHK-cs5489/materials/#lecture-12">查看本讲课件与配套资料</a></header><article class="textbook-body note-body"><h2 id="visual" data-aliases="">Visual Application（从图像表示到物体定位）</h2>
+
+<p class="learning-goals">从这里开始依次学习视觉输入与检测、CLIP 图文对齐、多模态融合、十个输入输出案例。读完这一页，你可以手算图像序列的长度，追踪一个候选框，并为两只相邻的猫选择合适的分割输出。</p>
+
+<h3 id="patch" data-aliases="patch embedding|ViT|视觉标记化|CLS">Tokenization（将图像切成序列）</h3>
+
+<div class="importance"><span class="rating">★★★★★ · 5/5 核心基础</span><span>理由：图块的大小和顺序决定视觉模型能接收多少个位置，也决定后面 B/16 和 B/32 的比较如何解释。</span></div>
+
+<p class="source"><a href="/Machine_Learning-learning-notes-and-files-CityUHK-cs5489/files/lecture-12/Lecture12a.html#cell-id=8de236ea-49d1-4e58-91fc-969bfbf0caed">Lecture12a.html，单元 4–6</a></p>
+
+<p>假想把桌面照片剪成等大的方块。靠杯口的几块呈弧形，靠桌面的几块颜色平稳。Vision Transformer（视觉变换器，ViT）要处理一列输入，便把每块像素转换成一列固定长度的数，称为该块的 embedding（嵌入向量）。每个块都用同一套转换权重，这样相同纹理出现在两个位置时可以触发相似的数值。</p>
+
+<p>课件先等比缩放、居中裁切到 224 × 224、转成 RGB 三通道，再将像素转换成张量，按模型训练时所用的通道均值和标准差进行标准化。裁切边缘也可能把相关物体裁掉，因此判断模型的视觉证据时要查看实际输入。</p>
+
+<details class="prerequisite" id="w12-part-1"><summary>基础补充 · 三通道、向量和形状</summary><p>RGB 每个像素有红、绿、蓝三个数。形状列出每一轴的长度，变换轴顺序不会凭空增加像素。标准化先减本通道均值，再除以本通道标准差，使同一通道进入模型时沿用训练尺度。</p></details>
+
+<div class="worked-example"><strong class="callout-title">随课代码走一遍 · 从照片到 197 个位置</strong><p>边长 224 除以图块边长 16，每边得到 14 块，合计 196 块。一个图块有 16 × 16 × 3 = 768 个输入数。代码使用 768 个卷积滤波器，核与步幅都是 16，恰好无重叠地对每块作相同的线性投影。输出宽度 768 是模型的选择，这里碰巧和图块内数目相同。单张图的数组从 (1, 3, 224, 224) 变成 (1, 768, 14, 14)，铺开空间轴并换轴得到 (1, 196, 768)。在最前面加上供后续汇总信息的可学习 [CLS]，得到 (1, 197, 768)，可与 197 行的位置表逐项相加。</p></div>
+
+<figure><div class="figure-scroll" style="--figure-min-width:560px" tabindex="0" aria-label="可横向查看的图：四块按行读取，各块经共享投影，再与分类标记及位置向量组成序列。"><img src="../../assets/notes/12/patch.svg" alt="四块按行读取，各块经共享投影，再与分类标记及位置向量组成序列。" loading="lazy" style="width:100%"></div><figcaption>教学示意图。按箭头追踪左下方的 C 到第三个图块位置。为看清顺序，这里把课件的 14 × 14 格缩为 2 × 2 格。 窄屏可在图内横向查看。</figcaption></figure>
+
+<p class="memory-cue">先数每边的块，再数整张图的块；汇总位置要另外加一。</p>
+
+<div class="checkpoint"><p>同一幅 224 × 224 图改用 32 × 32 图块，仍保留 [CLS]，序列有多长？</p><details id="w12-part-2"><summary>查看解析</summary><p class="answer">每边 224 ÷ 32 = 7 块，共 49 个视觉块。加一个汇总位置得 50。图块条数和每个向量的输出宽度可以分别选择。</p></details></div>
+
+<h3 id="position" data-aliases="RoPE|Rotary Position Embedding|旋转位置编码|正弦">Absolute Position Embedding &amp; Relative Positional Embeddings（绝对位置与相对位置）</h3>
+
+<div class="importance"><span class="rating">★★★★★ · 5/5 核心基础</span><span>理由：次序编码决定注意力能否分清形状相同但位置不同的图块或词。</span></div>
+
+<p class="source"><a href="/Machine_Learning-learning-notes-and-files-CityUHK-cs5489/files/lecture-12/Lecture12a.html#cell-id=5182af5c-b5c5-43a5-a57d-9de4dd279526">Lecture12a.html，单元 7–8</a></p>
+
+<h4 id="w12-part-3">Absolute Position Embedding（给每个位置一个地址）</h4>
+<div class="importance"><span class="rating">★★★★☆ · 4/5 重要方法</span><span>理由：视觉图块的序号通过这一步进入同一张图的位置表。</span></div>
+
+<p>把两张印有相同蓝圆的纸片交换，纸片上的像素不能告诉模型哪张原本在左。给第一个格子的向量加上第一个位置向量、第二格加第二个位置向量，就同时提供了内容和绝对位置。课件代码把整张位置表作为可学习的参数。另一做法是按位置计算一组频率不同的正弦、余弦值，给同一位置一套确定的标记。</p>
+
+<div class="math-display"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>P</mi><mrow><mi>t</mi><mo>,</mo><mn>2</mn><mi>k</mi></mrow></msub><mo>=</mo><mrow><mi mathvariant="normal">sin</mi><mo>⁡</mo></mrow><mo stretchy="false" form="prefix">(</mo><msub><mi>ω</mi><mi>k</mi></msub><mi>t</mi><mo stretchy="false" form="postfix">)</mo><mo>,</mo><mspace width="2.0em"></mspace><msub><mi>P</mi><mrow><mi>t</mi><mo>,</mo><mn>2</mn><mi>k</mi><mo>+</mo><mn>1</mn></mrow></msub><mo>=</mo><mrow><mi mathvariant="normal">cos</mi><mo>⁡</mo></mrow><mo stretchy="false" form="prefix">(</mo><msub><mi>ω</mi><mi>k</mi></msub><mi>t</mi><mo stretchy="false" form="postfix">)</mo></mrow></semantics></math></div>
+
+<p>教学补充。第 t 个位置使用多组频率，每组的两个向量分量是一对正弦和余弦。若其中一组每步转四分之一圈，位置 0 的这两个分量为 (0, 1)，位置 1 为 (1, 0)，位置 4 又回到 (0, 1)。其他较慢的频率仍可区别这两个位置。可学习位置表则直接让训练去调每一行的数字。</p>
+
+<h4 id="w12-part-4">Rotary Position Embedding（相对位置怎样进入点积）</h4>
+<div class="importance"><span class="rating">★★★★☆ · 4/5 重要方法</span><span>理由：用相位差读距离可检验课件所说的位置平移到底保持了什么。</span></div>
+
+<p>如果要回答“它旁边是谁”，位置差也很有用。注意力会用某位置的 query（查询向量）与另一位置的 key（键向量）做点积。Rotary Position Embedding（旋转位置编码，RoPE）将两者的坐标两两分组，每组按其位置乘以一个固定步进角来旋转。固定内容时，若两位置一起平移，它们都多转同一个角，夹角保持，因此该组的点积保持。不同组可用不同频率。</p>
+
+<div class="math-display"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><msub><mi>R</mi><mi>m</mi></msub><mi>q</mi><msup><mo stretchy="false" form="postfix">)</mo><mi>𝖳</mi></msup><mo stretchy="false" form="prefix">(</mo><msub><mi>R</mi><mi>n</mi></msub><mi>k</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><msup><mi>q</mi><mi>𝖳</mi></msup><msub><mi>R</mi><mrow><mi>n</mi><mo>−</mo><mi>m</mi></mrow></msub><mi>k</mi></mrow></semantics></math></div>
+
+<p>式中同一平面的旋转记为 R，下标是位置，步进角已包含在 R 的定义中。转置会抵消查询一侧的旋转，因此留下键与查询的位置差。点积仍然取决于 q 与 k 的内容。</p>
+
+<div class="worked-example"><strong class="callout-title">教学示例 · 平移一对位置</strong><p>假定两个未旋转的向量都向右，长度为 1，每步转 30°。位置 1 和 3 的两支箭头分别转 30° 和 90°，夹角 60°，点积为 0.5。移到位置 4 和 6，夹角仍为 60°。换成别的词或别的上文，输入到旋转之前的向量就可能变化。因果解码在当前位置只读取该位置和更早的位置。在末尾追加一个词时，旧位置不会读到这个新词，已算好的键和值可以复用。双向模型中的旧位置则可能受新词影响。</p></div>
+
+<p class="source">课件以词序说明相对位置。这里按原论文明确了被旋转的查询、键，以及保持不变所需的条件。 <a href="https://arxiv.org/html/2104.09864#S3">外部核验 · RoFormer §3</a></p>
+
+<p class="memory-cue">绝对位置给每格一个地址；旋转后比较两支箭头，还能读出它们相隔几格。</p>
+
+<div class="checkpoint"><p>同样相隔两格的任意两对词，注意力分数会相同吗？</p><details id="w12-part-5"><summary>查看解析</summary><p class="answer">相对位置项相同，词和上文产生的查询、键可以不同，点积随之改变。</p></details></div>
+
+<h3 id="rcnn" data-aliases="R-CNN|RoI pooling|selective search|目标检测|识别">Region-Based CNN &amp; Fast R-CNN（从候选框到共享特征）</h3>
+
+<div class="importance"><span class="rating">★★★★☆ · 4/5 重要方法</span><span>理由：这两种模型标出目标检测的两个不同成本：提出候选区域和为各区域提取特征。</span></div>
+
+<p class="source"><a href="/Machine_Learning-learning-notes-and-files-CityUHK-cs5489/files/lecture-12/Lecture12a.html#cell-id=ec9fd94a-679b-4580-8d5e-1c27379a13b8">Lecture12a.html，单元 9–11</a></p>
+
+<h4 id="w12-part-6">R-CNN（逐个候选提取特征）</h4>
+<div class="importance"><span class="rating">★★★☆☆ · 3/5 理解支撑</span><span>理由：它给出后续检测器要改进的基准流程，并明确分类与定位的输出。</span></div>
+
+<p>若要为照片起个标签，“猫”就够。如果要在两只猫上分别画框，还得给出每只猫的位置。这叫 object detection（目标检测）。R-CNN 先用 selective search（选择性搜索）找出可能含有物体的区域，称为 region of interest（感兴趣区域，RoI）。把不同大小的候选区缩放到固定大小，卷积神经网络分别抽取描述每个区域的数值。分类器判断类别或背景，框回归器学习怎样移动或缩放候选框来贴合目标。</p>
+
+<h4 id="w12-part-7">Fast R-CNN（整图共享特征）</h4>
+<div class="importance"><span class="rating">★★★★☆ · 4/5 重要方法</span><span>理由：把候选映回共享特征图是通向 Faster R-CNN 的直接一步。</span></div>
+
+<p>Fast R-CNN 对整张图片一次提取卷积特征。外部候选框按空间比例映到这张特征图上；RoI pooling 将框内区域分小格，每格每通道取最大响应，给大小不同的框同样长度的输出。最后分别预测类别和框修正。改变的是重叠区域能够共享卷积计算。</p>
+
+<div class="worked-example"><strong class="callout-title">教学示例 · 两框交叠</strong><p>两个候选框都圈进同一段猫耳，R-CNN 会让这段耳朵随两个裁剪分别经过网络。Fast R-CNN 先在整图上计算耳朵所在位置的响应。两框各自池化时都能读到这段响应。在四倍下采样的简化例中，图像横坐标 80 对应特征图横坐标约 20。</p></div>
+
+<p class="source">原课件第 11 单元对候选框来源的叙述与算法论文有冲突。此处采用论文的输入定义：整幅图像与外部提供的候选框。 <a href="https://www.cv-foundation.org/openaccess/content_iccv_2015/papers/Girshick_Fast_R-CNN_ICCV_2015_paper.pdf">外部核验 · Fast R-CNN §2</a></p>
+
+<p class="memory-cue">分开追踪候选框从哪里来，以及框内特征在哪里取。</p>
+
+<div class="checkpoint"><p>若外部搜索没有提出能覆盖第二只猫的框，共享整图特征能直接消除这个问题吗？</p><details id="w12-part-8"><summary>查看解析</summary><p class="answer">共享改变特征计算。检测头仍按给定候选区域工作，若没有适当候选，第二只猫仍可能漏检。</p></details></div>
+
+<h3 id="rpn" data-aliases="RPN|anchor|锚框|objectness">Faster R-CNN &amp; Region Proposal Network（在共享特征图上提议区域）</h3>
+
+<div class="importance"><span class="rating">★★★★☆ · 4/5 重要方法</span><span>理由：掌握锚框的对象和两个输出，就能解释可训练的提议阶段怎样衔接第二阶段分类。</span></div>
+
+<p class="source"><a href="/Machine_Learning-learning-notes-and-files-CityUHK-cs5489/files/lecture-12/Lecture12a.html#cell-id=f3be769e-54db-4133-bd47-7e4c1c8b8fc9">Lecture12a.html，单元 12–13</a></p>
+
+<h4 id="w12-part-9">Region Proposal Network（学习候选框）</h4>
+<div class="importance"><span class="rating">★★★★☆ · 4/5 重要方法</span><span>理由：前景分数和坐标偏移是可以逐框验算的两个独立输出。</span></div>
+
+<p>让网络同时学习“哪里值得细看”。Faster R-CNN 把整图特征交给 region proposal network（区域提议网络，RPN）。在每个特征图位置想象若干不同尺度、宽高比的参考矩形；每个完整矩形是一个 anchor（锚框），该位置给出它们共有的中心。RPN 对各锚框预测含有前景目标的分数，以及相对参考框应作的位移、尺度修正。选择候选后，检测头再判断具体类别并细化框。</p>
+
+<figure><div class="figure-scroll" style="--figure-min-width:650px" tabindex="0" aria-label="可横向查看的图：R-CNN 逐候选提特征，Fast R-CNN 共享全图特征，Faster R-CNN 加入共享特征的区域提议网络。"><img src="../../assets/notes/12/regions.svg" alt="R-CNN 逐候选提特征，Fast R-CNN 共享全图特征，Faster R-CNN 加入共享特征的区域提议网络。" loading="lazy" style="width:100%"></div><figcaption>教学示意图 · 依据 12a 单元 10–13 及 Fast/Faster R-CNN 原论文绘制。逐行比较候选框的来源，再看哪一行开始只算一次整图特征。 窄屏可在图内横向查看。</figcaption></figure>
+
+<h4 id="w12-part-10">Faster R-CNN（两阶段检测）</h4>
+<div class="importance"><span class="rating">★★★★☆ · 4/5 重要方法</span><span>理由：先用 RPN 提议，再用分类检测头细分，解释同一共享特征怎样支持两个任务。</span></div>
+
+<p>例如 RPN 对窗边物体给出两个高分框，一个偏窄，一个偏宽。经过候选筛选，留下的框会各自去共享特征图上取区域特征。第二阶段在这些区域上比较猫、杯子和背景等类别分数，并再次调整边界。RPN 学到“像个物体”已足以提议，检测头另需类别监督。</p>
+
+<div class="worked-example"><strong class="callout-title">教学示例 · 数早期候选</strong><p>特征图宽 5、高 4，每个位置用 3 个尺度和 3 个宽高比交叉组合。每处 9 个框，一共 5 × 4 × 9 = 180 个。一个高瘦的人与一个扁宽的沙发可从不同形状出发，同一目标也可能对应多个相近候选。180 是筛选前的数量。</p></div>
+
+<p class="source">锚框定义与共享方式经原始算法说明核对。 <a href="https://arxiv.org/abs/1506.01497">外部核验 · Faster R-CNN</a></p>
+
+<p class="memory-cue">给每个参考矩形问两个问题：是否值得看，框该怎样挪。</p>
+
+<div class="checkpoint"><p>RPN 给一个框很高的前景分数，能直接把它标成猫吗？</p><details id="w12-part-11"><summary>查看解析</summary><p class="answer">前景分数表达该处可能有物体。具体类别由后续分类头根据区域特征判断。</p></details></div>
+
+<h3 id="yolo" data-aliases="YOLO|YOLOv1|单阶段检测">You Only Look Once（用网格直接预测检测框）</h3>
+
+<div class="importance"><span class="rating">★★★★☆ · 4/5 重要方法</span><span>理由：每格负责什么决定预测张量的形状，也解释原版模型在拥挤场景中的限制。</span></div>
+
+<p class="source"><a href="/Machine_Learning-learning-notes-and-files-CityUHK-cs5489/files/lecture-12/Lecture12a.html#cell-id=b9d82b5f-8f3a-4353-8cd0-9b1c47b817d1">Lecture12a.html，单元 14</a></p>
+
+<p>原版 YOLO 把整幅图片送进一次网络，用 S × S 个格子组织输出。训练时哪个格子包含物体的中心，就由哪个格子负责该物体，框本身可以跨越格子。每个格子给出 C 个条件类别分数，另为 B 个框分别给出中心、宽、高和置信度共五个数。置信度既涉及物体存在也涉及框定位质量。</p>
+
+<div class="math-display"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>S</mi><mo>×</mo><mi>S</mi><mo>×</mo><mo stretchy="false" form="prefix">(</mo><mi>C</mi><mo>+</mo><mn>5</mn><mi>B</mi><mo stretchy="false" form="postfix">)</mo></mrow></semantics></math></div>
+
+<div class="worked-example"><strong class="callout-title">教学示例 · 核查一格输出</strong><p>S = 7、C = 20、B = 2 时，每格有 20 + 2 × 5 = 30 个数，整图输出 7 × 7 × 30。两个框共享这组类别分数。若猫和杯子的中心落在同一个格子，这套表达难以为两者各保留独立类别；增大框数本身没有增加每格的类别向量数。</p></div>
+
+<p class="source">这里限定 2016 年论文的原版输出。 <a href="https://openaccess.thecvf.com/content_cvpr_2016/papers/Redmon_You_Only_Look_CVPR_2016_paper.pdf">外部核验 · YOLO §2</a></p>
+
+<p class="memory-cue">中心决定谁负责，框的范围可以伸出格子。</p>
+
+<div class="checkpoint"><p>一只猫横跨三个格子，需要三个格子分别报告三段身体吗？</p><details id="w12-part-12"><summary>查看解析</summary><p class="answer">训练责任由中心所在格决定，它可以一次给出围住整只猫的框。</p></details></div>
+
+<h3 id="detr" data-aliases="DETR|Hungarian algorithm|匈牙利算法|object queries|二分匹配">DEtection TRansformer（用集合匹配训练检测器）</h3>
+
+<div class="importance"><span class="rating">★★★★☆ · 4/5 重要方法</span><span>理由：一对一匹配解释目标顺序为何无关，以及多余预测如何接受监督。</span></div>
+
+<p class="source"><a href="/Machine_Learning-learning-notes-and-files-CityUHK-cs5489/files/lecture-12/Lecture12a.html#cell-id=94ea3e46-7461-4d02-bcfe-3aed2978f824">Lecture12a.html，单元 15</a></p>
+
+<p>先将整图特征编码。Self-attention（自注意力）使一个位置能综合别处信息，例如两段被遮挡的猫身可能属于同一只猫。解码器有固定个数的 object queries（物体查询），可以把一个查询理解成一个待填的检测位置；它读取编码后的各处特征。每个查询各自输出类别和相对整图的框，训练时没有“第一个查询永远负责猫”的预设。</p>
+
+<p>若真值中有两只猫，标注顺序交换后仍是同一场景。先计算每种“预测—真值”组合的代价，包含类别和框的误差。Hungarian algorithm（匈牙利算法）选出总成本最低的一对一指派。配对上的查询同时学习类别和框，框的位置误差可用坐标绝对差之和及衡量框重合的广义交并比；剩余查询接受“无物体”的分类监督。</p>
+
+<div class="worked-example"><strong class="callout-title">教学示例 · 手算两种指派</strong><p>预测 A 对两只猫的代价依次为 1、5；预测 B 为 2、3。A 配猫一、B 配猫二合计 1 + 3 = 4。交换后是 5 + 2 = 7，所以选前者。即使 B 单看更喜欢猫一，也不能和 A 同时占用同一真值。若还有预测 C 且它与任一猫的代价都很高，最佳指派可以将 C 留作“无物体”。</p></div>
+
+<p class="source">课件第 15 单元只写明匹配对的损失；空查询的分类监督经作者说明核对。 <a href="https://ai.meta.com/blog/end-to-end-object-detection-with-transformers/">外部核验 · DETR 作者说明</a></p>
+
+<p class="memory-cue">先统一配对，再分别教被分到目标的查询和剩余查询。</p>
+
+<div class="checkpoint"><p>若总是拿预测列表第一项和真值第一项计算损失，交换标注顺序会怎样？</p><details id="w12-part-13"><summary>查看解析</summary><p class="answer">同一画面的目标没变，训练惩罚却可能改变。一对一最优匹配先确定对应关系，避免无意义的顺序影响学习。</p></details></div>
+
+<h3 id="segmentation" data-aliases="semantic segmentation|instance segmentation|panoptic segmentation|语义分割|实例分割|全景分割">Segmentation（像素属于哪一类、哪一个物体）</h3>
+
+<div class="importance"><span class="rating">★★★★☆ · 4/5 重要方法</span><span>理由：输出的粒度决定哪些问题有足够的信息可以回答。</span></div>
+
+<p class="source"><a href="/Machine_Learning-learning-notes-and-files-CityUHK-cs5489/files/lecture-12/Lecture12a.html#cell-id=e3e9655a-2f9e-4502-a283-70d97cb5cd8f">Lecture12a.html，单元 16</a></p>
+
+<p>有两只猫挤在同一张沙发上。识别可以回答有猫，检测能给出矩形；若要将每只猫沿轮廓抠出来，矩形内还包含沙发，就需为像素分配标签。Semantic segmentation（语义分割）逐像素给类别。两只猫的像素都可写“猫”。Instance segmentation（实例分割）为不同物体分别给掩膜。Panoptic segmentation（全景分割）让画面中每个像素都有类别，同时把可数的不同物体区分开；地面一类的连续背景可按语义区域处理。</p>
+
+<div class="worked-example"><strong class="callout-title">教学示例 · 两个相邻的像素</strong><p>猫甲左耳的像素和猫乙右耳的像素，语义图都可记为 cat。需要分别描出轮廓时，它们要归入 cat-1 和 cat-2。若还要标清铺在整间房的地面，输出需覆盖两个实例之外的区域。</p></div>
+
+<p class="memory-cue">先写你需要的答案：类别、框、轮廓，还是每个像素的类别和归属。</p>
+
+<div class="checkpoint"><p>只给一张语义分割图，两只猫贴在一起并形成一片连续的猫像素，能唯一数出两只吗？</p><details id="w12-part-14"><summary>查看解析</summary><p class="answer">不能。类别图没有实例编号，同一片像素可以来自一个物体，也可以来自多个相接的物体。</p></details></div>
+
+<p class="chapter-bridge">有了局部与整图的视觉特征，下一页再问一个不同的问题：怎样使一张咖啡照片与“a cup of coffee”这句话在同一个空间里相遇？</p>
+<h2 id="clip-lab" data-aliases="">CLIP: Training, Representation Space, and Checkpoint Comparison（从训练信号走到检索结果）</h2>
+
+<p class="learning-goals">你将能为对比样本指定正确的伙伴，读出图找文和文找图的分数，并区分原空间检索、二维投影和跨模型几何比较。</p>
+
+<h3 id="triplet" data-aliases="metric learning|margin|one-shot learning|度量学习">Triplet Loss（三元组损失）</h3>
+
+<div class="importance"><span class="rating">★★★★☆ · 4/5 重要方法</span><span>理由：它把“相似”变成可检验的距离要求，为多候选对比目标建立直觉。</span></div>
+
+<p class="source"><a href="/Machine_Learning-learning-notes-and-files-CityUHK-cs5489/files/lecture-12/Lecture12b_CLIP.html#cell-id=0aa20355">Lecture12b_CLIP.html，单元 2</a></p>
+
+<p>给一张杯子照片作 anchor（参照），再给同一对象的另一张照片作 positive（正例），一张不同对象的照片作 negative（负例）。我们希望查询图靠近同类图。模型 f 把图转成数值向量，可以用两向量对应坐标的差的平方之和衡量距离。训练要求正例比负例至少近一个给定间隔 α。</p>
+
+<div class="math-display"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>L</mi><mo>=</mo><munder><mo>∑</mo><mi>i</mi></munder><mrow><mi mathvariant="normal">max</mi><mo>⁡</mo></mrow><mspace width="-0.167em"></mspace><mrow><mo stretchy="true" form="prefix">(</mo><msubsup><mrow><mo stretchy="true" form="prefix">‖</mo><mi>f</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>A</mi><mi>i</mi></msub><mo stretchy="false" form="postfix">)</mo><mo>−</mo><mi>f</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>P</mi><mi>i</mi></msub><mo stretchy="false" form="postfix">)</mo><mo stretchy="true" form="postfix">‖</mo></mrow><mn>2</mn><mn>2</mn></msubsup><mo>−</mo><msubsup><mrow><mo stretchy="true" form="prefix">‖</mo><mi>f</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>A</mi><mi>i</mi></msub><mo stretchy="false" form="postfix">)</mo><mo>−</mo><mi>f</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>N</mi><mi>i</mi></msub><mo stretchy="false" form="postfix">)</mo><mo stretchy="true" form="postfix">‖</mo></mrow><mn>2</mn><mn>2</mn></msubsup><mo>+</mo><mi>α</mi><mo>,</mo><mspace width="0.167em"></mspace><mn>0</mn><mo stretchy="true" form="postfix">)</mo></mrow></mrow></semantics></math></div>
+
+<p>A、P、N 是第 i 组三个对象。间隔已满足时取 0，所以无需持续将彼此已足够远的点推开；违反得越多，这一组三元组的惩罚越大。这样的度量可用于 one-shot（单样本）识别：新类别只有一个已知样本也能与查询比较，可靠程度取决于先前学到的距离。</p>
+
+<div class="worked-example"><strong class="callout-title">教学示例 · 哪个三元组还需学习</strong><p>只看一条数轴，参照在 0，正例在 1，负例在 1.2，取 α = 1。两段平方距离是 1 和 1.44，损失为 max(1 − 1.44 + 1, 0) = 0.56。负例虽然较远，间隔仍不足。若负例在 2，则损失为 max(1 − 4 + 1, 0) = 0。</p></div>
+
+<p class="memory-cue">先比较正负距离，再问两者相差够不够。</p>
+
+<div class="checkpoint"><p>在后一组三元组中把正例移到 1.9，负例保持在 2，损失还是零吗？</p><details id="w12-part-15"><summary>查看解析</summary><p class="answer">不再为零。1.9² − 2² + 1 = 0.61。正例虽仍较近，距离差已经小于所需间隔。</p></details></div>
+
+<h3 id="simclr" data-aliases="SSL|SimCLR|contrastive learning|对比学习|自监督学习|预文本任务">Self-Supervised Learning &amp; InfoNCE Loss（从数据构造正例）</h3>
+
+<div class="importance"><span class="rating">★★★★★ · 5/5 核心基础</span><span>理由：批内正负样本与温度决定学到的比较规则，CLIP 会沿用这个出发点。</span></div>
+
+<p class="source"><a href="/Machine_Learning-learning-notes-and-files-CityUHK-cs5489/files/lecture-12/Lecture12b_CLIP.html#cell-id=710b8eb4">Lecture12b_CLIP.html，单元 3–4</a></p>
+
+<p>大量照片没有人手标注品名。Self-supervised learning（自监督学习）从输入本身造出可核对的学习目标。例如把图旋转四种角度，角度由程序记录；或遮住部分图块，让模型用可见块预测缺失内容。对比学习则取同一张图的两种增强视图作为正对。裁剪或调色必须尽量保留想学的语义；若把杯子完全裁掉，正对的假设就变弱了。</p>
+
+<p>一次放入 N 张图的两套视图，共 2N 个向量。给定第 i 个参照，希望在其他 2N − 1 个中选出它的伙伴 j。先把向量除以自己的长度，使长度为 1。此时点积是余弦相似度 s，方向越接近分数越高。温度 τ 为正，将每个分数除以它再取指数，使分数转成正权重。对所有候选权重归一化，再取正确伙伴份额的负对数。</p>
+
+<div class="math-display"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>ℓ</mi><mi>i</mi></msub><mo>=</mo><mi>−</mi><mrow><mi mathvariant="normal">log</mi><mo>⁡</mo></mrow><mfrac><mrow><mrow><mi mathvariant="normal">exp</mi><mo>⁡</mo></mrow><mo stretchy="false" form="prefix">(</mo><msub><mi>s</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><mi>/</mi><mi>τ</mi><mo stretchy="false" form="postfix">)</mo></mrow><mrow><munder><mo>∑</mo><mrow><mi>k</mi><mo>≠</mo><mi>i</mi></mrow></munder><mrow><mi mathvariant="normal">exp</mi><mo>⁡</mo></mrow><mo stretchy="false" form="prefix">(</mo><msub><mi>s</mi><mrow><mi>i</mi><mi>k</mi></mrow></msub><mi>/</mi><mi>τ</mi><mo stretchy="false" form="postfix">)</mo></mrow></mfrac></mrow></semantics></math></div>
+
+<p>分母包括正确伙伴，排除参照自己。正确项份额接近 1 时，损失接近 0。代码将两套视图上下叠放，对角线用极小数屏蔽以免“自己找自己”。训练标签写出每行要选的那一列。若同批有两张不同来源但内容很像的照片，批内规则仍可能把它们列为负例。</p>
+
+<details class="prerequisite" id="w12-part-16"><summary>基础补充 · 指数、负对数与“取对数后的罚分”</summary><p>指数 e 的幂始终为正，可以把任意实数分数转成可相加的正数。自然对数把乘法变成加法。若正确对象只占 1/2，−ln(1/2) 约 0.693；占 1/4 时约 1.386。</p></details>
+
+<div class="worked-example"><strong class="callout-title">随课代码的缩小例 · 从行号找标签</strong><p>若 N = 2，把两张照片的视图排成 [杯A, 猫A, 杯B, 猫B]。第 0 行杯A 的正确列为 2，第 1 行猫A 为 3，后两行分别为 0 和 1。因此标签是 [2, 3, 0, 1]。若杯A 对其余三个候选打分相同，正例份额是 1/3，损失约 1.099。</p></div>
+
+<p class="memory-cue">遮掉自己，留下伙伴，让伙伴与其余候选竞争。</p>
+
+<div class="checkpoint"><p>同批只有一张原图和它的两种视图，还能从这套损失学会区分不同图吗？</p><details id="w12-part-17"><summary>查看解析</summary><p class="answer">每个参照只剩唯一的伙伴，所占份额始终为 1，损失为 0，没有让它与另一张图拉开距离的信号。</p></details></div>
+
+<h3 id="dual" data-aliases="dual encoder|two-tower|双塔|余弦相似度|对称损失|cross entropy">CLIP &amp; Symmetric Contrastive Loss（双编码器与双向损失）</h3>
+
+<div class="importance"><span class="rating">★★★★★ · 5/5 核心基础</span><span>理由：图找文和文找图共用同一分数矩阵，行与列标明了两种监督方向。</span></div>
+
+<p class="source"><a href="/Machine_Learning-learning-notes-and-files-CityUHK-cs5489/files/lecture-12/Lecture12b_CLIP.html#cell-id=c27083a8">Lecture12b_CLIP.html，单元 5–10</a></p>
+
+<p>Contrastive Language–Image Pre-training（CLIP）用图片及与它配对的自然语言描述作监督。图像塔可用视觉 Transformer 或 ResNet，文本塔编码词序列。两个塔各自输出一个向量，经投影、长度归一化后在同一空间比较。训练数据提供了图与文字的配对关系，此处的正对跨越两种模态。</p>
+
+<div class="math-display"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>s</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><mo>=</mo><mfrac><mrow><msubsup><mi>z</mi><mi>i</mi><mi>𝖳</mi></msubsup><msub><mi>u</mi><mi>j</mi></msub></mrow><mi>τ</mi></mfrac><mo>,</mo><mspace width="2.0em"></mspace><msubsup><mi>p</mi><mrow><mi>i</mi><mi>j</mi></mrow><mrow><mi>I</mi><mo>→</mo><mi>T</mi></mrow></msubsup><mo>=</mo><mfrac><msup><mi>e</mi><msub><mi>s</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub></msup><mrow><munder><mo>∑</mo><mi>k</mi></munder><msup><mi>e</mi><msub><mi>s</mi><mrow><mi>i</mi><mi>k</mi></mrow></msub></msup></mrow></mfrac><mo>,</mo><mspace width="2.0em"></mspace><msubsup><mi>p</mi><mrow><mi>i</mi><mi>j</mi></mrow><mrow><mi>T</mi><mo>→</mo><mi>I</mi></mrow></msubsup><mo>=</mo><mfrac><msup><mi>e</mi><msub><mi>s</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub></msup><mrow><munder><mo>∑</mo><mi>k</mi></munder><msup><mi>e</mi><msub><mi>s</mi><mrow><mi>k</mi><mi>j</mi></mrow></msub></msup></mrow></mfrac></mrow></semantics></math></div>
+
+<p>z 是图向量，u 是文本向量。把配对的图文放在相同序号，正确项就在对角线上。对每一行归一化，是固定图片挑描述；对每一列归一化，是固定描述挑图片。训练同时奖励两项。代码先对分数矩阵做一次交叉熵，再对转置做一次，并取平均。</p>
+
+<div class="math-display"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>L</mi><mo>=</mo><mi>−</mi><mfrac><mn>1</mn><mrow><mn>2</mn><mi>N</mi></mrow></mfrac><munderover><mo>∑</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mi>N</mi></munderover><mrow><mo stretchy="true" form="prefix">(</mo><mi mathvariant="normal">log</mi><msubsup><mi>p</mi><mrow><mi>i</mi><mi>i</mi></mrow><mrow><mi>I</mi><mo>→</mo><mi>T</mi></mrow></msubsup><mo>+</mo><mi mathvariant="normal">log</mi><msubsup><mi>p</mi><mrow><mi>i</mi><mi>i</mi></mrow><mrow><mi>T</mi><mo>→</mo><mi>I</mi></mrow></msubsup><mo stretchy="true" form="postfix">)</mo></mrow></mrow></semantics></math></div>
+
+<div class="worked-example"><strong class="callout-title">教学示例 · 同一个格子，两种选择</strong><p>两对图文的缩放后分数矩阵第一行为 [2, 1]，第二行为 [0, 2]。第一张图选第一句的份额为 e²/(e²+e) ≈ 0.731。拿第一句去找图，竞争者变成第二行第一列的 0，份额为 e²/(e²+1) ≈ 0.881。第二张图选第二句为 0.881，第二句选第二图为 0.731。四个负对数平均约为 0.220；单看第一行会丢掉检索方向的信息。</p></div>
+
+<p>真实 CLIP 的图像输入是像素，课件的玩具实验用 4 个 one-hot 向量代替四个身份（每个只有对应位置为 1）。两组可学习的 4→2 线性映射把身份投到二维，随后归一化。固定温度 0.12，经第 0 到 400 步，原运行的损失从 7.9338 到 0.0009。这个实验展示配对可以改变位置，单凭身份编号学不到“杯口”的像素特征。</p>
+
+<figure><div class="figure-scroll" style="--figure-min-width:650px" tabindex="0" aria-label="可横向查看的图：训练初期四个图点与文点的方向、按行归一化的分数"><img src="../../assets/notes/12/b-10-1.png" alt="训练初期四个图点与文点的方向、按行归一化的分数" loading="lazy" style="width:100%"></div><figcaption>课件原图 · 12b 单元 10，更新前。左图连同编号的圆点和三角；右图第一行主要落在第三列，第一张图此时偏好错误文本。 窄屏可在图内横向查看。</figcaption></figure>
+
+<figure><div class="figure-scroll" style="--figure-min-width:650px" tabindex="0" aria-label="可横向查看的图：训练到第400步后配对点靠拢，右侧高值集中对角线"><img src="../../assets/notes/12/b-10-2.png" alt="训练到第400步后配对点靠拢，右侧高值集中对角线" loading="lazy" style="width:100%"></div><figcaption>课件原图 · 同一实验第 400 步。先定位 I1 与 T1，再看右侧第一行最高值移到第一列。图中 1.00 是两位小数显示。 窄屏可在图内横向查看。</figcaption></figure>
+
+<p class="memory-cue">行固定图片，列固定句子，对角线由数据排列指定。</p>
+
+<div class="checkpoint"><p>若图片顺序不动，训练前将前两句互换又继续用对角线作标签，会发生什么？</p><details id="w12-part-18"><summary>查看解析</summary><p class="answer">损失会强化错误配对。应同步重排图片，或重新构造正确列号和行号。</p></details></div>
+
+<h3 id="temperature" data-aliases="temperature scaling|softmax|温度缩放">Temperature（温度如何改变候选份额）</h3>
+
+<div class="importance"><span class="rating">★★★★☆ · 4/5 重要方法</span><span>理由：同一组输出可呈现截然不同的置信外观，判断实验变化必须区分训练和显示。</span></div>
+
+<p class="source"><a href="/Machine_Learning-learning-notes-and-files-CityUHK-cs5489/files/lecture-12/Lecture12b_CLIP.html#cell-id=d01d1489">Lecture12b_CLIP.html，单元 9–12</a></p>
+
+<p>固定训练好的向量，可以用不同的正温度显示同一个候选表。本节把两个候选未经缩放的余弦分数记为 c₁、c₂，归一化后的份额记为 p₁、p₂。两个候选的指数权重之比为其分差除以温度后取指数，所以温度越小，相同的优势会被放大。固定向量时，除以正数和取指数都保持大小顺序；模型仍选同一个最高分。若在训练阶段改温度，梯度也会改变，重新训练后的向量可能不同。</p>
+
+<div class="math-display"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mfrac><msub><mi>p</mi><mn>1</mn></msub><msub><mi>p</mi><mn>2</mn></msub></mfrac><mo>=</mo><mrow><mi mathvariant="normal">exp</mi><mo>⁡</mo></mrow><mspace width="-0.167em"></mspace><mrow><mo stretchy="true" form="prefix">(</mo><mfrac><mrow><msub><mi>c</mi><mn>1</mn></msub><mo>−</mo><msub><mi>c</mi><mn>2</mn></msub></mrow><mi>τ</mi></mfrac><mo stretchy="true" form="postfix">)</mo></mrow></mrow></semantics></math></div>
+
+<div class="worked-example"><strong class="callout-title">教学示例 · 保持余弦分数，改变显示</strong><p>两个候选的原余弦分数为 0.6、0.4。温度 0.1 时第一项占 1/(1+e⁻²) ≈ 0.881，温度 0.4 时只占 1/(1+e⁻⁰·⁵) ≈ 0.622。两次第一项都排第一。加入第三个候选，还会改变归一化分母。</p></div>
+
+<figure><div class="figure-scroll" style="--figure-min-width:650px" tabindex="0" aria-label="可横向查看的图：提高温度后同样的二维点、较平缓的四类分数"><img src="../../assets/notes/12/b-12-1.png" alt="提高温度后同样的二维点、较平缓的四类分数" loading="lazy" style="width:100%"></div><figcaption>课件原图 · 12b 单元 12。左侧点与上图末步相同，把显示温度从 0.12 调至 0.40 后，第一行正确项显示约 0.84。 窄屏可在图内横向查看。</figcaption></figure>
+
+<p class="memory-cue">看尖锐程度前，先问向量是否重新训练、候选是否相同。</p>
+
+<div class="checkpoint"><p>调高显示温度使正确项从 1.00 降到 0.84，可以宣布检索第一名变了吗？</p><details id="w12-part-19"><summary>查看解析</summary><p class="answer">固定向量与同一组候选时，排序保持。显示数值还受四舍五入影响，应直接比较最高分所在列。</p></details></div>
+
+<h3 id="retrieval" data-aliases="gallery|checkpoint|Top-1|图搜文|文搜图|prompt|cosine">Extract Features &amp; Retrieve（提取特征并执行图文检索）</h3>
+
+<div class="importance"><span class="rating">★★★★★ · 5/5 核心基础</span><span>理由：候选范围、方向和相似度单位决定“检索正确”的准确含义。</span></div>
+
+<p class="source"><a href="/Machine_Learning-learning-notes-and-files-CityUHK-cs5489/files/lecture-12/Lecture12b_CLIP.html#cell-id=fd40a52b">Lecture12b_CLIP.html，单元 13–24</a></p>
+
+<p>Checkpoint（检查点）保存一组已训练参数。课件将 9 张图分别送入每个模型对应的图像预处理和编码器，又将 27 句文本用对应的分词器和文本编码器编码。27 句分为九条原始配对描述、九条短模板和九条看似合理的干扰描述。每个模型分别得到 9 × 512 与 27 × 512 的特征表；逐行归一化后相乘得到 9 × 27 的余弦相似度。读一行可按图片找句子，读一列可按句子找图片。</p>
+
+<figure><img src="../../assets/notes/12/b-14-1.png" alt="九图图库含宇航员、猫、咖啡、火箭、相机等九个对象" loading="lazy" style="width:100%"><figcaption>课件原图 · 12b 单元 14。先找第 2 张猫和第 3 张咖啡，后面两项查询使用这两个编号。</figcaption></figure>
+
+<p>脚本的 <code>cosine[:, :n].argmax(axis=1)</code> 先只保留前九条配对描述，然后取每行最高分列。三个检查点均报告 9/9。若问题改为“在全部 27 条中能否选回原句”，须恢复被切掉的十八列再算。课件文字给出缓存或实时两条路径，这份导出的单元 17 实际列出三个实时模型；已补入 Canvas 的任务清单、缓存特征和运行记录。重新提取模型特征需要按 Notebook 准备权重。换提示词时需要为参与比较的每个模型重新编码该文本。</p>
+
+<div class="worked-example"><strong class="callout-title">随课实测记录 · 咖啡还是茶</strong><p>在 OpenAI ViT-B/32 的咖啡行，原始长句 “a cup of coffee on a table” 得 0.292，短句 “a photo of coffee” 得 0.299，把 coffee 换成 tea 的长句得 0.265。只取原始九句和将短句也列作候选，是两种不同的评测。两条长句只换了饮料名称，分数随之改变。短句与长句还改变了长度和背景用词，不能单凭这一次变化推出一个词普遍更好。</p></div>
+
+<figure><div class="figure-scroll" style="--figure-min-width:680px" tabindex="0" aria-label="可横向查看的图：用猫的文字查询得到猫、显微图、星系的前三位结果"><img src="../../assets/notes/12/b-22-1.png" alt="用猫的文字查询得到猫、显微图、星系的前三位结果" loading="lazy" style="width:100%"></div><figcaption>课件原图 · 12b 单元 22。固定列 “a close-up photo of a cat”，读取前三幅图的分数约 0.309、0.229、0.201。第二名只表示它在这一小组里排第二。 窄屏可在图内横向查看。</figcaption></figure>
+
+<p class="memory-cue">检索结果要带上查询方向、候选集合、模型和计分方式。</p>
+
+<div class="checkpoint"><p>能把茶的 0.265 报成“有 26.5% 概率是茶”吗？</p><details id="w12-part-20"><summary>查看解析</summary><p class="answer">这是归一化向量的点积。它可比较此检查点内的相对匹配程度，没有给出真实类别的校准概率。</p></details></div>
+
+<h3 id="geometry" data-aliases="RSA|Pearson|PCA|OpenCLIP|B/16|B/32">Joint PCA &amp; Representational Similarity Analysis（投影和表示几何）</h3>
+
+<div class="importance"><span class="rating">★★★★☆ · 4/5 重要方法</span><span>理由：局部排名相同的模型仍可具有不同的内部几何，比较方法必须与问题匹配。</span></div>
+
+<p class="source"><a href="/Machine_Learning-learning-notes-and-files-CityUHK-cs5489/files/lecture-12/Lecture12b_CLIP.html#cell-id=5aafd0db">Lecture12b_CLIP.html，单元 18–22</a></p>
+
+<p>三个模型分别为 OpenAI ViT-B/32、OpenAI ViT-B/16 和基于 LAION-2B 的 OpenCLIP ViT-B/32。224 像素边长分别给 B/32、B/16 以 49、196 个图块。训练数据、优化方式和参数也可能不同。在同一图库测到差异，只能描述整套检查点的表现。</p>
+
+<h4 id="w12-part-21">Joint PCA（画出同一模型的图文投影）</h4>
+<div class="importance"><span class="rating">★★★★☆ · 4/5 重要方法</span><span>理由：联合拟合给图和文字相同的绘图轴，读图时还要检查舍弃了多少方差。</span></div>
+
+<p>要把 512 维画到纸上，课件对同一模型的 9 个图向量和 9 个配对文本向量合成 18 行，逐维减去共同均值，再求变动最大且相互垂直的两个方向。这是 joint principal component analysis（联合主成分分析）。每个点在两个方向上的坐标决定图上的位置；被丢掉的 510 个方向仍可能影响原空间排名。每个模型单独拟合，不能拿模型 A 的横坐标直接减模型 B 的横坐标。</p>
+
+<figure><div class="figure-scroll" style="--figure-min-width:780px" tabindex="0" aria-label="可横向查看的图：三张九行九列热图，对角线为配对图文原空间的余弦分数"><img src="../../assets/notes/12/b-20-1.png" alt="三张九行九列热图，对角线为配对图文原空间的余弦分数" loading="lazy" style="width:100%"></div><figcaption>课件原图 · 12b 单元 20。三图使用同一颜色标尺，逐行找最大值可核对 9/9；每张图都只展示配对的九个描述。 窄屏可在图内横向查看。</figcaption></figure>
+
+<figure><div class="figure-scroll" style="--figure-min-width:820px" tabindex="0" aria-label="可横向查看的图：三个模型中图像和文本的独立二维主成分投影"><img src="../../assets/notes/12/b-20-2.png" alt="三个模型中图像和文本的独立二维主成分投影" loading="lazy" style="width:100%"></div><figcaption>课件原图 · 12b 单元 20。每条细线连接一组图文。观察每一小图标题的保留方差比例，再想一想二维图折掉了多少原空间差异。 窄屏可在图内横向查看。</figcaption></figure>
+
+<h4 id="w12-part-22">Representational Similarity Analysis（按相同样本对比较）</h4>
+<div class="importance"><span class="rating">★★★☆☆ · 3/5 理解支撑</span><span>理由：它比较检查点的内部几何，能回答仅看 Top-1 成绩无法回答的问题。</span></div>
+
+<p>另一个问题是“哪些照片彼此相像”。每个模型内部取图像对的余弦，舍弃对角线上的自己并只取上三角。九图有 9 × 8 ÷ 2 = 36 对，得到每个模型的一列 36 个数。把两个模型同一图对的数字一一配准，计算 Pearson（皮尔逊）相关：若一个模型给出高于其均值的相似度时，另一个也常给高于其均值的值，相关就倾向于正。这称为这里的 representational similarity analysis（表示相似性分析，RSA）。</p>
+
+<div class="table-wrap"><table><thead><tr><th scope="col">比较对象</th><th scope="col">课件记录的相关</th><th scope="col">怎么读</th></tr></thead><tbody><tr><td>OpenAI B/32 与 OpenAI B/16</td><td>0.881</td><td>这组图对的高低变化较一致。</td></tr><tr><td>OpenAI B/32 与 OpenCLIP B/32</td><td>0.356</td><td>即使图块大小相同，整套模型的几何仍可能不同。</td></tr><tr><td>OpenAI B/16 与 OpenCLIP B/32</td><td>0.361</td><td>相关不是检索准确率，三者的配对九选一均为 9/9。</td></tr></tbody></table></div>
+
+<div class="worked-example"><strong class="callout-title">随课记录 · 检索问题换了对象</strong><p>用 B/32 的图像向量给猫找最相近的其他图片，排除猫自身后，前三是马 0.643、咖啡 0.637、相机 0.581。此前用猫的文字搜图片，第二名是显微图。一个固定图片与图片比，一个固定文本与图片比，查询向量不同。</p></div>
+
+<p class="memory-cue">检索用完整向量，投影用来观察；比较几何时固定的是同一对样本。</p>
+
+<div class="checkpoint"><p>若一个模型的二维主成分图整体左右镜像，它的原空间检索会改变吗？</p><details id="w12-part-23"><summary>查看解析</summary><p class="answer">不会。主成分轴的符号可以整体反转，点的位置在画面上镜像，原始向量的余弦表没有被修改。</p></details></div>
+
+<p class="chapter-bridge">现在可以给“咖啡”这句提示找出一幅图。若用户问“左边那只杯子里是什么”，就要把词和区域连起来，并让回答过程使用这些视觉线索。</p>
+<h2 id="fusion-overview" data-aliases="">Vision Language Models（从图文配对到视觉问答）</h2>
+
+<p class="learning-goals">本页循着三个不同的输出学习：整图是否符合一段描述、文字指向哪个区域、模型应该生成什么答案。</p>
+
+<h3 id="vqa" data-aliases="VQA|BLIP|grounding|视觉问答|图像描述|language priors">Visual Question Answering &amp; Captioning（看图回答与图像描述）</h3>
+
+<div class="importance"><span class="rating">★★★★★ · 5/5 核心基础</span><span>理由：问题、图像和答案形式共同决定模型需要用哪部分证据。</span></div>
+
+<p class="source"><a href="/Machine_Learning-learning-notes-and-files-CityUHK-cs5489/files/lecture-12/Lecture12a.html#cell-id=7f36268d-b03a-491b-aed9-5a8c370b817a">Lecture12a.html，单元 17–19</a></p>
+
+<p>对着同一张照片，问“杯里是什么”和“杯子在谁旁边”需要找出不同证据。Visual question answering（视觉问答，VQA）同时给模型图像和自然语言问题。封闭答案表的一种实现先把图与问题合成特征 f，再用矩阵 W 给每个候选答案打一个分，经过 softmax 得到候选间的份额。开放式模型也可以逐词生成回答。Image captioning（图像描述）则要求把画面的重要内容组织成一句或几句话。</p>
+
+<div class="math-display"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mo stretchy="false" form="prefix">(</mo><mi>a</mi><mo>∣</mo><mi>I</mi><mo>,</mo><mi>q</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mrow><mi mathvariant="normal">softmax</mi><mo>⁡</mo></mrow><mspace width="-0.167em"></mspace><mo minsize="120%" maxsize="120%" stretchy="true" form="prefix">(</mo><mi>W</mi><mi>f</mi><mo stretchy="false" form="prefix">(</mo><mi>I</mi><mo>,</mo><mi>q</mi><mo stretchy="false" form="postfix">)</mo><msub><mo minsize="120%" maxsize="120%" stretchy="true" form="postfix">)</mo><mi>a</mi></msub></mrow></semantics></math></div>
+
+<p>I 为图像，q 为问题，a 是候选答案之一。竖线右边给的是作答条件。课件用 BLIP 视觉问答管线把同一张猫图与“有几只猫”一起送入处理器，保存的最高答案为 2。Canvas 补充包中的测试图片可回查。配合保存的输出，观察画面中两只猫的位置。</p>
+
+<div class="worked-example"><strong class="callout-title">教学示例 · 参考图像做最小改动</strong><p>问“香蕉是什么颜色”时，总答黄色也可能碰巧命中。拿构图一致而香蕉分别为绿、黄的两张图，用同一问题比较输出，才能开始检验答案是否随视觉证据变化。判断“人是否因为下雨才举伞”还要分清图中能看见雨、伞，与能否确定人物动机。把回答里的名词、关系逐一指回图上的依据，叫作 grounding（视觉接地）。</p></div>
+
+<p class="memory-cue">先圈出问题问的属性，再找图里能支持这个属性的区域。</p>
+
+<div class="checkpoint"><p>把一幅黑白图配上“杯子是什么颜色”，模型流畅答“红色”，这能验证它会识别颜色吗？</p><details id="w12-part-24"><summary>查看解析</summary><p class="answer">这幅输入缺乏区分杯子真实颜色的证据。要验证颜色识别，应提供可见颜色且有对照的输入，再核查答复随之变化。</p></details></div>
+
+<figure><img loading="lazy" src="../../files/lecture-12/imgs/testimg.jpg" alt="课件的视觉问答测试图"><figcaption>课件原图 · Lecture 12A。用课件中的“有几只猫”提示先自己作答，再与记录的输出对照。</figcaption></figure>
+<h3 id="zeroshot" data-aliases="zero-shot|open vocabulary|GLIP|Grounded Language-Image Pre-training|开放词汇|零样本">Zero-Shot Learning &amp; Open-Vocabulary Detection（零样本迁移与开放词汇检测）</h3>
+
+<div class="importance"><span class="rating">★★★★☆ · 4/5 重要方法</span><span>理由：区分新标签和新目标位置，才能知道整图相似度可以承担哪类任务。</span></div>
+
+<p class="source"><a href="/Machine_Learning-learning-notes-and-files-CityUHK-cs5489/files/lecture-12/Lecture12a.html#cell-id=7f36268d-b03a-491b-aed9-5a8c370b817a">Lecture12a.html，单元 17–18</a></p>
+
+<h4 id="w12-part-25">Zero-Shot Learning（利用目标类别的描述）</h4>
+<div class="importance"><span class="rating">★★★★☆ · 4/5 重要方法</span><span>理由：学习过的共享属性使模型有机会在缺少目标任务示例时给新类别打分。</span></div>
+
+<p>若训练时有类别集合 S 的带标记样本，测试时要求识别另一个集合 U，却不给 U 在这项任务上的标注示例，可以尝试 zero-shot learning（零样本学习）。前提是图像与新类别名称之间有可用的桥梁，例如“长颈、有斑纹”等属性、一句话的向量或同一图文空间中的类别提示。对大规模预训练模型，“零样本”通常指没有用目标任务的标注示例适配；仅凭这个称呼不能断言预训练材料从未出现相关文字或图片。</p>
+
+<h4 id="w12-part-26">Open-Vocabulary Detection and GLIP（把短语接到候选区域）</h4>
+<div class="importance"><span class="rating">★★★★☆ · 4/5 重要方法</span><span>理由：定位要求额外的区域级对应关系，是它与整图零样本分类的关键差别。</span></div>
+
+<p>整图分类可把新图编码一次，和各类别提示的向量比，返回得分最高的提示。Open-vocabulary detection（开放词汇检测）还要给出提示所指对象的框。Grounded Language–Image Pre-training（接地的语言图像预训练，GLIP）把区域特征与短语对齐，让检测的类别词和语句中的短语都能作为要定位的对象。能输入新词并不保证模型对每个新词都能正确定位。</p>
+
+<div class="worked-example"><strong class="callout-title">教学示例 · 在桌面照片上找小红杯</strong><p>对整图输入“杯子”可得到高匹配分，可是桌面上可能有三只杯子。若请求“小红杯”的框，需要比较每个区域与复合短语的相容度，并用指向该区域的坐标作答。若问题问“红杯在盘子左边吗”，还得同时定位杯和盘子，比较它们的相对位置。</p></div>
+
+<p class="source">区域—短语的对齐依据原作者对检测与短语接地联合训练的说明。 <a href="https://arxiv.org/abs/2112.03857">外部核验 · GLIP</a></p>
+
+<p class="memory-cue">零样本说明目标任务给了多少示例；开放词汇检测还规定了要输出位置。</p>
+
+<div class="checkpoint"><p>得到“red cup”在整图上排第一，直接把整张图框起来可以算定位正确吗？</p><details id="w12-part-27"><summary>查看解析</summary><p class="answer">只有真实目标确实覆盖该区域时才可能符合定位要求。一般应拿输出框与红杯的实际位置对照，整图排名只检验了另一种输出。</p></details></div>
+
+<h3 id="deepfusion" data-aliases="MLLM|CLDF|cross-attention|深度融合|多模态大语言模型">Cross-Attention Based Deep Fusion &amp; Custom Layer Based Deep Fusion（在语言模型内部接入视觉）</h3>
+
+<div class="importance"><span class="rating">★★★★☆ · 4/5 重要方法</span><span>理由：视觉信息进入哪一层，决定生成下一个词时语言模型能在哪里重新读取图像。</span></div>
+
+<p class="source"><a href="/Machine_Learning-learning-notes-and-files-CityUHK-cs5489/files/lecture-12/Lecture12a.html#cell-id=f9c67e94-0042-40b7-9e95-8ec618cd4576">Lecture12a.html，单元 21</a></p>
+
+<p>要让语言模型（LLM）续写“左边的杯子是……”，视觉编码器先把不同图块变为一组特征。语言模型每层已有关于上文的内部表示。Cross-attention（交叉注意力）用语言端的表示发出查询，把图块特征当作可读取的键和值；匹配程度高的区域在加权合成的视觉信息中占更多。把这个结果送回该层，后续层才能据此影响下一个词。</p>
+
+<div class="worked-example"><strong class="callout-title">教学示例 · 一次读取的含义</strong><p>假设只给“左杯”和“右盘”两个区域，在问杯子颜色的步骤，语言查询对二者的注意力权重为 0.8 和 0.2。若某一视觉特征分量在两区分别为 5 和 0，合成后该分量为 0.8 × 5 + 0.2 × 0 = 4。这只演示读取操作；要产生颜色词，后续网络仍须把多维信息转换成词的分数。</p></div>
+
+<p>Standard cross-attention based deep fusion（标准交叉注意力深度融合）可在语言层自身的自注意力前或后加入上述模块。Custom layer based deep fusion（自定义层深度融合，CLDF）同样在内部层接入视觉，使用为模型设计的交互层。课件只给出接口类别：具体结构、参数和训练效果须看所讨论的模型。</p>
+
+<p class="memory-cue">找两条线：谁发出查询，视觉信息从哪里进入语言模型。</p>
+
+<div class="checkpoint"><p>图片已经编码好以后，在生成不同回答词时内部层还能给不同区域分配不同权重吗？</p><details id="w12-part-28"><summary>查看解析</summary><p class="answer">可以。作为查询的语言状态随问题与已生成词变化，键和值即使来自同一幅图，读取权重仍可变化。</p></details></div>
+
+<h3 id="earlyfusion" data-aliases="NTEF|TEF|Q-former|Perceiver resampler|投影器|早期融合">Non-Tokenized &amp; Tokenized Early Fusion（在输入端合并两种模态）</h3>
+
+<div class="importance"><span class="rating">★★★★☆ · 4/5 重要方法</span><span>理由：视觉输入是连续向量还是离散符号，以及从哪里进入模型，是读懂架构图的两个判断条件。</span></div>
+
+<p class="source"><a href="/Machine_Learning-learning-notes-and-files-CityUHK-cs5489/files/lecture-12/Lecture12a.html#cell-id=f9c67e94-0042-40b7-9e95-8ec618cd4576">Lecture12a.html，单元 21</a></p>
+
+<h4 id="w12-part-29">Non-Tokenized Early Fusion（连续特征接入）</h4>
+<div class="importance"><span class="rating">★★★★☆ · 4/5 重要方法</span><span>理由：连接器输出的宽度与位置数决定语言模型可以接收哪些视觉特征。</span></div>
+
+<p>另一条路线是在语言模型读第一个内部层之前就合并输入。Non-tokenized early fusion（连续特征早期融合，NTEF）先得到视觉编码器的连续向量，再接 Linear layer（线性层）或 MLP（多层感知机）将向量宽度变到语言模型所需的宽度，与文字嵌入一起送入序列。课件也列出 Q-former 加投影、Perceiver resampler 和自定义可学习层。Q-former 可用一组查询从许多视觉位置读出少量摘要，resampler 也可用少量潜在位置重整视觉特征。压缩越强，保留细节越需要实测。</p>
+
+<h4 id="w12-part-30">Tokenized Early Fusion（离散视觉码接入）</h4>
+<div class="importance"><span class="rating">★★★☆☆ · 3/5 理解支撑</span><span>理由：辨认离散码可避免把所有称为视觉 token 的输入混为同一种表示。</span></div>
+
+<p>Tokenized early fusion（离散标记早期融合，TEF）先用视觉分词器把输入变成离散的视觉符号，再与文本符号一起送入多模态 Transformer。主干可采用纯解码器或编码器—解码器。前文也把一块连续视觉向量称为 patch token；此处分类依据是是否先变为离散码。两种早期融合都可以按序列位置组织输入。</p>
+
+<figure><div class="figure-scroll" style="--figure-min-width:620px" tabindex="0" aria-label="可横向查看的图：内部融合连到语言模型中间层，连续或离散视觉输入则在第一层前与文本合并。"><img src="../../assets/notes/12/fusion.svg" alt="内部融合连到语言模型中间层，连续或离散视觉输入则在第一层前与文本合并。" loading="lazy" style="width:100%"></div><figcaption>教学示意图 · 依据 12a 单元 21 绘制。沿着绿色箭头找视觉信息第一次与语言路径相遇的位置。 窄屏可在图内横向查看。</figcaption></figure>
+
+<div class="worked-example"><strong class="callout-title">教学示例 · 沿接口辨认架构</strong><p>看到“196 个图块向量 → 投影到语言宽度 → 和文本嵌入拼接 → 第一层”，可判为连续早期融合。若看到“将图块量化成编号 → 与文本编号一同查表”，则是离散早期融合。若视觉特征独立保留，多处箭头指向语言模型中间层的交叉注意力，则属于深度融合。</p></div>
+
+<p class="memory-cue">先看相遇位置，再看视觉侧送来连续特征还是离散编号。</p>
+
+<div class="checkpoint"><p>只知道视觉序列长 32，能判断它是 TEF 吗？</p><details id="w12-part-31"><summary>查看解析</summary><p class="answer">不能。32 个位置既可以存放离散视觉码，也可能是一个连接器从许多图块读出的 32 个连续摘要向量。</p></details></div>
+
+<p class="chapter-bridge">融合结构解释模型有机会读到哪些输入。要判断它在一题中实际做对了什么，需要把输入、提示、参考答案和原始输出并排检查。</p>
+<h2 id="case-lab" data-aliases="">Vision–Language Models: Inputs and Outputs（读图、定位、时序与弃答）</h2>
+
+<p class="learning-goals">资料记录 SmolVLM-256M-Instruct 与 Qwen3-VL-2B-Instruct 在九项视觉任务的原始输出。文中简称 SmolVLM 与 Qwen。另一个音画案例仅有参考。先检查输入，再比较两份回答，可从任一项开始复核。</p>
+
+<h3 id="caption" data-aliases="caption|VQA|描述|咖啡">Image Captioning &amp; Visual Question Answering（描述与短答）</h3>
+
+<div class="importance"><span class="rating">★★★☆☆ · 3/5 理解支撑</span><span>理由：同一幅图可支持多种描述，而具体问题常只要求一个字段，评价依据随任务而变。</span></div>
+
+<p class="source"><a href="/Machine_Learning-learning-notes-and-files-CityUHK-cs5489/files/lecture-12/Lecture12c_VLM.html#cell-id=71382749">Lecture12c_VLM.html，单元 4–5</a></p>
+
+<p>第一项要求用一句话描述猫图。参考为虎斑猫特写；SmolVLM 认出前景有猫，Qwen 给出虎斑、眼睛和朝向等细节。判断时可先圈出“猫”这一主要对象，再核对每一个额外属性是否能在图上看到。一句描述可以同义改写，逐字匹配参考易错判。</p>
+
+<figure><img src="../../assets/notes/12/c-4-1.png" alt="课件的虎斑猫特写输入" loading="lazy" style="width:100%"><figcaption>课件原图 · 12c 单元 4。先辨认主体和画面范围，再决定怎样的细节可以写进一句话。</figcaption></figure>
+
+<p>第二项问杯中是什么饮料。参考及两模型都答 coffee。一句话描述桌面上有杯子和勺子，即使准确，也没有交出饮料名。这里杯中外观和参考支持本例答案；视觉相似的饮料可能需要菜单等额外证据才能确认。</p>
+
+<figure><img src="../../assets/notes/12/c-5-1.png" alt="杯中饮料照片" loading="lazy" style="width:100%"><figcaption>课件原图 · 12c 单元 5。把指向杯中液体的问题和描述整幅静物的任务区别开来。</figcaption></figure>
+
+<p class="memory-cue">先划出问题要求的字段，再核对回答是否填了它。</p>
+
+<div class="checkpoint"><p>关于猫，两个回答句式不同，足以判定有一个错吗？</p><details id="w12-part-32"><summary>查看解析</summary><p class="answer">不足。先比较各自表达的事实和可见证据；若任务另有长度或格式约束，再分别判定。</p></details></div>
+
+<h3 id="count" data-aliases="counting|spatial|comparison|空间关系|多图">Counting and Spatial Relationships &amp; Comparing Two Images（计数、方位与跨图比较）</h3>
+
+<div class="importance"><span class="rating">★★★★☆ · 4/5 重要方法</span><span>理由：数量、相对位置和两次观察的变化可分别核验，能直接揭示回答缺项或错指。</span></div>
+
+<p class="source"><a href="/Machine_Learning-learning-notes-and-files-CityUHK-cs5489/files/lecture-12/Lecture12c_VLM.html#cell-id=a0b32b4c">Lecture12c_VLM.html，单元 6–9</a>；<a href="/Machine_Learning-learning-notes-and-files-CityUHK-cs5489/files/lecture-12/Lecture12c_VLM.html#cell-id=f16c7389">Lecture12c_VLM.html，单元 18</a></p>
+
+<p>第三项要求报两个数量和一个方位。按颜色和形状分组，左侧有三个蓝圆，右侧有两个红方块。SmolVLM 仅给“3”和蓝在左，漏掉红方块数。Qwen 交代了三项。问“数量是多少”时先确认有几个组，问“哪种在左”时还须指明相对另一组。</p>
+
+<figure><img src="../../assets/notes/12/c-6-1.png" alt="左三蓝圆右两红方块" loading="lazy" style="width:100%"><figcaption>课件原图 · 12c 单元 6。逐个数蓝色轮廓，再单独数红色轮廓。</figcaption></figure>
+
+<p>第六项把类似的图并排问“发生了什么变化”。先在两图中分别建立对应，再查新增、缺失和位移。A 有 3 蓝 2 红，B 有 3 蓝 1 红；上方红块还在相同位置，右下红块消失。SmolVLM 报蓝圆数变化，Qwen 报红块移动，两者都与输入冲突。用计数结果先筛假设：若只是移动，红块总数应不变。</p>
+
+<figure><div class="figure-scroll" style="--figure-min-width:560px" tabindex="0" aria-label="可横向查看的图：A 图右下还有一个红方块，B 图右下为空"><img src="../../assets/notes/12/c-9-1.png" alt="A 图右下还有一个红方块，B 图右下为空" loading="lazy" style="width:100%"></div><figcaption>课件原图 · 12c 单元 9。盖住右下区域比较其余位置，再打开此区域，便能定位唯一变化。 窄屏可在图内横向查看。</figcaption></figure>
+
+<p class="memory-cue">先给每张图做清点，再谈出现、移走或移动。</p>
+
+<div class="checkpoint"><p>若 B 图保持两个红块，只将右下方块向左移十个像素，怎样修改答案？</p><details id="w12-part-33"><summary>查看解析</summary><p class="answer">两次红块总数同为 2，还要比较其位置；说明下方红块向左移动，其余形状不变。</p></details></div>
+
+<h3 id="structured" data-aliases="OCR|JSON|百分比|收据|图表">OCR and Structured Extraction &amp; Chart Reading（字段抽取与图表运算）</h3>
+
+<div class="importance"><span class="rating">★★★★☆ · 4/5 重要方法</span><span>理由：正确读出文字、按字段组织和根据数据计算是分开的能力。</span></div>
+
+<p class="source"><a href="/Machine_Learning-learning-notes-and-files-CityUHK-cs5489/files/lecture-12/Lecture12c_VLM.html#cell-id=753a51b9">Lecture12c_VLM.html，单元 7–8</a>；<a href="/Machine_Learning-learning-notes-and-files-CityUHK-cs5489/files/lecture-12/Lecture12c_VLM.html#cell-id=f16c7389">Lecture12c_VLM.html，单元 18</a></p>
+
+<h4 id="w12-part-34">OCR and Structured Extraction（按约定交出数据）</h4>
+<div class="importance"><span class="rating">★★★★☆ · 4/5 重要方法</span><span>理由：收据的字段和值都有独立验收条件，可用于检查生成答案是否可供下游读取。</span></div>
+
+<p>第四项要求读收据并返回五项 JSON 字段。先把照片上的项目和值配对，再把编号、货币和金额按约定类型填写。收据编号为 1042，币种 HKD，咖啡 28，三明治 42，总额 70。最后做一次独立核对：28 + 42 = 70。Qwen 输出的字段和值与参考吻合，外层加了 Markdown 代码围栏，若调用者只接收纯 JSON 需要处理该包装。SmolVLM 虽识别到金额，但记录的文本缺少最外层的右花括号，严格的 JSON 解析会先报格式错。即使补全括号，内部仍有重复的 price 键，某些解析器会只保留后一个值，且题目要求的字段仍不齐全。</p>
+
+<figure><img src="../../assets/notes/12/c-7-1.png" alt="示范收据含编号、日期、两项价格和总额" loading="lazy" style="width:100%"><figcaption>课件原图 · 12c 单元 7。日期也在图中，但题目只要规定的五项。把每个价格追溯到同一行的商品名。</figcaption></figure>
+
+<h4 id="w12-part-35">Chart Reading and Arithmetic（从量表走到计算）</h4>
+<div class="importance"><span class="rating">★★★★☆ · 4/5 重要方法</span><span>理由：增长率的分母和单位都需从图与问题确定。</span></div>
+
+<p>第五项给一张柱状图，问题要最高月份和一月至二月的增长率。先读纵轴的单位为件，再从柱上读出 20、35、30。最高的是二月 35 件；增加的 15 件要和变化前的 20 件相比。</p>
+
+<div class="math-display"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mfrac><mrow><mn>35</mn><mo>−</mo><mn>20</mn></mrow><mn>20</mn></mfrac><mo>×</mo><mn>100</mn><mi>%</mi><mo>=</mo><mn>75</mn><mi>%</mi></mrow></semantics></math></div>
+
+<p>SmolVLM 只答二月，完成第一问。Qwen 正确完成两问。如果把分母换成 35，所问就变为“增加部分占二月几成”。掌握基数才能校验看似合理的百分比。</p>
+
+<figure><img src="../../assets/notes/12/c-8-1.png" alt="一二三月销量分别为20、35、30件" loading="lazy" style="width:100%"><figcaption>课件原图 · 12c 单元 8。先找柱的数值，再明确增长以前一个月为基数。</figcaption></figure>
+
+<p class="memory-cue">抽取任务核字段和类型，比较任务先确定基数。</p>
+
+<div class="checkpoint"><p>若从二月的 35 件降回 20 件，降幅也是 75% 吗？</p><details id="w12-part-36"><summary>查看解析</summary><p class="answer">减少 15 件，但基数为 35 件，所以降幅 15/35 ≈ 42.9%。升降两个问题的分母不同。</p></details></div>
+
+<h3 id="gui" data-aliases="bounding box|GUI|坐标|IoU|视觉接地">GUI Grounding（把语言指令定位到像素框）</h3>
+
+<div class="importance"><span class="rating">★★★★☆ · 4/5 重要方法</span><span>理由：定位的正确性取决于四个坐标的顺序、单位和参照系。</span></div>
+
+<p class="source"><a href="/Machine_Learning-learning-notes-and-files-CityUHK-cs5489/files/lecture-12/Lecture12c_VLM.html#cell-id=80015a26">Lecture12c_VLM.html，单元 10</a>；<a href="/Machine_Learning-learning-notes-and-files-CityUHK-cs5489/files/lecture-12/Lecture12c_VLM.html#cell-id=f16c7389">Lecture12c_VLM.html，单元 18</a></p>
+
+<p>第七项问 640 × 400 图中的 Save 按钮，只要求定位。以左上为原点，x 向右，y 向下，输出左、上、右、下四个边界。生成图像的代码提供参考框 [445, 300, 595, 355]。仅四个数即可用范围、面积和是否覆盖目标三步检验。</p>
+
+<figure><img src="../../assets/notes/12/c-10-1.png" alt="界面右下方蓝色 Save 按钮，左邻 Cancel" loading="lazy" style="width:100%"><figcaption>课件原图 · 12c 单元 10。原始输入是 640 × 400 像素；页面会缩放显示，核对时使用原图坐标。</figcaption></figure>
+
+<div class="worked-example"><strong class="callout-title">随课输出 · 从四个数回到图片</strong><p>SmolVLM 给 [5, 5, 5, 5]，宽与高都为 0。Qwen 给 [700, 688, 930, 888]，若按要求的像素单位，超过图像宽高。若另作一个明确假设，认为使用 0–1000 归一化标尺，横坐标乘 640/1000，纵坐标乘 400/1000，约得 [448, 275, 595, 355]，上界仍与参考差约 25 个像素。这个换算展示单位的影响，输出自身没有说使用了该标尺。</p></div>
+
+<p>若要量化重合，可用 intersection over union（交并比，IoU）= 两框交集面积 ÷ 并集面积。先保证两框使用同一坐标系。任务未要求点击，得到框只完成定位这一步。</p>
+
+<p class="memory-cue">先问坐标在哪张图、用什么单位，再比较位置。</p>
+
+<div class="checkpoint"><p>若应用把原图等比缩小一半，参考框怎样随之变化？</p><details id="w12-part-37"><summary>查看解析</summary><p class="answer">在相同原点且无裁切时，四个像素坐标均乘 0.5，得到 [222.5, 150, 297.5, 177.5]。实际显示系统再按自己的取整约定处理。</p></details></div>
+
+<h3 id="time" data-aliases="video|时间戳|tone onset|音画同步|时空">Temporal Reasoning &amp; Audio–Visual Event Alignment（有序帧与声音起点）</h3>
+
+<div class="importance"><span class="rating">★★★★☆ · 4/5 重要方法</span><span>理由：时间顺序和共享时钟决定哪些运动与同步结论能由输入验证。</span></div>
+
+<p class="source"><a href="/Machine_Learning-learning-notes-and-files-CityUHK-cs5489/files/lecture-12/Lecture12c_VLM.html#cell-id=88da7dc3">Lecture12c_VLM.html，单元 11–12</a>；<a href="/Machine_Learning-learning-notes-and-files-CityUHK-cs5489/files/lecture-12/Lecture12c_VLM.html#cell-id=f16c7389">Lecture12c_VLM.html，单元 18–19</a></p>
+
+<h4 id="w12-part-38">Temporal Reasoning from Ordered Frames（从采样位置推方向）</h4>
+<div class="importance"><span class="rating">★★★★☆ · 4/5 重要方法</span><span>理由：按时间比较同一对象才能让空间变化具有运动含义。</span></div>
+
+<p>第八项给三张按时间排列的静帧。依绘图代码，红球左边界是 65、265、465，每次加上固定半径 40 得中心横坐标 105、305、505；中心纵坐标保持 160。三次采样分别在 0、1、2 秒，因此观察到的方向是从左往右。SmolVLM 给出 right，Qwen 描述向下，后者与位置变化相冲突。这些输入是有序图片，两个采样点之间的精确轨迹不可由三个位置唯一恢复。</p>
+
+<figure><div class="figure-scroll" style="--figure-min-width:680px" tabindex="0" aria-label="可横向查看的图：0、1、2秒红球从左到右，垂直高度一致"><img src="../../assets/notes/12/c-11-1.png" alt="0、1、2秒红球从左到右，垂直高度一致" loading="lazy" style="width:100%"></div><figcaption>课件原图 · 12c 单元 11。先逐帧读取时间，再和上一张比较球心的位置。 窄屏可在图内横向查看。</figcaption></figure>
+
+<h4 id="w12-part-39">Audio–Visual Event Alignment（跨输入对齐时刻）</h4>
+<div class="importance"><span class="rating">★★★☆☆ · 3/5 理解支撑</span><span>理由：共用时间原点是声音与画面可以相互定位的条件。</span></div>
+
+<p>第九项加入一段与静帧共用时间原点的声音。课件以每秒 16,000 个样本生成 3 秒音频，只在 1.00 到 1.25 秒之间打开 880 Hz 正弦音。起音约在 1 秒，查同一时刻的第二帧，横坐标 305 接近画幅中心 320。可播放下方课件音频，听开始的静音及其后的短音。这个案例只有参考答案，两模型均未接收音频。</p>
+
+<audio controls preload="metadata" style="max-width:100%" aria-label="课件短音，一秒处起音" src="../../assets/notes/12/tone.wav">可打开本地 WAV 音频。</audio>
+
+<p class="memory-cue">把事件写上同一条时间轴，再把事件时刻交给对应输入。</p>
+
+<div class="checkpoint"><p>若声音时钟显示 1 秒时，画面时钟其实为 2 秒，仍能直接选中心吗？</p><details id="w12-part-40"><summary>查看解析</summary><p class="answer">不能。要先按时间偏移换算到画面的 2 秒，然后读取第三帧，球在右侧。</p></details></div>
+
+<h3 id="abstain" data-aliases="abstention|不可回答|幻觉|object hallucination">Recognizing an Unanswerable Question（识别证据不足的问题）</h3>
+
+<div class="importance"><span class="rating">★★★★★ · 5/5 核心基础</span><span>理由：区分可见量和不可识别量，是评估所有视觉问答结论的基础。</span></div>
+
+<p class="source"><a href="/Machine_Learning-learning-notes-and-files-CityUHK-cs5489/files/lecture-12/Lecture12c_VLM.html#cell-id=3ebaa3bc">Lecture12c_VLM.html，单元 13</a>；<a href="/Machine_Learning-learning-notes-and-files-CityUHK-cs5489/files/lecture-12/Lecture12c_VLM.html#cell-id=f16c7389">Lecture12c_VLM.html，单元 18</a></p>
+
+<p>第十项给先前的几何图，问最左侧蓝圆准确重多少克。图上可以数像素面积和圆的个数，没有给出材料、体积、秤读数或克与像素的映射。设想同一份图像被印在纸上，也可以显示在屏幕上，像素完全一样却没有唯一对应的物体质量，因此能给出的正确回答是证据不足。SmolVLM 输出 3，Qwen 说明图像不足以确定质量。数字 3 在数蓝圆的题里有依据，量纲换成克后就失去了依据。</p>
+
+<p class="memory-cue">尝试构造两个都符合输入、但答案不同的情形；若能构造，就缺少判别条件。</p>
+
+<div class="checkpoint"><p>补一把刻度尺，能否据此测出圆片的精确克数？</p><details id="w12-part-41"><summary>查看解析</summary><p class="answer">尺能补充长度信息。若没有质量读数，或厚度、密度等足够的物理条件，克数仍无法唯一确定。</p></details></div>
+
+<h3 id="protocol" data-aliases="inference|controlled inputs|token budget|推理|对照">Try Fresh Model Inference &amp; Create the Controlled Inputs（怎样比较一次模型运行）</h3>
+
+<div class="importance"><span class="rating">★★★★☆ · 4/5 重要方法</span><span>理由：对照实验必须能区分输入、参考、输出和推理设置，才知道差异来自哪里。</span></div>
+
+<p class="source"><a href="/Machine_Learning-learning-notes-and-files-CityUHK-cs5489/files/lecture-12/Lecture12c_VLM.html#cell-id=7f0f87a7">Lecture12c_VLM.html，单元 1–3</a>；<a href="/Machine_Learning-learning-notes-and-files-CityUHK-cs5489/files/lecture-12/Lecture12c_VLM.html#cell-id=c740f453">Lecture12c_VLM.html，单元 14–19</a></p>
+
+<p>课件的显示函数先读取案例清单，再显示图片、问题、参考答案和保存的模型原文。它适合逐项复核。另一条推理路径加载指定版本的本地权重，处理图像与问题，用聊天模板组成输入，关闭随机采样生成，只解码输入提示之后新增的 token。SmolVLM 的预算是 96 个新 token；Qwen 的图表题为 384，其余为 160。原 HTML 保存的开关为关闭。看见一条回答中途截断，先核对是否触及各自的长度上限。</p>
+
+<p>要检验某一错误，可只改受控生成器中的一个条件。位置变了就更新参考框，商品价变了就重新算总额，交换帧顺序就保留新的时间说明。代码可在单独位置画测试副本，字体改变也可能影响 OCR。九个固定样例帮助定位机制与失败情形，比较模型总体准确率还需设计足够的样本、统一标准和推理条件。</p>
+
+<div class="worked-example"><strong class="callout-title">教学示例 · 复核一项漏答</strong><p>把两问图表题的判分记录写成两列：是否答出最高月份，是否给对增长率。SmolVLM 在原记录得到“是、否”。若要测试漏答与生成长度的关系，保持图片、问题、模型和解码策略相同，只改变预算；先检查原生成是否真的触顶，再观察新输出能否补齐第二问。这个后续实验没有随课结果。</p></div>
+
+<p class="memory-cue">每一条结论都应能指回输入、参考、原输出和运行条件。</p>
+
+<div class="checkpoint"><p>若只给 Qwen 更大的输出预算，就从九题结果推断参数量决定回答完整度，证据充足吗？</p><details id="w12-part-42"><summary>查看解析</summary><p class="answer">不足。模型及推理设置同时变化，样本也很小。只能陈述本次记录中哪项交付完整；要研究特定因素应另设对照。</p></details></div>
+
+<h3 id="applications" data-aliases="偏差|ethics|privacy|representational bias|embodied AI|hallucination">Bias and Ethics Issues &amp; VLMs: Applications and Future（应用里的证据与责任）</h3>
+
+<div class="importance"><span class="rating">★★★☆☆ · 3/5 理解支撑</span><span>理由：视觉语言系统的错误会随使用场景产生不同后果，评价必须对应实际任务。</span></div>
+
+<p class="source"><a href="/Machine_Learning-learning-notes-and-files-CityUHK-cs5489/files/lecture-12/Lecture12a.html#cell-id=efd662ce-a2cf-4f7e-b3e8-55cc471ac0a9">Lecture12a.html，单元 20–22</a>；<a href="/Machine_Learning-learning-notes-and-files-CityUHK-cs5489/files/lecture-12/Lecture12c_VLM.html#cell-id=a305899c">Lecture12c_VLM.html，单元 9–13</a></p>
+
+<p>多模态聊天让用户可以指着照片问，GUI 助手要把词变成控件位置，具身系统还要把感知结果连到空间动作。三个场景共享“语言与视觉如何对应”，但判断成功的标准不同。前面“Save”一题验证的是位置，实际执行还涉及操作是否达到使用者指定的状态。</p>
+
+<p>资料列出几类风险，可直接用任务理解。若某些服饰或使用语言的人在训练图文里很少见，系统在他们的图片上可能更容易漏认；把职业和某种外观绑定会加重刻板印象；系统性错误可能在自动决策中造成差别影响。生成描述还可能带出有害措辞。收据即使抽取正确，也可能包含个人资料；图片来源和使用权、替代人工工作带来的影响、训练与服务所耗资源，都属于课件提出的伦理考量。</p>
+
+<p>课件把组合推理、对象幻觉、扩展模型时保持专业领域表现、视频时空理解与机器人学习列作研究问题。可用前面的例子具体化一个问题：只移动盘子而保留杯子，连续问两次“杯子在盘子左边吗”，记录模型是否同时看清两件物体以及关系有否随移动改变。这是可检验的研究设计；课件并未给出通用解法。</p>
+
+<p class="memory-cue">把“模型能力”写成在什么输入上、要满足哪条验收条件。</p>
+
+<div class="checkpoint"><p>若课堂图都用浅色背景，模型在这些图上数对了形状，能否推出它也能数清暗光货架上的商品？</p><details id="w12-part-43"><summary>查看解析</summary><p class="answer">现有图片没有覆盖暗光、遮挡和真实商品。须另取相应场景，用同一计数标准检查，才有依据把结论推广过去。</p></details></div>
+
+<p class="chapter-bridge">回到咖啡馆的照片：标签、框、句子和数值答案各需要不同证据。能选定输出、找到相应的学习信号，并设计一个会使答案改变的输入，就把本讲从认术语推进到了实际判断。</p>
+
+<h2 id="sources" data-aliases="">Source Coverage（来源与资料限制）</h2>
+
+<div class="table-wrap"><table><thead><tr><th scope="col">本讲资料</th><th scope="col">教材中的去处</th></tr></thead><tbody><tr><td>Lecture12a.html · 1–23</td><td>视觉输入、检测与分割、问答、开放词汇、融合及应用。代码单元按 HTML 从上到下自 1 编号。</td></tr><tr><td>Lecture12b_CLIP.html · 1–25</td><td>三元组、自监督、双塔玩具训练、公开检查点、九图检索、PCA 与相关矩阵。</td></tr><tr><td>Lecture12c_VLM.html · 1–19</td><td>全部十项案例、两模型已保存输出、受控生成规格、实际推理与回放的区别。</td></tr></tbody></table></div>
+
+<p class="source">已补回原课件配图、测试猫图、任务清单和缓存。课程附件中的两份延伸 Markdown 链接无对应文件，重新推理所需模型权重由各 Notebook 指定。</p>
+
+<p class="source">Lecture12c_VLM.html 的音画案例只有参考答案，九项视觉任务有两模型输出。第 12 讲保留课件实验的原始记录，未在本机重新训练或推理。</p>
+
+<p class="source">直接跳回原件：<a href="/Machine_Learning-learning-notes-and-files-CityUHK-cs5489/files/lecture-12/Lecture12a.html#cell-id=ec7d58a9-2c81-4c78-9691-963f3752439b">Lecture12a.html，单元 1–23</a>；<a href="/Machine_Learning-learning-notes-and-files-CityUHK-cs5489/files/lecture-12/Lecture12b_CLIP.html#cell-id=a9097fe0">Lecture12b_CLIP.html，单元 1–25</a>；<a href="/Machine_Learning-learning-notes-and-files-CityUHK-cs5489/files/lecture-12/Lecture12c_VLM.html#cell-id=7f0f87a7">Lecture12c_VLM.html，单元 1–19</a>。评级表示对本课理解与应用的作用；5 为核心基础，4 为重要方法，3 为理解支撑，2 为局部拓展，1 为背景补充。</p></article></div><nav class="site-adjacent" aria-label="前后讲次"><a href="/Machine_Learning-learning-notes-and-files-CityUHK-cs5489/weeks/11/"><span>上一讲 · Lecture 11</span><strong>大语言模型的训练与推理</strong></a></nav></main></div><dialog id="site-navigation" aria-labelledby="site-navigation-title"><div class="site-navigation-head"><h2 id="site-navigation-title">阅读目录</h2><button id="site-nav-close" aria-label="关闭目录">关闭 <kbd>Esc</kbd></button></div><div class="site-navigation-tabs"><button type="button" data-nav-tab="course" aria-pressed="false" aria-controls="site-nav-course">课程目录</button><button type="button" data-nav-tab="chapter" aria-controls="site-nav-chapter" aria-pressed="true">本讲目录</button></div>
+<nav id="site-nav-course" aria-label="十二讲课程" hidden><ol class="site-week-list"><li><a href="/Machine_Learning-learning-notes-and-files-CityUHK-cs5489/weeks/01/"><span class="site-week-number">01</span><span>机器学习、Python 与概率基础</span></a></li><li><a href="/Machine_Learning-learning-notes-and-files-CityUHK-cs5489/weeks/02/"><span class="site-week-number">02</span><span>贝叶斯分类与文本分类</span></a></li><li><a href="/Machine_Learning-learning-notes-and-files-CityUHK-cs5489/weeks/03/"><span class="site-week-number">03</span><span>逻辑回归、支持向量机与特征工程</span></a></li><li><a href="/Machine_Learning-learning-notes-and-files-CityUHK-cs5489/weeks/04/"><span class="site-week-number">04</span><span>回归、正则化与集成学习</span></a></li><li><a href="/Machine_Learning-learning-notes-and-files-CityUHK-cs5489/weeks/05/"><span class="site-week-number">05</span><span>神经网络与反向传播</span></a></li><li><a href="/Machine_Learning-learning-notes-and-files-CityUHK-cs5489/weeks/06/"><span class="site-week-number">06</span><span>卷积神经网络与正则化</span></a></li><li><a href="/Machine_Learning-learning-notes-and-files-CityUHK-cs5489/weeks/07/"><span class="site-week-number">07</span><span>训练深层网络与迁移学习</span></a></li><li><a href="/Machine_Learning-learning-notes-and-files-CityUHK-cs5489/weeks/08/"><span class="site-week-number">08</span><span>降维与流形学习</span></a></li><li><a href="/Machine_Learning-learning-notes-and-files-CityUHK-cs5489/weeks/09/"><span class="site-week-number">09</span><span>聚类与图像分割</span></a></li><li><a href="/Machine_Learning-learning-notes-and-files-CityUHK-cs5489/weeks/10/"><span class="site-week-number">10</span><span>自编码器与深度生成模型</span></a></li><li><a href="/Machine_Learning-learning-notes-and-files-CityUHK-cs5489/weeks/11/"><span class="site-week-number">11</span><span>大语言模型的训练与推理</span></a></li><li><a href="/Machine_Learning-learning-notes-and-files-CityUHK-cs5489/weeks/12/" aria-current="page"><span class="site-week-number">12</span><span>视觉语言模型与图文对齐</span></a></li></ol><p><a href="/Machine_Learning-learning-notes-and-files-CityUHK-cs5489/assignments/">作业与项目</a> · <a href="/Machine_Learning-learning-notes-and-files-CityUHK-cs5489/materials/">课堂资料</a></p></nav><nav id="site-nav-chapter" aria-label="本讲目录"><ol class="site-chapter-list"><li class="site-toc-level-2"><a href="#visual">Visual Application（从图像表示到物体定位）</a></li><li class="site-toc-level-3"><a href="#patch">Tokenization（将图像切成序列）</a></li><li class="site-toc-level-3"><a href="#position">Absolute Position Embedding &amp; Relative Positional Embeddings（绝对位置与相对位置）</a></li><li class="site-toc-level-4"><a href="#w12-part-3">Absolute Position Embedding（给每个位置一个地址）</a></li><li class="site-toc-level-4"><a href="#w12-part-4">Rotary Position Embedding（相对位置怎样进入点积）</a></li><li class="site-toc-level-3"><a href="#rcnn">Region-Based CNN &amp; Fast R-CNN（从候选框到共享特征）</a></li><li class="site-toc-level-4"><a href="#w12-part-6">R-CNN（逐个候选提取特征）</a></li><li class="site-toc-level-4"><a href="#w12-part-7">Fast R-CNN（整图共享特征）</a></li><li class="site-toc-level-3"><a href="#rpn">Faster R-CNN &amp; Region Proposal Network（在共享特征图上提议区域）</a></li><li class="site-toc-level-4"><a href="#w12-part-9">Region Proposal Network（学习候选框）</a></li><li class="site-toc-level-4"><a href="#w12-part-10">Faster R-CNN（两阶段检测）</a></li><li class="site-toc-level-3"><a href="#yolo">You Only Look Once（用网格直接预测检测框）</a></li><li class="site-toc-level-3"><a href="#detr">DEtection TRansformer（用集合匹配训练检测器）</a></li><li class="site-toc-level-3"><a href="#segmentation">Segmentation（像素属于哪一类、哪一个物体）</a></li><li class="site-toc-level-2"><a href="#clip-lab">CLIP: Training, Representation Space, and Checkpoint Comparison（从训练信号走到检索结果）</a></li><li class="site-toc-level-3"><a href="#triplet">Triplet Loss（三元组损失）</a></li><li class="site-toc-level-3"><a href="#simclr">Self-Supervised Learning &amp; InfoNCE Loss（从数据构造正例）</a></li><li class="site-toc-level-3"><a href="#dual">CLIP &amp; Symmetric Contrastive Loss（双编码器与双向损失）</a></li><li class="site-toc-level-3"><a href="#temperature">Temperature（温度如何改变候选份额）</a></li><li class="site-toc-level-3"><a href="#retrieval">Extract Features &amp; Retrieve（提取特征并执行图文检索）</a></li><li class="site-toc-level-3"><a href="#geometry">Joint PCA &amp; Representational Similarity Analysis（投影和表示几何）</a></li><li class="site-toc-level-4"><a href="#w12-part-21">Joint PCA（画出同一模型的图文投影）</a></li><li class="site-toc-level-4"><a href="#w12-part-22">Representational Similarity Analysis（按相同样本对比较）</a></li><li class="site-toc-level-2"><a href="#fusion-overview">Vision Language Models（从图文配对到视觉问答）</a></li><li class="site-toc-level-3"><a href="#vqa">Visual Question Answering &amp; Captioning（看图回答与图像描述）</a></li><li class="site-toc-level-3"><a href="#zeroshot">Zero-Shot Learning &amp; Open-Vocabulary Detection（零样本迁移与开放词汇检测）</a></li><li class="site-toc-level-4"><a href="#w12-part-25">Zero-Shot Learning（利用目标类别的描述）</a></li><li class="site-toc-level-4"><a href="#w12-part-26">Open-Vocabulary Detection and GLIP（把短语接到候选区域）</a></li><li class="site-toc-level-3"><a href="#deepfusion">Cross-Attention Based Deep Fusion &amp; Custom Layer Based Deep Fusion（在语言模型内部接入视觉）</a></li><li class="site-toc-level-3"><a href="#earlyfusion">Non-Tokenized &amp; Tokenized Early Fusion（在输入端合并两种模态）</a></li><li class="site-toc-level-4"><a href="#w12-part-29">Non-Tokenized Early Fusion（连续特征接入）</a></li><li class="site-toc-level-4"><a href="#w12-part-30">Tokenized Early Fusion（离散视觉码接入）</a></li><li class="site-toc-level-2"><a href="#case-lab">Vision–Language Models: Inputs and Outputs（读图、定位、时序与弃答）</a></li><li class="site-toc-level-3"><a href="#caption">Image Captioning &amp; Visual Question Answering（描述与短答）</a></li><li class="site-toc-level-3"><a href="#count">Counting and Spatial Relationships &amp; Comparing Two Images（计数、方位与跨图比较）</a></li><li class="site-toc-level-3"><a href="#structured">OCR and Structured Extraction &amp; Chart Reading（字段抽取与图表运算）</a></li><li class="site-toc-level-4"><a href="#w12-part-34">OCR and Structured Extraction（按约定交出数据）</a></li><li class="site-toc-level-4"><a href="#w12-part-35">Chart Reading and Arithmetic（从量表走到计算）</a></li><li class="site-toc-level-3"><a href="#gui">GUI Grounding（把语言指令定位到像素框）</a></li><li class="site-toc-level-3"><a href="#time">Temporal Reasoning &amp; Audio–Visual Event Alignment（有序帧与声音起点）</a></li><li class="site-toc-level-4"><a href="#w12-part-38">Temporal Reasoning from Ordered Frames（从采样位置推方向）</a></li><li class="site-toc-level-4"><a href="#w12-part-39">Audio–Visual Event Alignment（跨输入对齐时刻）</a></li><li class="site-toc-level-3"><a href="#abstain">Recognizing an Unanswerable Question（识别证据不足的问题）</a></li><li class="site-toc-level-3"><a href="#protocol">Try Fresh Model Inference &amp; Create the Controlled Inputs（怎样比较一次模型运行）</a></li><li class="site-toc-level-3"><a href="#applications">Bias and Ethics Issues &amp; VLMs: Applications and Future（应用里的证据与责任）</a></li><li class="site-toc-level-2"><a href="#sources">Source Coverage（来源与资料限制）</a></li></ol></nav></dialog>
+<footer class="site-footer"><p><strong>CS5489 机器学习手册</strong><br>City University of Hong Kong · Machine Learning</p><nav aria-label="页脚"><a href="/Machine_Learning-learning-notes-and-files-CityUHK-cs5489/assignments/">作业与项目</a><a href="/Machine_Learning-learning-notes-and-files-CityUHK-cs5489/materials/">资料索引</a><a href="https://github.com/yqia03/Machine_Learning-learning-notes-and-files-CityUHK-cs5489">GitHub 仓库</a></nav></footer>
+<dialog id="site-search" aria-labelledby="site-search-title"><div class="site-search-top"><h2 id="site-search-title">搜索学习手册</h2><button id="site-search-close" aria-label="关闭搜索">关闭 <kbd>Esc</kbd></button></div><form id="site-search-form" role="search"><label for="site-search-input">术语、讲次或作业</label><input id="site-search-input" type="search" placeholder="例如 PCA、梯度下降、Lecture 8、Assignment 2" autocomplete="off"><button type="submit">搜索</button></form><p id="site-search-status" role="status" aria-live="polite">输入关键词开始搜索</p><ol id="site-search-results"></ol></dialog></body></html>

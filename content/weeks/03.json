@@ -1,0 +1,5 @@
+{
+  "title": "逻辑回归、支持向量机与特征工程",
+  "english": "Discriminative Classification",
+  "summary": "比较逻辑回归和最大间隔分类器，理解核函数、特征尺度和类别权重怎样改变决策边界。"
+}

@@ -1,0 +1,5 @@
+{
+  "title": "神经网络与反向传播",
+  "english": "Neural Networks and Backpropagation",
+  "summary": "手算感知机与多层网络的更新，再把图像块分类器用于滑窗人脸检测。"
+}

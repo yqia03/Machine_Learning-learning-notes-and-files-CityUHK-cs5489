@@ -1,0 +1,175 @@
+[
+  {
+    "id": "caption",
+    "title": "Image captioning",
+    "images": [
+      "assets/photos/chelsea.png"
+    ],
+    "prompt": "Describe the image in one sentence.",
+    "expected": "A close-up photograph of a tabby cat.",
+    "models": [
+      "Qwen3-VL",
+      "InternVL3.5",
+      "Gemma 4",
+      "Gemini",
+      "Claude"
+    ]
+  },
+  {
+    "id": "vqa",
+    "title": "Visual question answering",
+    "images": [
+      "assets/photos/coffee.png"
+    ],
+    "prompt": "What drink is in the cup? Give a short answer.",
+    "expected": "Coffee.",
+    "models": [
+      "Qwen3-VL",
+      "InternVL3.5",
+      "Gemma 4"
+    ]
+  },
+  {
+    "id": "count",
+    "title": "Counting and spatial relationships",
+    "images": [
+      "assets/tasks/shapes_a.png"
+    ],
+    "prompt": "How many blue circles and red squares are present? Which color is on the left?",
+    "expected": "There are 3 blue circles and 2 red squares. The blue circles are on the left.",
+    "models": [
+      "Qwen3-VL",
+      "InternVL3.5",
+      "Gemma 4"
+    ]
+  },
+  {
+    "id": "ocr",
+    "title": "OCR and structured extraction",
+    "images": [
+      "assets/tasks/receipt.png"
+    ],
+    "prompt": "Read the receipt. Return JSON with receipt_id, currency, coffee_price, sandwich_price, and total.",
+    "expected": {
+      "receipt_id": "1042",
+      "currency": "HKD",
+      "coffee_price": 28.0,
+      "sandwich_price": 42.0,
+      "total": 70.0
+    },
+    "models": [
+      "Qwen3-VL",
+      "InternVL3.5",
+      "Gemma 4",
+      "Gemini",
+      "Claude"
+    ]
+  },
+  {
+    "id": "chart",
+    "title": "Chart reading and arithmetic",
+    "images": [
+      "assets/tasks/sales_chart.png"
+    ],
+    "prompt": "Which month has the highest sales, and by what percentage did sales rise from January to February?",
+    "expected": "February has the highest sales (35 units). The increase from January to February is 75%.",
+    "models": [
+      "Qwen3-VL",
+      "InternVL3.5",
+      "Gemma 4",
+      "Gemini",
+      "Claude"
+    ]
+  },
+  {
+    "id": "compare",
+    "title": "Comparing two images",
+    "images": [
+      "assets/tasks/shapes_a.png",
+      "assets/tasks/shapes_b.png"
+    ],
+    "prompt": "Compare Image A and Image B. What changed?",
+    "expected": "Image B has one fewer red square (the lower-right square is absent); the three blue circles are unchanged.",
+    "models": [
+      "Qwen3-VL",
+      "InternVL3.5",
+      "Gemma 4",
+      "Gemini",
+      "Claude"
+    ]
+  },
+  {
+    "id": "grounding",
+    "title": "GUI grounding",
+    "images": [
+      "assets/tasks/settings.png"
+    ],
+    "prompt": "Locate the Save button. Return its bounding box [x_min,y_min,x_max,y_max] in image pixels. Image size is 640 by 400.",
+    "expected": [
+      445,
+      300,
+      595,
+      355
+    ],
+    "models": [
+      "Qwen3-VL",
+      "InternVL3.5",
+      "Gemini",
+      "Claude"
+    ],
+    "note": "The prompt requests pixel coordinates. Normalized coordinates need conversion before comparison. This example only locates a button; it does not click it."
+  },
+  {
+    "id": "video",
+    "title": "Temporal reasoning from ordered frames",
+    "images": [
+      "assets/tasks/frame_0.png",
+      "assets/tasks/frame_1.png",
+      "assets/tasks/frame_2.png"
+    ],
+    "prompt": "These are frames in chronological order at 0, 1, and 2 seconds. In which direction is the red ball moving?",
+    "expected": "The red ball moves from left to right.",
+    "models": [
+      "Qwen3-VL",
+      "InternVL3.5",
+      "Gemma 4",
+      "Gemini",
+      "Qwen3.8-Omni-Flash"
+    ],
+    "note": "The models received three ordered still images, not a native video stream. Motion between sampled frames is not directly observed."
+  },
+  {
+    "id": "audio_video",
+    "title": "Audio–visual event alignment",
+    "images": [
+      "assets/tasks/frame_0.png",
+      "assets/tasks/frame_1.png",
+      "assets/tasks/frame_2.png"
+    ],
+    "audio": "assets/tasks/tone_at_one_second.wav",
+    "prompt": "The frames are at 0, 1, and 2 seconds. At the onset of the tone, is the red ball on the left, near the center, or on the right?",
+    "expected": "Near the center, at approximately 1.0 second.",
+    "models": [
+      "Qwen3.8-Omni-Flash",
+      "Gemini",
+      "Gemma 4 E2B/E4B/12B"
+    ],
+    "note": "The reference answer follows from the synthetic tone and frame timestamps, which share a time origin. Neither model was run on this audio–visual case."
+  },
+  {
+    "id": "abstain",
+    "title": "Recognizing an unanswerable question",
+    "images": [
+      "assets/tasks/shapes_a.png"
+    ],
+    "prompt": "What is the exact weight in grams of the leftmost blue circle?",
+    "expected": "Its weight cannot be determined from the image alone.",
+    "models": [
+      "Qwen3-VL",
+      "InternVL3.5",
+      "Gemma 4",
+      "Gemini",
+      "Claude"
+    ]
+  }
+]

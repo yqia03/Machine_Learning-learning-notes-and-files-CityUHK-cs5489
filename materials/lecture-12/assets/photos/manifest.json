@@ -1,0 +1,74 @@
+[
+  {
+    "id": "astronaut",
+    "file": "assets/photos/astronaut.png",
+    "caption": "an astronaut wearing a spacesuit",
+    "source": "https://raw.githubusercontent.com/scikit-image/scikit-image/v0.21.0/skimage/data/astronaut.png",
+    "dataset": "scikit-image sample data v0.21.0",
+    "sha256": "88431cd9653ccd539741b555fb0a46b61558b301d4110412b5bc28b5e3ea6cb5"
+  },
+  {
+    "id": "cat",
+    "file": "assets/photos/chelsea.png",
+    "caption": "a close-up photo of a cat",
+    "source": "https://raw.githubusercontent.com/scikit-image/scikit-image/v0.21.0/skimage/data/chelsea.png",
+    "dataset": "scikit-image sample data v0.21.0",
+    "sha256": "596aa1e7cb875eb79f437e310381d26b338a81c2da23439704a73c4651e8c4bb"
+  },
+  {
+    "id": "coffee",
+    "file": "assets/photos/coffee.png",
+    "caption": "a cup of coffee on a table",
+    "source": "https://raw.githubusercontent.com/scikit-image/scikit-image/v0.21.0/skimage/data/coffee.png",
+    "dataset": "scikit-image sample data v0.21.0",
+    "sha256": "cc02f8ca188b167c775a7101b5d767d1e71792cf762c33d6fa15a4599b5a8de7"
+  },
+  {
+    "id": "rocket",
+    "file": "assets/photos/rocket.jpg",
+    "caption": "a rocket standing on a launch pad",
+    "source": "https://raw.githubusercontent.com/scikit-image/scikit-image/v0.21.0/skimage/data/rocket.jpg",
+    "dataset": "scikit-image sample data v0.21.0",
+    "sha256": "c2dd0de7c538df8d111e479619b129464d0269d0ae5fd18ca91d33a7fdfea95c"
+  },
+  {
+    "id": "camera",
+    "file": "assets/photos/camera.png",
+    "caption": "a person standing behind a camera on a tripod",
+    "source": "https://raw.githubusercontent.com/scikit-image/scikit-image/v0.21.0/skimage/data/camera.png",
+    "dataset": "scikit-image sample data v0.21.0",
+    "sha256": "b0793d2adda0fa6ae899c03989482bff9a42d3d5690fc7e3648f2795d730c23a"
+  },
+  {
+    "id": "coins",
+    "file": "assets/photos/coins.png",
+    "caption": "a collection of metal coins",
+    "source": "https://raw.githubusercontent.com/scikit-image/scikit-image/v0.21.0/skimage/data/coins.png",
+    "dataset": "scikit-image sample data v0.21.0",
+    "sha256": "f8d773fc9cfa6f4d8e5942dc34d0a0788fcaed2a4fefbbed0aef5398d7ef4cba"
+  },
+  {
+    "id": "horse",
+    "file": "assets/photos/horse.png",
+    "caption": "a silhouette of a horse",
+    "source": "https://raw.githubusercontent.com/scikit-image/scikit-image/v0.21.0/skimage/data/horse.png",
+    "dataset": "scikit-image sample data v0.21.0",
+    "sha256": "c7fb60789fe394c485f842291ea3b21e50d140f39d6dcb5fb9917cc178225455"
+  },
+  {
+    "id": "galaxies",
+    "file": "assets/photos/hubble_deep_field.jpg",
+    "caption": "a deep-space photograph of distant galaxies",
+    "source": "https://raw.githubusercontent.com/scikit-image/scikit-image/v0.21.0/skimage/data/hubble_deep_field.jpg",
+    "dataset": "scikit-image sample data v0.21.0",
+    "sha256": "3a19c5dd8a927a9334bb1229a6d63711b1c0c767fb27e2286e7c84a3e2c2f5f4"
+  },
+  {
+    "id": "microscope",
+    "file": "assets/photos/ihc.png",
+    "caption": "a microscopic image of stained biological tissue",
+    "source": "https://raw.githubusercontent.com/scikit-image/scikit-image/v0.21.0/skimage/data/ihc.png",
+    "dataset": "scikit-image sample data v0.21.0",
+    "sha256": "f8dd1aa387ddd1f49d8ad13b50921b237df8e9b262606d258770687b0ef93cef"
+  }
+]

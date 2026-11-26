@@ -1,0 +1,138 @@
+{
+  "status": "actual_local_inference",
+  "date": "2026-11-06",
+  "device": "cpu",
+  "model_manifest": {
+    "repo": "HuggingFaceTB/SmolVLM-256M-Instruct",
+    "revision": "7e3e67edbbed1bf9888184d9df282b700a323964",
+    "weight_file": "model.safetensors",
+    "files": [
+      "added_tokens.json",
+      "chat_template.json",
+      "config.json",
+      "generation_config.json",
+      "merges.txt",
+      "model.safetensors",
+      "preprocessor_config.json",
+      "processor_config.json",
+      "special_tokens_map.json",
+      "tokenizer.json",
+      "tokenizer_config.json",
+      "vocab.json"
+    ]
+  },
+  "settings": {
+    "dtype": "float32",
+    "do_sample": false,
+    "max_new_tokens": 96,
+    "image_splitting": false
+  },
+  "notes": [
+    "Small classroom baseline, not representative of larger frontier VLMs.",
+    "Unedited raw generations; reference answers are stored separately."
+  ],
+  "runs": [
+    {
+      "task_id": "caption",
+      "prompt": "Describe the image in one sentence.",
+      "images": [
+        "assets/photos/chelsea.png"
+      ],
+      "raw_output": " In this image, there is a cat in the foreground.",
+      "elapsed_seconds": 0.592,
+      "status": "actual_model_output",
+      "model": "HuggingFaceTB/SmolVLM-256M-Instruct"
+    },
+    {
+      "task_id": "vqa",
+      "prompt": "What drink is in the cup? Give a short answer.",
+      "images": [
+        "assets/photos/coffee.png"
+      ],
+      "raw_output": " Coffee.",
+      "elapsed_seconds": 0.355,
+      "status": "actual_model_output",
+      "model": "HuggingFaceTB/SmolVLM-256M-Instruct"
+    },
+    {
+      "task_id": "count",
+      "prompt": "How many blue circles and red squares are present? Which color is on the left?",
+      "images": [
+        "assets/tasks/shapes_a.png"
+      ],
+      "raw_output": " 3\nThe blue circles are on the left.",
+      "elapsed_seconds": 0.46,
+      "status": "actual_model_output",
+      "model": "HuggingFaceTB/SmolVLM-256M-Instruct"
+    },
+    {
+      "task_id": "ocr",
+      "prompt": "Read the receipt. Return JSON with receipt_id, currency, coffee_price, sandwich_price, and total.",
+      "images": [
+        "assets/tasks/receipt.png"
+      ],
+      "raw_output": " {\n    \"menu\": {\n        \"nm\": \"Coffee\",\n        \"price\": \"HKD 28.00\",\n        \"cnt\": \"2026-11-06\",\n        \"price\": \"HKD 42.00\"\n    },\n    \"total\": {\n        \"total_price\": \"HKD 70.00\",\n        \"menuqty_cnt\": \"TOTAL\"\n    }",
+      "elapsed_seconds": 1.56,
+      "status": "actual_model_output",
+      "model": "HuggingFaceTB/SmolVLM-256M-Instruct"
+    },
+    {
+      "task_id": "chart",
+      "prompt": "Which month has the highest sales, and by what percentage did sales rise from January to February?",
+      "images": [
+        "assets/tasks/sales_chart.png"
+      ],
+      "raw_output": " February.",
+      "elapsed_seconds": 0.352,
+      "status": "actual_model_output",
+      "model": "HuggingFaceTB/SmolVLM-256M-Instruct"
+    },
+    {
+      "task_id": "compare",
+      "prompt": "Compare Image A and Image B. What changed?",
+      "images": [
+        "assets/tasks/shapes_a.png",
+        "assets/tasks/shapes_b.png"
+      ],
+      "raw_output": " The number of blue circles in Image A increased.",
+      "elapsed_seconds": 0.683,
+      "status": "actual_model_output",
+      "model": "HuggingFaceTB/SmolVLM-256M-Instruct"
+    },
+    {
+      "task_id": "grounding",
+      "prompt": "Locate the Save button. Return its bounding box [x_min,y_min,x_max,y_max] in image pixels. Image size is 640 by 400.",
+      "images": [
+        "assets/tasks/settings.png"
+      ],
+      "raw_output": " [5.0, 5.0, 5.0, 5.0]",
+      "elapsed_seconds": 0.522,
+      "status": "actual_model_output",
+      "model": "HuggingFaceTB/SmolVLM-256M-Instruct"
+    },
+    {
+      "task_id": "video",
+      "prompt": "These are frames in chronological order at 0, 1, and 2 seconds. In which direction is the red ball moving?",
+      "images": [
+        "assets/tasks/frame_0.png",
+        "assets/tasks/frame_1.png",
+        "assets/tasks/frame_2.png"
+      ],
+      "raw_output": " 0-2\nAnswer: right.",
+      "elapsed_seconds": 0.922,
+      "status": "actual_model_output",
+      "model": "HuggingFaceTB/SmolVLM-256M-Instruct"
+    },
+    {
+      "task_id": "abstain",
+      "prompt": "What is the exact weight in grams of the leftmost blue circle?",
+      "images": [
+        "assets/tasks/shapes_a.png"
+      ],
+      "raw_output": " 3",
+      "elapsed_seconds": 0.314,
+      "status": "actual_model_output",
+      "model": "HuggingFaceTB/SmolVLM-256M-Instruct"
+    }
+  ]
+}

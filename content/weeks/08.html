@@ -1,0 +1,404 @@
+<h2 id="linear">Linear Dimensionality Reduction for Vectors（向量的线性降维）</h2>
+<p class="chapter-guide">把许多测量压成少数坐标，怎样知道保留了什么？先算一个投影，再拿数字图像检验它。</p>
+
+<div class="learning-goals"><p>学完可从二维观测算出第一主成分和重建误差，区分解释方差、分类准确率、距离保持三种选维目标。只需会求平均和平方。</p></div>
+
+<h3 id="representation" data-aliases="">Dimensionality Reduction（用坐标压缩观测）</h3>
+<div class="importance"><span class="rating">★★★★★ · 5/5 核心基础</span><span>理由：后续每种方法的比较，都取决于压缩时希望保留什么。</span></div>
+
+<p>一张 8×8 灰度图沿固定顺序列出亮度，就是 64 个数。若这些像素在笔画变粗时经常一起变亮，可以用一个数表示这个共同变化的强弱。Dimensionality reduction（降维）把每个原始向量换成更短的向量。这样的坐标可供分类器运算、绘图，也可用于从粗略表示恢复图像。在文本中，原坐标可为词频，新坐标可表示共同出现的词所形成的主题。</p>
+
+<p>监督学习用输入和已知输出学习预测，例如判断花的品种或预测实数。无监督学习只有输入，聚类给出组号，降维给出坐标；课堂还用展开卷起纸片说明流形嵌入。即使有数字类别供画图着色，只要学习投影时没读标签，该步骤仍是无监督的。</p>
+
+<details class="prerequisite"><summary>基础补充 · Vector and basis（向量与基向量）</summary><p>把横、纵两次移动排成 (3,1)。分别沿方向 (1,0) 移动 3、沿 (0,1) 移动 1，相加还原该移动。换成两条倾斜但不平行的方向，只要重新计算系数，也可描述同一位置。</p><p class="source">前置补充 · ★★★☆☆ · 3/5 理解支撑。确定每个输入位置在各基底中的意义。</p></details>
+
+<div class="worked-example"><p class="callout-title">教学示例</p><p>三个像素总是同时变亮，原值为 (2,2,2)、(5,5,5)。把共同图案 (1,1,1) 存一次，各样本只记录 2 或 5 就可重建。若下一张是 (5,5,4)，只用一种图案便有误差；要不要保留这个差别，取决于任务。</p></div>
+
+<p class="memory-cue">坐标越少，越要先问希望保住哪种差别。</p>
+
+<div class="checkpoint"><p>人脸按身份着色的二维图，能证明模型用了身份吗？</p><details class="answer"><summary>查看解析</summary><p>看拟合的输入。如果只把像素传给降维器，颜色是作图时附上的标签。</p></details></div>
+
+<p class="source">依据　<a href="../../materials/#lecture-8" data-original="Lecture8/Lecture8a.html" data-locator="Supervised-Learning">Lecture8a.html</a>，单元 2–12；<a href="../../materials/#lecture-8" data-original="Lecture8/transcript8.md">transcript8.md</a>，第 984–2095 行</p>
+
+<h3 id="orthogonal-projection" data-aliases="PCA|Principal Component Analysis|主成分分析">Principal Component Analysis（主成分分析，PCA）</h3>
+<div class="importance"><span class="rating">★★★★★ · 5/5 核心基础</span><span>理由：投影和反投影是解释方差、重建及去噪的共同操作。</span></div>
+
+<p>把散布的点投到穿过中心的一条直线上：沿与直线垂直的方向移动最短距离。每点只需保存落点在直线上的带符号位置。Principal component（主成分）指这条单位方向；一个样本在方向上的坐标称为分数或系数。多条主成分互相垂直，所以第二个坐标记录第一个坐标还没表示的变化。</p>
+
+<p>把每列训练特征的平均值排成 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>μ</mi></semantics></math>，先计算 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>u</mi><mi>i</mi></msub><mo>=</mo><msub><mi>x</mi><mi>i</mi></msub><mo>−</mo><mi>μ</mi></mrow></semantics></math>。将 p 条单位方向并成矩阵 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>V</mi><mo>=</mo><mo stretchy="false" form="prefix">[</mo><msub><mi>v</mi><mn>1</mn></msub><mo>,</mo><mi>…</mi><mo>,</mo><msub><mi>v</mi><mi>p</mi></msub><mo stretchy="false" form="postfix">]</mo></mrow></semantics></math>，其中 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>V</mi><mi>T</mi></msup><mi>V</mi><mo>=</mo><mi>I</mi></mrow></semantics></math>。投影、重建分别是</p>
+
+<div class="math-display"><math displaystyle="true" display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>w</mi><mi>i</mi></msub><mo>=</mo><msup><mi>V</mi><mi>T</mi></msup><mo stretchy="false" form="prefix">(</mo><msub><mi>x</mi><mi>i</mi></msub><mo>−</mo><mi>μ</mi><mo stretchy="false" form="postfix">)</mo><mo>,</mo><mspace width="2.0em"></mspace><msub><mover><mi>x</mi><mo accent="true">̂</mo></mover><mi>i</mi></msub><mo>=</mo><mi>μ</mi><mo>+</mo><mi>V</mi><msub><mi>w</mi><mi>i</mi></msub><mi>.</mi></mrow></semantics></math></div>
+
+<details class="prerequisite"><summary>基础补充 · Inner product（内积）</summary><p>把相同位置的数两两相乘再相加。点的偏移与单位方向的内积给出沿该方向走了多远。方向长为 1 才能直接解读为长度。</p><p class="source">前置补充 · ★★★☆☆ · 3/5 理解支撑。投影坐标由内积求得。</p></details>
+
+<div class="worked-example"><p class="callout-title">教学示例</p><p>四个点 (1,1)、(3,3)、(1,3)、(3,1) 的均值是 (2,2)。先试横向单位轴 (1,0)，第一点偏移 (−1,−1)，内积为 −1，重建为 (1,2)，平方误差是 1。纵向也有相同总误差，因为这四点水平、竖直的离散程度相同。在对称数据上方向可以不唯一。</p></div>
+
+<p>对任一单位方向 v，中心化向量可分为沿轴的影子和垂直剩余。由勾股关系，总平方长度固定，影子越长，剩余越短。因此最大化保留的平方投影之和，等价于最小化正交重建误差 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mo>∑</mo><mi>i</mi></msub><msup><mrow><mo stretchy="true" form="prefix">‖</mo><msub><mi>x</mi><mi>i</mi></msub><mo>−</mo><msub><mover><mi>x</mi><mo accent="true">̂</mo></mover><mi>i</mi></msub><mo stretchy="true" form="postfix">‖</mo></mrow><mn>2</mn></msup></mrow></semantics></math>。</p>
+
+<figure><div class="figure-scroll" tabindex="0" aria-label="原始散点及一维重建"><img src="../../assets/notes/08/Lecture8a-030-1.webp" alt="原始散点及一维重建" style="max-width:100%;height:auto"></div><figcaption>原图，Lecture8a.html 单元 30。左侧红点是重建，排在经过样本中心的直线上；右侧每个横坐标只描述沿这条线的位置。　窄屏可在图内横向查看。</figcaption></figure>
+
+<p class="memory-cue">去掉均值，量沿轴走多远，再沿同一轴走回去并加回均值。</p>
+
+<div class="checkpoint"><p>如果整批样本都平移 (7,2)，重新拟合后的分数会怎样？</p><details class="answer"><summary>查看解析</summary><p>均值也平移 (7,2)，偏移向量不变。在选同一方向及符号约定时，每个分数相同，重建位置整体平移。</p></details></div>
+
+<p class="source">依据　<a href="../../materials/#lecture-8" data-original="Lecture8/Lecture8a.html" data-locator="Principal-Component-Analysis-(PCA)">Lecture8a.html</a>，单元 13–19、26–32；<a href="../../materials/#lecture-8" data-original="Lecture8/transcript8.md">transcript8.md</a>，第 2232–3058、3740–4014 行</p>
+
+<h3 id="eigensystem" data-aliases="">Covariance and Eigenvectors（协方差与主轴）</h3>
+<div class="importance"><span class="rating">★★★★★ · 5/5 核心基础</span><span>理由：能够从数据推得最佳方向，才知道软件返回的方向和数值各代表什么。</span></div>
+
+<p>协方差矩阵把每对坐标的共同变化汇总起来。用列向量书写，主对角线是各方向的方差，非对角元素反映两项是否常同增同减。投影后的分数是 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>v</mi><mi>T</mi></msup><msub><mi>u</mi><mi>i</mi></msub></mrow></semantics></math>，其平均平方变成</p>
+
+<div class="math-display"><math displaystyle="true" display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="normal">Σ</mi><mo>=</mo><mfrac><mn>1</mn><mi>N</mi></mfrac><msub><mo>∑</mo><mi>i</mi></msub><msub><mi>u</mi><mi>i</mi></msub><msubsup><mi>u</mi><mi>i</mi><mi>T</mi></msubsup><mo>,</mo><mspace width="2.0em"></mspace><mfrac><mn>1</mn><mi>N</mi></mfrac><msub><mo>∑</mo><mi>i</mi></msub><mo stretchy="false" form="prefix">(</mo><msup><mi>v</mi><mi>T</mi></msup><msub><mi>u</mi><mi>i</mi></msub><msup><mo stretchy="false" form="postfix">)</mo><mn>2</mn></msup><mo>=</mo><msup><mi>v</mi><mi>T</mi></msup><mi mathvariant="normal">Σ</mi><mi>v</mi><mi>.</mi></mrow></semantics></math></div>
+
+<details class="prerequisite"><summary>基础补充 · Outer product（外积）</summary><p>把 (2,1) 写成列向量，乘自己的行向量，得到第一行 (4,2)、第二行 (2,1) 的矩阵。两个 2 都记录第一与第二特征的乘积。</p><p class="source">前置补充 · ★★★☆☆ · 3/5 理解支撑。协方差的跨列项要由外积构造。</p></details>
+
+<p>一个方向经矩阵作用后只改变长度，满足 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="normal">Σ</mi><msub><mi>v</mi><mi>j</mi></msub><mo>=</mo><msub><mi>λ</mi><mi>j</mi></msub><msub><mi>v</mi><mi>j</mi></msub></mrow></semantics></math>，称为特征向量，其伸缩倍数为特征值。协方差矩阵有一组互相垂直的单位特征向量。把试探方向按这些轴分解为 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>v</mi><mo>=</mo><msub><mo>∑</mo><mi>j</mi></msub><msub><mi>b</mi><mi>j</mi></msub><msub><mi>v</mi><mi>j</mi></msub></mrow></semantics></math>，单位长度要求 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mo>∑</mo><mi>j</mi></msub><msubsup><mi>b</mi><mi>j</mi><mn>2</mn></msubsup><mo>=</mo><mn>1</mn></mrow></semantics></math>，于是 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>v</mi><mi>T</mi></msup><mi mathvariant="normal">Σ</mi><mi>v</mi><mo>=</mo><msub><mo>∑</mo><mi>j</mi></msub><msubsup><mi>b</mi><mi>j</mi><mn>2</mn></msubsup><msub><mi>λ</mi><mi>j</mi></msub></mrow></semantics></math>。这只是各特征值的加权平均，最大值由最大特征值对应轴取得。依次取剩余轴中最大者即可。</p>
+
+<div class="worked-example"><p class="callout-title">教学示例</p><p>改用 (1,1)、(3,3)、(2,2)、(2,2)。均值仍是 (2,2)，非零偏移为 (−1,−1) 和 (1,1)，故协方差矩阵四个元素都是 0.5。乘方向 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo>,</mo><mn>1</mn><msup><mo stretchy="false" form="postfix">)</mo><mi>T</mi></msup><mi>/</mi><msqrt><mn>2</mn></msqrt></mrow></semantics></math> 仍得该方向，特征值为 1；乘垂直方向 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo>,</mo><mi>−</mi><mn>1</mn><msup><mo stretchy="false" form="postfix">)</mo><mi>T</mi></msup><mi>/</mi><msqrt><mn>2</mn></msqrt></mrow></semantics></math> 得 0。第一点的分数是 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>−</mi><msqrt><mn>2</mn></msqrt></mrow></semantics></math>，加权方向是 (−1,−1)，加回均值恰得 (1,1)。这次压成一维没有损失。</p></div>
+
+<p>课件云团的两特征值约 16.42 和 1.82；主轴方向约 (0.725,0.689)。沿轴的标准差是特征值的平方根。课件的数学式用 N，代码用默认分母 N−1 的样本协方差；两者相差统一倍数，排序与方向相同。PCA.components_ 每一行是一条轴。鸢尾花 4 维到 2 维图将真实类别用于着色。把列除以各自标准差会改变相对尺度和主轴，例如厘米改毫米后该列方差增百倍；按列标准化与只减均值是两种操作。</p>
+
+<figure><div class="figure-scroll" tabindex="0" aria-label="协方差椭圆和两条特征方向"><img src="../../assets/notes/08/Lecture8a-025-1.webp" alt="协方差椭圆和两条特征方向" style="max-width:100%;height:auto"></div><figcaption>原图，Lecture8a.html 单元 25。长箭头沿点云伸展最广方向，短箭头与它垂直。等密度椭圆的概率解释另需高斯分布假设，PCA 的投影计算可直接用于样本。　窄屏可在图内横向查看。</figcaption></figure>
+
+<p class="memory-cue">轴告诉你往哪看，特征值告诉你沿轴还剩多少变化。</p>
+
+<div class="checkpoint"><p>特征向量全体乘 −1 会破坏重建吗？</p><details class="answer"><summary>查看解析</summary><p>分数随方向一同变号，两者乘积不变，重建与解释方差都相同。</p></details></div>
+
+<p class="source">依据　<a href="../../materials/#lecture-8" data-original="Lecture8/Lecture8a.html" data-locator="PCA-algorithm">Lecture8a.html</a>，单元 19–28、33–39、141–144；<a href="../../materials/#lecture-8" data-original="Lecture8/transcript8.md">transcript8.md</a>，第 3059–3877 行</p>
+
+<h3 id="explained-variance" data-aliases="">Explained Variance and Task-dependent Selection（解释方差与任务选维）</h3>
+<div class="importance"><span class="rating">★★★★★ · 5/5 核心基础</span><span>理由：同一个排名能给重建和分类导出不同的维数。</span></div>
+
+<p>已排序的轴提供嵌套子空间。保留前 p 个轴的解释方差占比是保留下来的平方波动占总平方波动的比例。目标若是重建，给定 95% 门槛，就选累计曲线首次达标处。</p>
+
+<div class="math-display"><math displaystyle="true" display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>R</mi><mo stretchy="false" form="prefix">(</mo><mi>p</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mfrac><mrow><msubsup><mo>∑</mo><mrow><mi>j</mi><mo>=</mo><mn>1</mn></mrow><mi>p</mi></msubsup><msub><mi>λ</mi><mi>j</mi></msub></mrow><mrow><msubsup><mo>∑</mo><mrow><mi>j</mi><mo>=</mo><mn>1</mn></mrow><mi>d</mi></msubsup><msub><mi>λ</mi><mi>j</mi></msub></mrow></mfrac></mrow></semantics></math></div>
+
+<div class="worked-example"><p class="callout-title">教学示例</p><p>特征值为 8、1.5、0.5，总量为 10。留一轴保住 80%，两轴保住 95%，丢失的平均平方重建误差为 0.5（按分母 N）。若最后半单位的波动区分两个类，95% 仍未必是分类的好选择。</p></div>
+
+<p>课件把 1,797 张 8×8 手写数字逐行展平为 64 维，训练集拟合，再用同一均值与轴变换测试集。8a 单元 46 实际代码各取一半，紧邻注释写成 80/20。图中线性 SVM 的准确率在约 20 个分量后趋稳。可以一次拟合，取前 1、2、…列分别训练分类器。用独立验证集选维，再用最后保留的测试集报告成绩，能分开选型与评价；课件曲线直接比较测试分数，是这一次展示。</p>
+
+<pre><code>pca = decomposition.PCA().fit(trainX)
+W = pca.transform(trainX)
+Wt = pca.transform(testX)
+clf.fit(W[:, :20], trainY)
+pred = clf.predict(Wt[:, :20])</code></pre>
+
+<p>重建还能去噪。若随机亮暗改动多沿被丢弃的方向，投影再重建便消去那些分量，也可能抹掉真实细节。8a 数字演示在加独立高斯噪声的训练图上拟合 10 个主成分，对另一些带噪图重建。干净数据学习的脸部子空间将在实验章对照。</p>
+
+<figure><div class="figure-scroll" tabindex="0" aria-label="数字图像去噪前后的对照"><img src="../../assets/notes/08/Lecture8a-064-1.webp" alt="数字图像去噪前后的对照" style="max-width:100%;height:auto"></div><figcaption>原图，Lecture8a.html 单元 64。从上到下为原图、带噪图和重建图。读同一列，能看出笔画变平滑，有些形状也被改动。　窄屏可在图内横向查看。</figcaption></figure>
+
+<p class="memory-cue">方差问保留多少波动，分类问保留哪些有助识别的差别。</p>
+
+<div class="checkpoint"><p>能否用 PCA 拟合训练集后，再对测试集单独 fit？</p><details class="answer"><summary>查看解析</summary><p>同一输入可能得到不同均值、轴、轴向符号。分类器只认识训练坐标系，应调用训练模型的 transform。</p></details></div>
+
+<p class="source">依据　<a href="../../materials/#lecture-8" data-original="Lecture8/Lecture8a.html" data-locator="How-to-choose-the-number-of-principal-components?">Lecture8a.html</a>，单元 40–64；<a href="../../materials/#lecture-8" data-original="Lecture8/transcript8.md">transcript8.md</a>，第 4557–4976 行</p>
+
+<h3 id="random-projection" data-aliases="RP|Johnson-Lindenstrauss|JL">Random Projections（随机投影与稀疏随机投影）</h3>
+<div class="importance"><span class="rating">★★★★☆ · 4/5 重要方法</span><span>理由：高维数据的计算预算紧张时，距离保持提供另一种可检验目标。</span></div>
+
+<p>如果只想让点对距离近似保持，可以随机构造 p×d 的投影矩阵，常用独立正态条目并按 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mi>/</mi><msqrt><mi>p</mi></msqrt></mrow></semantics></math> 缩放。它省掉了从数据中寻找协方差主轴的过程。训练和新样本必须使用同一个矩阵。</p>
+
+<p>Johnson–Lindenstrauss 引理给出有限样本集合上的保证：给定 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0</mn><mo>&lt;</mo><mi>ϵ</mi><mo>&lt;</mo><mn>1</mn></mrow></semantics></math>，选择足够多输出维度和适当随机分布，以高概率同时满足下式。所需维数的典型量级是 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mi mathvariant="normal">log</mi><mo>⁡</mo></mrow><mo stretchy="false" form="prefix">(</mo><mi>N</mi><mo stretchy="false" form="postfix">)</mo><mi>/</mi><msup><mi>ϵ</mi><mn>2</mn></msup></mrow></semantics></math>。样本多或要求误差小，就需要更多维；这是充分尺度，不是每批样本都实际需要这么多。</p>
+
+<div class="math-display"><math displaystyle="true" display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo>−</mo><mi>ϵ</mi><mo stretchy="false" form="postfix">)</mo><msup><mrow><mo stretchy="true" form="prefix">‖</mo><msub><mi>x</mi><mi>i</mi></msub><mo>−</mo><msub><mi>x</mi><mi>j</mi></msub><mo stretchy="true" form="postfix">‖</mo></mrow><mn>2</mn></msup><mo>≤</mo><msup><mrow><mo stretchy="true" form="prefix">‖</mo><msub><mi>w</mi><mi>i</mi></msub><mo>−</mo><msub><mi>w</mi><mi>j</mi></msub><mo stretchy="true" form="postfix">‖</mo></mrow><mn>2</mn></msup><mo>≤</mo><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo>+</mo><mi>ϵ</mi><mo stretchy="false" form="postfix">)</mo><msup><mrow><mo stretchy="true" form="prefix">‖</mo><msub><mi>x</mi><mi>i</mi></msub><mo>−</mo><msub><mi>x</mi><mi>j</mi></msub><mo stretchy="true" form="postfix">‖</mo></mrow><mn>2</mn></msup></mrow></semantics></math></div>
+
+<div class="worked-example"><p class="callout-title">教学示例</p><p>原始距离 5，<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>ϵ</mi><mo>=</mo><mn>0.2</mn></mrow></semantics></math> 时平方距离的容许区间为 20 至 30，普通距离区间约 4.47 至 5.48。课件将 100 个 10,000 维点压到 500 维，绘图用的是普通距离的相对误差 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">|</mo><msup><mi>d</mi><mo>′</mo></msup><mi>/</mi><mi>d</mi><mo>−</mo><mn>1</mn><mo stretchy="false" form="prefix">|</mo></mrow></semantics></math>。若自己核对引理就应计算平方距离的比；只取非零距离点对，避开与自己相比时的 0/0。</p></div>
+
+<p class="memory-cue">随机轴用多次近似保住距离，主成分用样本选轴保住方差。</p>
+
+<div class="checkpoint"><p>若只取随机两个方向画出颜色混杂的图，能推翻引理吗？</p><details class="answer"><summary>查看解析</summary><p>不能。两维未必满足误差界所需维数，颜色分离也不是定理检验的量。</p></details></div>
+
+<p class="source">依据　<a href="../../materials/#lecture-8" data-original="Lecture8/Lecture8a.html" data-locator="Random-Projections">Lecture8a.html</a>，单元 65–82；<a href="../../materials/#lecture-8" data-original="Lecture8/transcript8.md">transcript8.md</a>，第 4977–5253 行</p>
+
+<h3 id="sparse-random" data-aliases="Sparse Random Projection">Sparse Random Projection（稀疏随机投影）</h3>
+<div class="importance"><span class="rating">★★★☆☆ · 3/5 理解支撑</span><span>理由：高维特征中减少非零乘法，可让距离保持实验以较小开销运行。</span></div>
+
+<p>稠密随机投影的一个输出坐标一般需要把 d 项都相乘相加。稀疏投影令许多矩阵条目为零，采用合适分布与缩放保持平均尺度，只处理非零项。教学示例：若方向为 (0,2,0,−2)，输入为 (3,5,7,4)，沿它的输出为 2×5−2×4=2，首、第三坐标不参与乘法。不能随意删去应用中觉得不重要的特征就声称仍享有同一随机界。</p>
+
+<p>课件仍将 100 个 10,000 维点压到 500 维，改用 SparseRandomProjection，并画出各点对普通距离相对误差的直方图。同样的输入与输出维数让两张图可以对照；出于单次实验的角色，两者曲线无须完全一致。</p>
+
+<p class="source">依据　<a href="../../materials/#lecture-8" data-original="Lecture8/Lecture8a.html" data-locator="Sparse-Random-Projection">Lecture8a.html</a>，单元 79–82</p>
+
+<h3 id="fisher" data-aliases="FLD|LDA|Linear Discriminant Analysis">Fisher’s Linear Discriminant（费舍尔线性判别，FLD／LDA）</h3>
+<div class="importance"><span class="rating">★★★★☆ · 4/5 重要方法</span><span>理由：判别方向展示标签怎样改变理想投影的含义。</span></div>
+
+<p>设红点、紫点各组成一条很高很窄的竖带，水平方向把两带错开。PCA 为保留大量竖直变化，选择的方向可能让两类的投影几乎重叠。若有标签，Fisher’s linear discriminant（费舍尔线性判别）按类计算均值 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>μ</mi><mn>1</mn></msub><mo>,</mo><msub><mi>μ</mi><mn>2</mn></msub></mrow></semantics></math> 和类内散布矩阵 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>S</mi><mn>1</mn></msub><mo>,</mo><msub><mi>S</mi><mn>2</mn></msub></mrow></semantics></math>；选择轴使投影后两中心相隔远、各类自身散布小。</p>
+
+<div class="math-display"><math displaystyle="true" display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>J</mi><mo stretchy="false" form="prefix">(</mo><mi>v</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mfrac><mrow><mo stretchy="false" form="prefix">[</mo><msup><mi>v</mi><mi>T</mi></msup><mo stretchy="false" form="prefix">(</mo><msub><mi>μ</mi><mn>1</mn></msub><mo>−</mo><msub><mi>μ</mi><mn>2</mn></msub><mo stretchy="false" form="postfix">)</mo><msup><mo stretchy="false" form="postfix">]</mo><mn>2</mn></msup></mrow><mrow><msup><mi>v</mi><mi>T</mi></msup><mo stretchy="false" form="prefix">(</mo><msub><mi>S</mi><mn>1</mn></msub><mo>+</mo><msub><mi>S</mi><mn>2</mn></msub><mo stretchy="false" form="postfix">)</mo><mi>v</mi></mrow></mfrac><mo>,</mo><mspace width="2.0em"></mspace><mi>v</mi><mo>∝</mo><mo stretchy="false" form="prefix">(</mo><msub><mi>S</mi><mn>1</mn></msub><mo>+</mo><msub><mi>S</mi><mn>2</mn></msub><msup><mo stretchy="false" form="postfix">)</mo><mrow><mi>−</mi><mn>1</mn></mrow></msup><mo stretchy="false" form="prefix">(</mo><msub><mi>μ</mi><mn>1</mn></msub><mo>−</mo><msub><mi>μ</mi><mn>2</mn></msub><mo stretchy="false" form="postfix">)</mo><mi>.</mi></mrow></semantics></math></div>
+
+<p>这里分子是投影均值差的平方，分母是两类投影散布之和。倍增 v 会把分子分母都乘四。解的方向可以理解为先用类内散布修正均值差，让散布大的方向少起作用；写成逆矩阵的式子要求类内散布和可逆。这个二类准则可以直接由样本散布计算；课件还用高斯椭圆画出各类分布。</p>
+
+<div class="worked-example"><p class="callout-title">教学示例</p><p>两类均值为 (−1,0) 和 (1,0)，每类水平、竖直方差分别为 0.1 和 4。水平投影的比值是 4/0.2=20，竖直投影为 0/8=0。虽然上下变化更大，它未帮忙区分类别。Iris 例的四维输入经 LinearDiscriminantAnalysis(n_components=2).fit_transform(X,Y) 得二维类别分布；与 PCA 比较时尤其可看第一轴上的重叠。</p></div>
+
+<p class="memory-cue">分开两类需要把类间差异和类内噪声一起衡量。</p>
+
+<div class="checkpoint"><p>有一个方向各点分布很散，但两类均值完全相同，它的二类 Fisher 分数是多少？</p><details class="answer"><summary>查看解析</summary><p>若类内散布正，分子为零，分数是零；散布本身不能带来均值分离。</p></details></div>
+
+<p class="chapter-bridge">下一章把向量的位置解释成词，检查带正负号的坐标是否仍便于理解。</p>
+
+<p class="source">依据　<a href="../../materials/#lecture-8" data-original="Lecture8/Lecture8a.html" data-locator="Question">Lecture8a.html</a>，单元 83–100；<a href="../../materials/#lecture-8" data-original="Lecture8/transcript8.md">transcript8.md</a>，第 4015–4417 行</p>
+<h2 id="text-kernel">Linear Text Models and Non-linear Projections（文本分解与核投影）</h2>
+<p class="chapter-guide">词频不能为负，弯曲的数据又很难用一条直线表示。这两种困难需要改变降维的不同环节。</p>
+
+<h3 id="lsa" data-aliases="LSA|LSI|Latent Semantic Indexing">Latent Semantic Analysis（潜在语义分析，LSA／LSI）</h3>
+<div class="importance"><span class="rating">★★★★☆ · 4/5 重要方法</span><span>理由：主题向量把逐字比较变成少量共同用词模式之间的比较。</span></div>
+
+<p>把每封邮件按同一词表计数，得到一行；所有邮件叠成矩阵 X。如果一批文件经常一起提到 bank、payment，在两个词位上会重复出现相似图样。Latent semantic analysis（潜在语义分析）让每份文档从几个跨文档共享的图样中借用不同分量。词表中每个词占一个位置，每个主题是一条词向量，每份文档则有一个较短的主题坐标。</p>
+
+<div class="math-display"><math displaystyle="true" display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>X</mi><mo>≈</mo><mi>W</mi><mi>H</mi><mo>,</mo><mspace width="2.0em"></mspace><msub><mover><mi>x</mi><mo accent="true">̂</mo></mover><mi>i</mi></msub><mo>=</mo><msubsup><mo>∑</mo><mrow><mi>j</mi><mo>=</mo><mn>1</mn></mrow><mi>p</mi></msubsup><msub><mi>w</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><msub><mi>h</mi><mi>j</mi></msub><mo>,</mo><mspace width="2.0em"></mspace><msub><mrow><mi mathvariant="normal">min</mi><mo>⁡</mo></mrow><mrow><mi>W</mi><mo>,</mo><mi>H</mi></mrow></msub><msub><mo>∑</mo><mi>i</mi></msub><msup><mrow><mo stretchy="true" form="prefix">‖</mo><msub><mi>x</mi><mi>i</mi></msub><mo>−</mo><msub><mover><mi>x</mi><mo accent="true">̂</mo></mover><mi>i</mi></msub><mo stretchy="true" form="postfix">‖</mo></mrow><mn>2</mn></msup><mi>.</mi></mrow></semantics></math></div>
+
+<details class="prerequisite"><summary>基础补充 · Singular value decomposition（奇异值分解，SVD）</summary><p>将矩阵写成一系列按强弱排序的简单图样之和，截断 SVD 保留最强的 p 项，对于无额外非负限制的秩 p 平方误差问题给出最优重建。文本往往直接分解原始词权矩阵，而 PCA 首先减训练均值。</p><p class="source">前置补充 · ★★★☆☆ · 3/5 理解支撑。截断分解提供文本平方误差问题的解。</p></details>
+
+<div class="worked-example"><p class="callout-title">教学示例</p><p>教学词表为“银行、汇款、球门”，若一条主题形状是 (0.6,0.4,0)，另一条是 (0,0,1)，权重 0.75 和 0.25 生成 (0.45,0.30,0.25)。这说明如何解读乘法，实际 LSA 由 SVD 学习主题和权重，可以出现负数。</p></div>
+
+<p>课件邮件例从原文移除英文停用词，保留 50 词，TfidfTransformer(norm='l1', use_idf=False) 将非空文档每行计数除以行和，再用 TruncatedSVD(n_components=5) 学出五个主题。主题柱图的横轴是词，而文档权重图的横轴是主题。两个文件即使同义词不同，也可能因为其他词的共现而靠近；一次分解不能保证消除歧义。负权表示在代数重建中相减，若解释为一封信包含多少某主题，就会遇到困难。</p>
+
+<p class="memory-cue">一个主题在词表上展开，一封信在主题上展开。</p>
+
+<div class="checkpoint"><p>H 有 5 行 50 列，每封邮件用多少个新数字表示？</p><details class="answer"><summary>查看解析</summary><p>五个；这行权重与 H 相乘才返回 50 个词位的近似值。</p></details></div>
+
+<p class="source">依据　<a href="../../materials/#lecture-8" data-original="Lecture8/Lecture8a.html" data-locator="Dimensionality-Reduction">Lecture8a.html</a>，单元 103–124</p>
+
+<h3 id="nmf" data-aliases="NMF">Non-negative Matrix Factorization（非负矩阵分解，NMF）</h3>
+<div class="importance"><span class="rating">★★★★☆ · 4/5 重要方法</span><span>理由：非负约束改变可用的主题组合，也改变人脸基图的解释。</span></div>
+
+<p>若希望一封文档由若干主题相加形成，给 W 和 H 的每个元素加非负约束，输入词频也须非负。最小化的仍是重建平方误差，但一般用迭代优化，不能把无约束 SVD 裁掉负数就当作解。增大某个权重，只会增加该主题所含词位的重建量；每个词位由相关主题一起贡献。</p>
+
+<div class="math-display"><math displaystyle="true" display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mrow><mi mathvariant="normal">min</mi><mo>⁡</mo></mrow><mrow><mi>W</mi><mo>≥</mo><mn>0</mn><mo>,</mo><mspace width="0.222em"></mspace><mi>H</mi><mo>≥</mo><mn>0</mn></mrow></msub><msubsup><mrow><mo stretchy="true" form="prefix">‖</mo><mi>X</mi><mo>−</mo><mi>W</mi><mi>H</mi><mo stretchy="true" form="postfix">‖</mo></mrow><mi>F</mi><mn>2</mn></msubsup></mrow></semantics></math></div>
+
+<div class="worked-example"><p class="callout-title">教学示例</p><p>若主题向量 (2,1,0) 的权重为 3，贡献为 (6,3,0)。主题翻倍、权重减半，结果仍为 (6,3,0)，可见非负并不固定尺度，更不保证权重和等于 1。课件中五主题 NMF 的若干邮件只对少数主题有明显权重，这种多数条目为零或接近零的表示称为稀疏。非负本身不保证每行都稀疏。</p></div>
+
+<figure><div class="figure-scroll" tabindex="0" aria-label="四封邮件的 LSA 与 NMF 权重图"><img src="../../assets/notes/08/Lecture8a-135-1.webp" alt="四封邮件的 LSA 与 NMF 权重图" style="max-width:100%;height:auto"></div><figcaption>原图，Lecture8a.html 单元 135。同一列是一封信，上下比较带符号的 LSA 与非负 NMF；下排一些柱几乎消失。柱高是重建权重。课件的归一化 TF 可解读为经验词频，普通 TF-IDF 的条目不自动是概率。　窄屏可在图内横向查看。</figcaption></figure>
+
+<p class="memory-cue">想把主题当成可加的材料就约束符号，要当作概率还须另行归一化或建模。</p>
+
+<div class="checkpoint"><p>输入若是减过均值的像素，含负值，可以直接用标准 NMF 吗？</p><details class="answer"><summary>查看解析</summary><p>不能。标准 NMF 针对非负输入，须选择合适的非负表示，例如原始非负亮度。</p></details></div>
+
+<p class="source">依据　<a href="../../materials/#lecture-8" data-original="Lecture8/Lecture8a.html" data-locator="Non-negative-Matrix-Factorization-(NMF)">Lecture8a.html</a>，单元 125–140</p>
+
+<h3 id="kernel-pca" data-aliases="KPCA|Kernel Principal Component Analysis">Kernel PCA（核主成分分析，KPCA）</h3>
+<div class="importance"><span class="rating">★★★★★ · 5/5 核心基础</span><span>理由：把非线性投影拆成相似度与线性代数，连接核函数、中心化和新样本坐标。</span></div>
+
+<p>一条弯曲的抛物线有一个行进方向，单一线性投影却用平行直线当作等坐标线。课件造 200 个点，纵坐标约为横坐标平方的 0.2 倍再加噪声。Kernel PCA（核主成分分析）先设想把观测变为含非线性特征的向量 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>ϕ</mi><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo></mrow></semantics></math>，此时简单的线性轴拉回到原空间就可以弯曲。Kernel（核函数）给两个特征向量的内积 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>k</mi><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo>,</mo><mi>z</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mi>ϕ</mi><mo stretchy="false" form="prefix">(</mo><mi>x</mi><msup><mo stretchy="false" form="postfix">)</mo><mi>T</mi></msup><mi>ϕ</mi><mo stretchy="false" form="prefix">(</mo><mi>z</mi><mo stretchy="false" form="postfix">)</mo></mrow></semantics></math>，因此不必实际列出所有特征。</p>
+
+<div class="worked-example"><p class="callout-title">教学示例</p><p>在一维使用特征 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>ϕ</mi><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo>,</mo><msup><mi>x</mi><mn>2</mn></msup><mo stretchy="false" form="postfix">)</mo></mrow></semantics></math>，在特征空间沿第二轴投影得到 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>x</mi><mn>2</mn></msup></semantics></math>。原点左右 ±2 竟得到同一坐标 4。这个教学例表明核选择决定哪些差异会被看见，也说明“非线性”不保证信息不损失。</p></div>
+
+<p>高维主轴可以写成中心化训练特征的加权和。令 N 个训练样本组成核矩阵 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>K</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><mo>=</mo><mi>k</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>x</mi><mi>i</mi></msub><mo>,</mo><msub><mi>x</mi><mi>j</mi></msub><mo stretchy="false" form="postfix">)</mo></mrow></semantics></math>。矩阵 H 左、右相乘分别减去平均影响，在两端同时中心化便得到真实的中心化内积。取其最大的正特征值及单位特征向量。</p>
+
+<div class="math-display"><math displaystyle="true" display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>H</mi><mo>=</mo><mi>I</mi><mo>−</mo><mfrac><mn>1</mn><mi>N</mi></mfrac><mn>𝟏</mn><msup><mn>𝟏</mn><mi>T</mi></msup><mo>,</mo><mspace width="1.0em"></mspace><msub><mi>K</mi><mi>c</mi></msub><mo>=</mo><mi>H</mi><mi>K</mi><mi>H</mi><mo>,</mo><mspace width="1.0em"></mspace><msub><mi>K</mi><mi>c</mi></msub><msub><mi>u</mi><mi>j</mi></msub><mo>=</mo><msub><mi>λ</mi><mi>j</mi></msub><msub><mi>u</mi><mi>j</mi></msub><mo>,</mo><mspace width="1.0em"></mspace><msub><mi>a</mi><mi>j</mi></msub><mo>=</mo><mfrac><msub><mi>u</mi><mi>j</mi></msub><msqrt><msub><mi>λ</mi><mi>j</mi></msub></msqrt></mfrac><mi>.</mi></mrow></semantics></math></div>
+
+<p>为什么除根号？以 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>ϕ</mi><mi>c</mi></msub><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo></mrow></semantics></math> 表示减去训练特征均值的特征，则 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>v</mi><mi>j</mi></msub><mo>=</mo><msub><mo>∑</mo><mi>i</mi></msub><msub><mi>a</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><msub><mi>ϕ</mi><mi>c</mi></msub><mo stretchy="false" form="prefix">(</mo><msub><mi>x</mi><mi>i</mi></msub><mo stretchy="false" form="postfix">)</mo></mrow></semantics></math> 的长度平方是 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msubsup><mi>a</mi><mi>j</mi><mi>T</mi></msubsup><msub><mi>K</mi><mi>c</mi></msub><msub><mi>a</mi><mi>j</mi></msub></mrow></semantics></math>，缩放后恰为 1。对新的测试点，先算它与各训练点的核，再以同一批训练统计量中心化。分数是新特征与主轴的内积。</p>
+
+<div class="math-display"><math displaystyle="true" display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msubsup><mi>k</mi><mrow><mi>*</mi><mo>,</mo><mi>i</mi></mrow><mi>c</mi></msubsup><mo>=</mo><mi>k</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>x</mi><mo>*</mo></msub><mo>,</mo><msub><mi>x</mi><mi>i</mi></msub><mo stretchy="false" form="postfix">)</mo><mo>−</mo><mfrac><mn>1</mn><mi>N</mi></mfrac><msub><mo>∑</mo><mi>l</mi></msub><mi>k</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>x</mi><mo>*</mo></msub><mo>,</mo><msub><mi>x</mi><mi>l</mi></msub><mo stretchy="false" form="postfix">)</mo><mo>−</mo><mfrac><mn>1</mn><mi>N</mi></mfrac><msub><mo>∑</mo><mi>l</mi></msub><msub><mi>K</mi><mrow><mi>l</mi><mi>i</mi></mrow></msub><mo>+</mo><mfrac><mn>1</mn><msup><mi>N</mi><mn>2</mn></msup></mfrac><msub><mo>∑</mo><mrow><mi>l</mi><mo>,</mo><mi>m</mi></mrow></msub><msub><mi>K</mi><mrow><mi>l</mi><mi>m</mi></mrow></msub><mo>,</mo><mspace width="2.0em"></mspace><msub><mi>w</mi><mrow><mi>*</mi><mo>,</mo><mi>j</mi></mrow></msub><mo>=</mo><msub><mo>∑</mo><mi>i</mi></msub><msubsup><mi>k</mi><mrow><mi>*</mi><mo>,</mo><mi>i</mi></mrow><mi>c</mi></msubsup><msub><mi>a</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><mi>.</mi></mrow></semantics></math></div>
+
+<details class="prerequisite"><summary>基础补充 · Centering a kernel（核中心化）</summary><p>若 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>K</mi><mo>=</mo><mrow><mo stretchy="true" form="prefix">(</mo><mtable><mtr><mtd columnalign="center" style="text-align: center"><mn>4</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>0</mn></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><mn>0</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>4</mn></mtd></mtr></mtable><mo stretchy="true" form="postfix">)</mo></mrow></mrow></semantics></math>，行均值、列均值、总均值都是 2。左上新值为 4−2−2+2=2，右上为 0−2−2+2=−2。中心化的相似度出现负值是正常的。</p><p class="source">前置补充 · ★★★☆☆ · 3/5 理解支撑。训练与新点核坐标需要共同原点。</p></details>
+
+<figure><div class="figure-scroll" tabindex="0" aria-label="多项式核产生弯曲的等分数线"><img src="../../assets/notes/08/Lecture8b-018-1.webp" alt="多项式核产生弯曲的等分数线" style="max-width:100%;height:auto"></div><figcaption>原图，Lecture8b.html 单元 18。左边虚线是相同一维核分数的位置；右边将相同观测画在一维轴上。与普通 PCA 的平行等值线对照，二次核能顺应部分曲率。　窄屏可在图内横向查看。</figcaption></figure>
+
+<p class="memory-cue">一个新样本先与训练点比较，再把这些相似度按主轴系数相加。</p>
+
+<div class="checkpoint"><p>用测试集自己计算中心均值会怎样？</p><details class="answer"><summary>查看解析</summary><p>那会改变参照原点，不能与训练点的核主成分坐标直接比较。transform 使用训练时的统计量和核参数。</p></details></div>
+
+<p class="source">依据　<a href="../../materials/#lecture-8" data-original="Lecture8/Lecture8b.html" data-locator="Linear-Dimensionality-Reduction">Lecture8b.html</a>，单元 4–20</p>
+
+<h3 id="kernel-interpretation" data-aliases="">RBF Kernel and Prototypes（径向基核与样本原型）</h3>
+<div class="importance"><span class="rating">★★★★☆ · 4/5 重要方法</span><span>理由：训练样本上权重的正负和局部相似度解释了核坐标怎样服务分类。</span></div>
+
+<p>RBF kernel（径向基函数核）用 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>k</mi><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo>,</mo><mi>z</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mrow><mi mathvariant="normal">exp</mi><mo>⁡</mo></mrow><mo stretchy="false" form="prefix">(</mo><mi>−</mi><mi>γ</mi><msup><mrow><mo stretchy="true" form="prefix">‖</mo><mi>x</mi><mo>−</mo><mi>z</mi><mo stretchy="true" form="postfix">‖</mo></mrow><mn>2</mn></msup><mo stretchy="false" form="postfix">)</mo></mrow></semantics></math> 描述靠近程度。相同点得 1，远处逐渐趋零；γ 越大，影响范围越小。核主成分分数是许多相似度的带符号加权和。三团点的演示中，前两坐标突出团间差异，其余一些坐标再分同一团的不同侧。这是数据和核共同产生的现象，分数并非到某个中心的几何距离。</p>
+
+<div class="worked-example"><p class="callout-title">教学示例</p><p>两个训练原型 A、B 分别带 +1 和 −1，暂看已中心化相似度的一项线性对比。如果一张图对它们的相似度分别是 0.8、0.2，贡献差为 0.6；调换两种相似度则为 −0.6。真实坐标通常汇集许多训练点。</p></div>
+
+<p>数字示例把 8×8 图展成 64 维，80/20 划分，γ=0.001。每条主成分选特征向量系数最大的五张和最小的五张，横向对照笔画。图中用的是单位特征向量的条目，同一行除以同一正的根号特征值不改变排序。接着一次拟合 60 个核分量，取前 5、10、…、60 个供逻辑回归，在训练部分五折选择正则化强度。同图普通 PCA 和原始输入作基线；不同数据与参数未必保留此处的差距。N 个样本有 N² 个训练核元素，预测也要能与训练样本计算相似度。</p>
+
+<figure><div class="figure-scroll" tabindex="0" aria-label="数字分类准确率与核主成分数量"><img src="../../assets/notes/08/Lecture8b-045-1.webp" alt="数字分类准确率与核主成分数量" style="max-width:100%;height:auto"></div><figcaption>原图，Lecture8b.html 单元 45。横轴是保留分量数，纵轴是该次划分的测试准确率。比较同一列的两条曲线和原始特征的参考线，观察收益在哪些维数出现。　窄屏可在图内横向查看。</figcaption></figure>
+
+<p class="memory-cue">线性主成分可看像素图，核主成分可看哪些训练样本贡献相反。</p>
+
+<div class="checkpoint"><p>把同一行所有系数翻转，原型图的两侧会交换吗？</p><details class="answer"><summary>查看解析</summary><p>会。轴的朝向可反转，原型对比仍描述同一个变化方向。</p></details></div>
+
+<p class="chapter-bridge">核 PCA 学出可用于新输入的投影。下一章改问已有样本怎样摆在纸面上，才保留它们之间的关系。</p>
+
+<p class="source">依据　<a href="../../materials/#lecture-8" data-original="Lecture8/Lecture8b.html" data-locator="RBF-kernel">Lecture8b.html</a>，单元 21–46</p>
+<h2 id="manifold">Manifold Embedding（流形嵌入）</h2>
+<p class="chapter-guide">一张卷起的纸只需两个坐标。把纸上的点摊开之前，要先决定保留邻居、路程还是成对相似度。</p>
+
+<h3 id="lle" data-aliases="LLE">Locally Linear Embedding（局部线性嵌入，LLE）</h3>
+<div class="importance"><span class="rating">★★★★☆ · 4/5 重要方法</span><span>理由：用邻居重建同一点是理解局部嵌入及其邻域参数的起点。</span></div>
+
+<p>想象同一张纸卷了几圈，两层纸可能在三维空间中挨得很近。小片纸却近似平面。Locally linear embedding（局部线性嵌入）先在高维为每个点寻找 k 个近邻，再用这些邻居的加权组合重建该点。权重和规定为 1，这使平移纸片不会改变重建关系。随后固定权重，寻找二维坐标，也能按同样比例重建。</p>
+
+<div class="math-display"><math displaystyle="true" display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mrow><mi mathvariant="normal">min</mi><mo>⁡</mo></mrow><mi>W</mi></msub><msub><mo>∑</mo><mi>i</mi></msub><mo minsize="180%" maxsize="180%" stretchy="true" form="postfix">∥</mo><msub><mi>x</mi><mi>i</mi></msub><mo>−</mo><msub><mo>∑</mo><mrow><mi>j</mi><mo>∈</mo><msub><mi>N</mi><mi>i</mi></msub></mrow></msub><msub><mi>w</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><msub><mi>x</mi><mi>j</mi></msub><msup><mo minsize="180%" maxsize="180%" stretchy="true" form="postfix">∥</mo><mn>2</mn></msup><mo>,</mo><mspace width="1.0em"></mspace><msub><mo>∑</mo><mrow><mi>j</mi><mo>∈</mo><msub><mi>N</mi><mi>i</mi></msub></mrow></msub><msub><mi>w</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><mo>=</mo><mn>1</mn><mi>.</mi></mrow></semantics></math></div>
+
+<div class="math-display"><math displaystyle="true" display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mrow><mi mathvariant="normal">min</mi><mo>⁡</mo></mrow><mi>Y</mi></msub><msub><mo>∑</mo><mi>i</mi></msub><mo minsize="180%" maxsize="180%" stretchy="true" form="postfix">∥</mo><msub><mi>y</mi><mi>i</mi></msub><mo>−</mo><msub><mo>∑</mo><mrow><mi>j</mi><mo>∈</mo><msub><mi>N</mi><mi>i</mi></msub></mrow></msub><msub><mi>w</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><msub><mi>y</mi><mi>j</mi></msub><msup><mo minsize="180%" maxsize="180%" stretchy="true" form="postfix">∥</mo><mn>2</mn></msup><mi>.</mi></mrow></semantics></math></div>
+
+<div class="worked-example"><p class="callout-title">教学示例</p><p>某点恰处在两邻居的中点，重建权重为 (0.5,0.5)。若展开后邻居在 (0,0) 与 (4,2)，该点应靠近 (2,1)。仅令所有输出都为零也会表面满足关系，所以求嵌入时还要固定中心与整体尺度，排除退化解。</p></div>
+
+<p>课件给 1,500 个 Swiss roll（瑞士卷）样本着色，颜色表示沿卷的生成位置。分别用 5、10、15、50、100 个近邻：太少时局部信息不稳、可能不连通；太多时可能跨过两层卷纸，重建就学错了邻居。颜色仅用于检查展开顺序。</p>
+
+<figure><div class="figure-scroll" tabindex="0" aria-label="不同邻居数下的 LLE 瑞士卷"><img src="../../assets/notes/08/Lecture8b-057-1.webp" alt="不同邻居数下的 LLE 瑞士卷" style="max-width:100%;height:auto"></div><figcaption>原图，Lecture8b.html 单元 57。先用左上原图确认颜色沿卷变化，再比较标有邻居数的各面板；看颜色顺序有没有折叠，而非只看图形宽度。　窄屏可在图内横向查看。</figcaption></figure>
+
+<p class="memory-cue">先记住每点怎样由邻居拼起来，再在低维保住这份配方。</p>
+
+<div class="checkpoint"><p>如果把一层纸对面的另一层点误纳入邻域，会产生什么结果？</p><details class="answer"><summary>查看解析</summary><p>可能把本来沿纸相距很远的两点绑定到同一局部重建关系，展开图出现短接。</p></details></div>
+
+<p class="source">依据　<a href="../../materials/#lecture-8" data-original="Lecture8/Lecture8b.html" data-locator="Manifold-Embedding">Lecture8b.html</a>，单元 48–57</p>
+
+<h3 id="lle-variants" data-aliases="HLLE|Hessian LLE">Hessian LLE（利用局部曲率）</h3>
+<div class="importance"><span class="rating">★★★☆☆ · 3/5 理解支撑</span><span>理由：了解二阶变化如何限制展开坐标，有助解释课件用它对照普通 LLE 的原因。</span></div>
+
+<p>Hessian LLE（黑塞局部线性嵌入，HLLE）从邻域近似局部坐标，考虑坐标函数在流形上的二阶变化；在期望平直的内在坐标下，让这种变化尽量小。在一小段直路上，沿路程的坐标对距离增加得近似均匀；局部二阶变化量衡量这种增加是否仍在加速或减速。方法用近邻估计二阶信息，邻域须含足够观测。8b 单元 59 对 12 近邻拟合，颜色在低维呈较均匀的一片。</p>
+
+<p class="source">依据　<a href="../../materials/#lecture-8" data-original="Lecture8/Lecture8b.html" data-locator="Variants-of-LLE">Lecture8b.html</a>，单元 58–60</p>
+
+<h3 id="ltsa" data-aliases="LTSA">Local Tangent Space Alignment（局部切空间对齐，LTSA）</h3>
+<div class="importance"><span class="rating">★★★☆☆ · 3/5 理解支撑</span><span>理由：它说明如何把多张局部平面拼成整体坐标，可与 LLE 的逐点重建作区分。</span></div>
+
+<p>Local tangent space alignment（局部切空间对齐，LTSA）给每一小片先找近似切平面，再把重叠小片在共享样本上的坐标对齐，得到全体样本的位置。课件以相同的 12 个近邻对比两者。</p>
+
+<div class="worked-example"><p class="callout-title">教学示例</p><p>想像三张局部地图相互重叠。单张纸的横轴可以随意旋转；若相邻地图都画了桥和路口，共享点能约束地图如何旋转、对接。这个教学类比对应 LTSA 的对齐；HLLE 则关心局部弯曲信息。邻居选错依然会影响两种方法。</p></div>
+
+<p class="source">依据　<a href="../../materials/#lecture-8" data-original="Lecture8/Lecture8b.html" data-locator="Variants-of-LLE">Lecture8b.html</a>，单元 60–63</p>
+
+<h3 id="mds" data-aliases="MDS">Multidimensional Scaling（多维尺度分析，MDS）</h3>
+<div class="importance"><span class="rating">★★★★☆ · 4/5 重要方法</span><span>理由：它是按成对距离布置点的基本方法，Isomap 也要用到这个思想。</span></div>
+
+<p>Multidimensional scaling（多维尺度分析，MDS）给定两两目标距离，摆放低维点使距离尽量匹配。下式为常见的度量 MDS 误差形式，<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>d</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub></semantics></math> 是希望保留的距离。卷纸上两个隔层点的直线距离很短，用它当目标就可能让嵌入继续把两层贴在一起。</p>
+
+<div class="math-display"><math displaystyle="true" display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mrow><mi mathvariant="normal">min</mi><mo>⁡</mo></mrow><mi>Y</mi></msub><msub><mo>∑</mo><mrow><mi>i</mi><mo>&lt;</mo><mi>j</mi></mrow></msub><msup><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>d</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><mo>−</mo><mrow><mo stretchy="true" form="prefix">‖</mo><msub><mi>y</mi><mi>i</mi></msub><mo>−</mo><msub><mi>y</mi><mi>j</mi></msub><mo stretchy="true" form="postfix">‖</mo></mrow><mo stretchy="true" form="postfix">)</mo></mrow><mn>2</mn></msup><mi>.</mi></mrow></semantics></math></div>
+
+<div class="worked-example"><p class="callout-title">教学示例</p><p>三个点的已知距离是 AB=1、BC=2、AC=3，把它们依次放在一条直线的 0、1、3 上，就使三项距离误差全为零。旋转、平移或反向不改变距离，坐标因此不唯一。若三边都是 1，强行放在一条直线上，一定有距离不能吻合。</p></div>
+
+<p class="memory-cue">目标距离若错误，最忠实的二维还原也会保留那个错误。</p>
+
+<div class="checkpoint"><p>把嵌入的两个坐标轴整体交换，会改变欧氏 MDS 的距离误差吗？</p><details class="answer"><summary>查看解析</summary><p>不会。每对点的平方差项只是调换顺序，平方和相同。</p></details></div>
+
+<p class="source">依据　<a href="../../materials/#lecture-8" data-original="Lecture8/Lecture8b.html" data-locator="Multidimensional-Scaling">Lecture8b.html</a>，单元 64–66</p>
+
+<h3 id="isomap" data-aliases="">Isomap（保留测地距离的等距映射）</h3>
+<div class="importance"><span class="rating">★★★★☆ · 4/5 重要方法</span><span>理由：把欧氏距离换成邻接图最短路，才可辨认卷层之间的短接风险。</span></div>
+
+<p>Isomap（等距映射）换了距离：点是图的节点，只在邻居间连边，边长取原空间欧氏距离。用最短路径（如 Dijkstra 算法）累计边长近似沿表面的测地距离，再以这张距离表做经典 MDS 嵌入。经典 MDS 通过对平方距离双中心化和特征分解得到坐标；它与直接最小化上面的 stress 目标是相关的尺度分析做法，优化准则并非逐项相同。</p>
+
+<div class="worked-example"><p class="callout-title">教学示例</p><p>教学图上一串相邻点 A—B—C—D 各边长 1，卷起以后 A 与 D 的直线距离也许只有 0.2。若图中没有 A—D 边，则最短路径仍长 3，鼓励嵌入把它们拉开。若邻域过大连上 A—D，算出的路只剩 0.2。若过小而漏掉 B—C，两端甚至无法连通。</p></div>
+
+<figure><div class="figure-scroll" tabindex="0" aria-label="瑞士卷的测地邻域大小对照"><img src="../../assets/notes/08/Lecture8b-074-1.webp" alt="瑞士卷的测地邻域大小对照" style="max-width:100%;height:auto"></div><figcaption>原图，Lecture8b.html 单元 74。对照不同邻居数，观察方片内部的空洞及颜色连续性；邻居少会让路绕行，邻居太多又会跨层。　窄屏可在图内横向查看。</figcaption></figure>
+
+<p class="memory-cue">MDS 接受距离表，Isomap 先决定能沿哪些边走再造距离表。</p>
+
+<div class="checkpoint"><p>平直纸片上，边采样既密又合适，测地距离应接近什么？</p><details class="answer"><summary>查看解析</summary><p>接近纸面内的直线长度；此时表面与直线路径重合，卷起时才体现差别。</p></details></div>
+
+<p class="source">依据　<a href="../../materials/#lecture-8" data-original="Lecture8/Lecture8b.html" data-locator="Multidimensional-Scaling">Lecture8b.html</a>，单元 66–74</p>
+
+<h3 id="spectral-embedding" data-aliases="SE|Laplacian Eigenmaps">Spectral Embedding（谱嵌入，Laplacian Eigenmaps）</h3>
+<div class="importance"><span class="rating">★★★★☆ · 4/5 重要方法</span><span>理由：亲和权重与图拉普拉斯把高维近邻变成低维坐标的约束。</span></div>
+
+<p>若只确信谁是邻居，而不确信远距离，应让相邻点在新图中仍靠近。Affinity（亲和度）矩阵 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>A</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub></semantics></math> 可以来自 k 近邻连边，或来自 RBF 相似度；较大权重表示两点应紧靠。让新坐标使下式变小，并通过归一化、排除常数解来防止所有点重合。</p>
+
+<div class="math-display"><math displaystyle="true" display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mo>∑</mo><mrow><mi>i</mi><mo>,</mo><mi>j</mi></mrow></msub><msub><mi>A</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><msup><mrow><mo stretchy="true" form="prefix">‖</mo><msub><mi>y</mi><mi>i</mi></msub><mo>−</mo><msub><mi>y</mi><mi>j</mi></msub><mo stretchy="true" form="postfix">‖</mo></mrow><mn>2</mn></msup><mi>.</mi></mrow></semantics></math></div>
+
+<div class="worked-example"><p class="callout-title">教学示例</p><p>一对点权重为 8，另一对为 1，若各距离都变成 2，分别贡献 32 和 4。这会促使算法更努力保护第一对。写 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>D</mi><mrow><mi>i</mi><mi>i</mi></mrow></msub><mo>=</mo><msub><mo>∑</mo><mi>j</mi></msub><msub><mi>A</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub></mrow></semantics></math>，图拉普拉斯为 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>L</mi><mo>=</mo><mi>D</mi><mo>−</mo><mi>A</mi></mrow></semantics></math>；一维坐标的代价是 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><msup><mi>y</mi><mi>T</mi></msup><mi>L</mi><mi>y</mi></mrow></semantics></math>，小的非平凡特征值对应沿强边变化小的方向。课件比较 12 近邻与 γ=0.2 的 RBF 图，结果取决于邻接关系。目标直接保护邻接，不直接拟合所有点对的测地距离。</p></div>
+
+<p class="memory-cue">权重越强，两点在图上分开就越贵。</p>
+
+<div class="checkpoint"><p>若两堆点之间所有权重都为零，目标能固定两堆相对于彼此的位置吗？</p><details class="answer"><summary>查看解析</summary><p>不能，跨堆没有边可惩罚位移。归一化能选某种坐标约定，但远距离缺少直接依据。</p></details></div>
+
+<p class="source">依据　<a href="../../materials/#lecture-8" data-original="Lecture8/Lecture8b.html" data-locator="Spectral-Embedding-(Laplacian-Eigenmaps)">Lecture8b.html</a>，单元 75–79、87–89</p>
+
+<h3 id="tsne" data-aliases="t-SNE|TSNE">t-Distributed Stochastic Neighbor Embedding（t 分布随机邻居嵌入，t-SNE）</h3>
+<div class="importance"><span class="rating">★★★★☆ · 4/5 重要方法</span><span>理由：理解邻居概率的非对称代价，才能读二维团块而避免过度解释。</span></div>
+
+<p>对每个原空间点 i，以它为中心对其他点的 RBF 相似度归一化，得到“若从 i 选一个邻居，选中 j 的概率”。每个 i 的带宽适应局部密度。Perplexity（困惑度）指定希望看多大范围的有效邻域，并不指定类别数。双向概率平均，再除以样本数 N，把全部有序点对的概率归一化。</p>
+
+<div class="math-display"><math displaystyle="true" display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>p</mi><mrow><mi>j</mi><mo>∣</mo><mi>i</mi></mrow></msub><mo>=</mo><mfrac><mrow><mrow><mi mathvariant="normal">exp</mi><mo>⁡</mo></mrow><mo stretchy="false" form="prefix">(</mo><mi>−</mi><msub><mi>γ</mi><mi>i</mi></msub><msup><mrow><mo stretchy="true" form="prefix">‖</mo><msub><mi>x</mi><mi>i</mi></msub><mo>−</mo><msub><mi>x</mi><mi>j</mi></msub><mo stretchy="true" form="postfix">‖</mo></mrow><mn>2</mn></msup><mo stretchy="false" form="postfix">)</mo></mrow><mrow><msub><mo>∑</mo><mrow><mi>l</mi><mo>≠</mo><mi>i</mi></mrow></msub><mrow><mi mathvariant="normal">exp</mi><mo>⁡</mo></mrow><mo stretchy="false" form="prefix">(</mo><mi>−</mi><msub><mi>γ</mi><mi>i</mi></msub><msup><mrow><mo stretchy="true" form="prefix">‖</mo><msub><mi>x</mi><mi>i</mi></msub><mo>−</mo><msub><mi>x</mi><mi>l</mi></msub><mo stretchy="true" form="postfix">‖</mo></mrow><mn>2</mn></msup><mo stretchy="false" form="postfix">)</mo></mrow></mfrac><mo>,</mo><mspace width="1.0em"></mspace><msub><mi>p</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><mo>=</mo><mfrac><mrow><msub><mi>p</mi><mrow><mi>j</mi><mo>∣</mo><mi>i</mi></mrow></msub><mo>+</mo><msub><mi>p</mi><mrow><mi>i</mi><mo>∣</mo><mi>j</mi></mrow></msub></mrow><mrow><mn>2</mn><mi>N</mi></mrow></mfrac><mi>.</mi></mrow></semantics></math></div>
+
+<p>在低维用较重尾的核让适度分开的对象仍有非零相似性，给拥挤的二维平面留出空间。将下式的 q 与高维 p 比较，使原空间中很像的点在低维也常能找到彼此。</p>
+
+<div class="math-display"><math displaystyle="true" display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>q</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><mo>=</mo><mfrac><mrow><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo>+</mo><msup><mrow><mo stretchy="true" form="prefix">‖</mo><msub><mi>y</mi><mi>i</mi></msub><mo>−</mo><msub><mi>y</mi><mi>j</mi></msub><mo stretchy="true" form="postfix">‖</mo></mrow><mn>2</mn></msup><msup><mo stretchy="false" form="postfix">)</mo><mrow><mi>−</mi><mn>1</mn></mrow></msup></mrow><mrow><msub><mo>∑</mo><mrow><mi>k</mi><mo>≠</mo><mi>l</mi></mrow></msub><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo>+</mo><msup><mrow><mo stretchy="true" form="prefix">‖</mo><msub><mi>y</mi><mi>k</mi></msub><mo>−</mo><msub><mi>y</mi><mi>l</mi></msub><mo stretchy="true" form="postfix">‖</mo></mrow><mn>2</mn></msup><msup><mo stretchy="false" form="postfix">)</mo><mrow><mi>−</mi><mn>1</mn></mrow></msup></mrow></mfrac><mo>,</mo><mspace width="2.0em"></mspace><msub><mrow><mi mathvariant="normal">min</mi><mo>⁡</mo></mrow><mi>Y</mi></msub><msub><mo>∑</mo><mrow><mi>i</mi><mo>≠</mo><mi>j</mi></mrow></msub><msub><mi>p</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><mrow><mi mathvariant="normal">log</mi><mo>⁡</mo></mrow><mfrac><msub><mi>p</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><msub><mi>q</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub></mfrac><mi>.</mi></mrow></semantics></math></div>
+
+<details class="prerequisite"><summary>基础补充 · Probability and logarithm（概率与对数）</summary><p>两个候选邻居相似度若为 3 与 1，归一化后为 0.75 与 0.25。对数把比值压缩，比例越大对数越大。称上式总量为 Kullback–Leibler divergence（KL 散度），它有方向性。</p><p class="source">前置补充 · ★★★☆☆ · 3/5 理解支撑。KL 代价来自可比较的两种归一化概率。</p></details>
+
+<div class="worked-example"><p class="callout-title">教学示例</p><p>若某有序点对 p=0.10，却映到遥远位置使 q=0.01，它给代价贡献 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0.10</mn><mrow><mi mathvariant="normal">log</mi><mo>⁡</mo></mrow><mo stretchy="false" form="prefix">(</mo><mn>10</mn><mo stretchy="false" form="postfix">)</mo><mo>≈</mo><mn>0.230</mn></mrow></semantics></math>。同样十倍的比例若发生在 p=0.001 的点对，贡献仅约 0.0023。个别项可为负，总散度非负。图适合查局部邻居，两个大团在纸上的距离和大小不能直接当作高维差异。</p></div>
+
+<p>课件用 5、15、30、60、100 的困惑度比较同一卷；数字图使用 0 至 5 的 8×8 图，六种方法形成不同二维排列。观察同一类数字附近是否多为相似笔画，并比较混杂区域。方法取舍：保局部线性用 LLE，保图路径用 Isomap，保邻居相似概率用 t-SNE。它们的基础推导直接优化训练样本位置；普通 t-SNE 或 MDS 没有简单的独立新点投影公式。具有显式核坐标的 KPCA 可直接处理新点，部分 Isomap、LLE 实现另提供样本外扩展，应按具体方法判断。</p>
+
+<figure><div class="figure-scroll" tabindex="0" aria-label="数字 0 至 5 的谱嵌入与 t-SNE"><img src="../../assets/notes/08/Lecture8b-096-1.webp" alt="数字 0 至 5 的谱嵌入与 t-SNE" style="max-width:100%;height:auto"></div><figcaption>原图，Lecture8b.html 单元 96。左右是同一批数字的两种排列，右图局部出现同色数字群；图的方向和群间空白没有统一的原始单位。　窄屏可在图内横向查看。</figcaption></figure>
+
+<p class="memory-cue">t-SNE 让常作邻居的样本仍见得到彼此；图上远处留多大空白不能当量尺。</p>
+
+<div class="checkpoint"><p>把困惑度定为 30，就应找出 30 个数字簇吗？</p><details class="answer"><summary>查看解析</summary><p>不能。30 调的是每点相似度分布的有效邻域规模，与输出类别数没有一一对应。</p></details></div>
+
+<p class="chapter-bridge">接下来的实验把降维器接到分类器与去噪器，分别衡量身份信息和像素误差。</p>
+
+<p class="source">依据　<a href="../../materials/#lecture-8" data-original="Lecture8/Lecture8b.html" data-locator="t-Distributed-Stochastic-Neighbor-Embedding-(t-SNE)">Lecture8b.html</a>，单元 80–98</p>
+<h2 id="faces">Dimensionality Reduction and Face Recognition（降维与人脸识别）</h2>
+<p class="chapter-guide">同一张脸既可以表示身份，也可以衡量像素误差。用两种任务检查 PCA、NMF 和 KPCA 到底保住了什么。</p>
+
+<h3 id="face-data" data-aliases="">Loading Data and Pre-processing（从脸图到训练矩阵）</h3>
+<div class="importance"><span class="rating">★★★★☆ · 4/5 重要方法</span><span>理由：不同方法的分数只有在相同切分、同一输入单位下才可比较。</span></div>
+
+<p>Olivetti 数据有 40 人，每人 10 张灰度图，每幅 64×64，数据矩阵 X 形状为 (400,4096)，标签 Y 指身份。实验在同一随机切分 random_state=4487 上取 320 张训练、80 张测试。测试集每答对一张，准确率提高 1/80=1.25 个百分点。这里识别的是已知身份的新图，评价目标会受到拆分方式影响。</p>
+
+<p>先在训练脸上学习 9 个主成分，一张脸就用 9 个数表示，训练矩阵大小从 320×4096 变为 320×9。平均脸表示共同亮度结构；特征脸是像素一起变亮、变暗的模式。把某张脸的分数乘回该模式，才是它在该张脸上的贡献。因此图中眼镜位置的明暗，不表示这个主轴本身就是眼镜检测器。</p>
+
+<pre><code>pca = decomposition.PCA(n_components=9, svd_solver='full')
+trainW = pca.fit_transform(trainX)
+testW = pca.transform(testX)
+# trainW.shape == (320, 9)</code></pre>
+
+<figure><div class="figure-scroll" tabindex="0" aria-label="平均脸与九张 PCA 基图"><img src="../../assets/notes/08/lab-17.webp" alt="平均脸与九张 PCA 基图" style="max-width:100%;height:auto"></div><figcaption>原实验输出，Tutorial8/submit/Tutorial8.ipynb 单元 17。同尺度位置比较首张平均脸与后续方向。第二基图体现左右光照差，另一些在镜框附近有明显响应。　窄屏可在图内横向查看。</figcaption></figure>
+
+<p class="memory-cue">先确定每一行代表谁，再确定每一列测的是什么。</p>
+
+<div class="checkpoint"><p>PCA 的 9 个分量是否对应 9 个人？</p><details class="answer"><summary>查看解析</summary><p>没有这种对应。40 个人都使用相同九条轴，身份标签随后才进入分类器。</p></details></div>
+
+<p class="source">依据　<a href="../../materials/#lecture-8" data-original="Lecture8/Tutorial8/Tutorial8.ipynb">Tutorial8/Tutorial8.ipynb</a>，单元 4–19；<span>配套练习的既有运行记录</span>，单元 4–20；<a href="../../materials/#lecture-8" data-original="Lecture8/Tutorial8/olivetti_py3.pkz">Tutorial8/olivetti_py3.pkz</a>，数据缓存，形状 (400,4096)</p>
+
+<h3 id="face-evaluation" data-aliases="">Finding the Best Number of Components（比较维数、核与分类器）</h3>
+<div class="importance"><span class="rating">★★★★☆ · 4/5 重要方法</span><span>理由：把无监督表征接到有监督评估，能区分重建能力和识别能力。</span></div>
+
+<p>提交笔记本保持同一逻辑回归分类器，在训练表示上五折选择 C∈{0.1,1,10,100,1000}。PCA 九维时记载 C=10，训练 100%，测试 77.50% 即 62/80。接着在 5、9、10、20、30、40、60、80 维之间比较。PCA 可拟合 80 维再截前几列；NMF 每个维数要重新拟合，因为 20 主题的最优加性分解未必含原来的 10 个主题。课件的 SVC 一对一分类器计数要按不重复配对计算：40×39/2=780。</p>
+
+<div class="table-wrap"><table><thead><tr><th>方法</th><th>候选设置中的最高测试分数</th><th>如何读表征</th></tr></thead><tbody><tr><td>PCA</td><td>40 维，76/80（95%）</td><td>有符号像素变化可沿同一主轴同时表示明暗</td></tr><tr><td>NMF</td><td>10 或 20 维，59/80（73.75%）</td><td>非负局部图案相加，可以突出嘴或镜框</td></tr><tr><td>KPCA</td><td>多种候选并列 76/80（95%）</td><td>每条核轴是一组训练脸相似度的对比</td></tr></tbody></table></div>
+
+<p>NMF 实验选 nndsvda 初始化，tol=0.001，最多 1500 次迭代。某个脸颊变亮而另一边变暗，一条有符号 PCA 方向可以直接表达这种反向变化，NMF 构造同样变化可能需要多个非负部件；这解释一种可能机制，单次分数不能证明所有脸集都如此。KPCA 比较两个 γ 的 RBF 核与二、三次多项式核。RBF γ=0.001 在 30 或 40 维并列最高，二次核 30 维、三次核 30 或 40 维也并列。核基图的每一行放正、负权重各五张训练脸，可用两侧外观差异描述该分量。</p>
+
+<pre><code>for k in dims:
+    clf = fit_classifier(train_weights[:, :k])
+    scores.append(clf.score(test_weights[:, :k], testY))</code></pre>
+
+<p>这段取前 k 列的比较适用于已排序的 PCA 或同一核的 KPCA。在此提交中，维数按测试成绩探索，分类器的五折是在预先拟好的表征上做。如果要估计完整策略在新数据上的表现，应把降维和分类都放入训练折内拟合，连同维数一起在验证阶段选择，再用独立测试集报告一次。</p>
+
+<p class="memory-cue">比方法时固定数据切分和分类器；改变维数时还要问基底能否截取。</p>
+
+<div class="checkpoint"><p>另一组核模型也得到 76/80，两者是否一定认错了同样四张脸？</p><details class="answer"><summary>查看解析</summary><p>未必。准确率只计正确总数，要用逐样本预测才能比较错误是否相同。</p></details></div>
+
+<p class="source">依据　<a href="../../materials/#lecture-8" data-original="Lecture8/Tutorial8/Tutorial8.ipynb">Tutorial8/Tutorial8.ipynb</a>，单元 18–51；<span>配套练习的既有运行记录</span>，单元 18–51</p>
+
+<h3 id="psnr" data-aliases="PSNR|峰值信噪比">De-noising and Peak Signal-to-Noise Ratio（去噪与峰值信噪比）</h3>
+<div class="importance"><span class="rating">★★★★☆ · 4/5 重要方法</span><span>理由：图上的视觉改善需要用对应干净图与统一像素范围核验。</span></div>
+
+<p>在 320 张干净训练图拟合 100 维 PCA。对测试图分别加标准差 0.17 的高斯噪声、约 5% 黑和 5% 白的椒盐噪声，或把第 22–41 行列的 20×20 方块置黑。模型接收受扰图，取低维分数后反投影，裁剪至 [0,1]；度量则将恢复图同配对的干净测试图比较。别把原始带噪图当成评分基准。</p>
+
+<div class="math-display"><math displaystyle="true" display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mi mathvariant="normal">M</mi><mi mathvariant="normal">S</mi><mi mathvariant="normal">E</mi></mrow><mo>=</mo><mfrac><mn>1</mn><mi>d</mi></mfrac><msubsup><mo>∑</mo><mrow><mi>j</mi><mo>=</mo><mn>1</mn></mrow><mi>d</mi></msubsup><mo stretchy="false" form="prefix">(</mo><msub><mi>x</mi><mi>j</mi></msub><mo>−</mo><msub><mover><mi>x</mi><mo accent="true">̂</mo></mover><mi>j</mi></msub><msup><mo stretchy="false" form="postfix">)</mo><mn>2</mn></msup><mo>,</mo><mspace width="2.0em"></mspace><mrow><mi mathvariant="normal">P</mi><mi mathvariant="normal">S</mi><mi mathvariant="normal">N</mi><mi mathvariant="normal">R</mi></mrow><mo>=</mo><mn>10</mn><msub><mrow><mi mathvariant="normal">log</mi><mo>⁡</mo></mrow><mn>10</mn></msub><mfrac><msup><mi>L</mi><mn>2</mn></msup><mrow><mi mathvariant="normal">M</mi><mi mathvariant="normal">S</mi><mi mathvariant="normal">E</mi></mrow></mfrac><mi>.</mi></mrow></semantics></math></div>
+
+<p>这里 d 是像素总数，L 是亮度动态范围，本实验为 1，PSNR 单位 dB。每张脸算一次 PSNR 再对 80 张取平均。MSE 缩小十倍使一张图 PSNR 增加 10 dB；若完全相同，MSE 为零，理想 PSNR 趋于无穷。</p>
+
+<div class="table-wrap"><table><thead><tr><th>破坏方式</th><th>带噪平均 PSNR</th><th>重建平均 PSNR</th></tr></thead><tbody><tr><td>Gaussian（高斯）</td><td>15.68 dB</td><td>25.02 dB</td></tr><tr><td>Salt and pepper（椒盐）</td><td>15.53 dB</td><td>24.65 dB</td></tr><tr><td>Black square（遮挡）</td><td>14.43 dB</td><td>15.66 dB</td></tr></tbody></table></div>
+
+<figure><div class="figure-scroll" tabindex="0" aria-label="三种破坏下的人脸重建"><img src="../../assets/notes/08/lab-56.webp" alt="三种破坏下的人脸重建" style="max-width:100%;height:auto"></div><figcaption>原实验输出，Tutorial8/submit/Tutorial8.ipynb 单元 56。每行从左到右看原脸、受扰、恢复。像素独立扰动多被舍弃方向吸收，连续遮挡则同时移除了大片真实信息，投影还保留部分暗块。　窄屏可在图内横向查看。</figcaption></figure>
+
+<p class="memory-cue">识别比身份，去噪比干净图；两种任务选出的维数可以不同。</p>
+
+<div class="checkpoint"><p>若一张脸的 MSE 从 0.01 降至 0.005，L=1，增益是多少？</p><details class="answer"><summary>查看解析</summary><p>MSE 减半，提升 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>10</mn><msub><mrow><mi mathvariant="normal">log</mi><mo>⁡</mo></mrow><mn>10</mn></msub><mn>2</mn><mo>≈</mo><mn>3.01</mn></mrow></semantics></math> dB。提高 PSNR 说明像素误差变小，身份预测是否改善要另测。</p></details></div>
+
+<p class="chapter-bridge">复习时先写下要保留的量，再选方法；若评价需要标签或干净图，留出相应的独立比较数据。</p>
+
+<p class="source">依据　<a href="../../materials/#lecture-8" data-original="Lecture8/Tutorial8/Tutorial8.ipynb">Tutorial8/Tutorial8.ipynb</a>，单元 52–60；<span>配套练习的既有运行记录</span>，单元 52–60</p>
+
+<h2 id="source-notes">Coverage and Source Notes（资料覆盖与定位说明）</h2>
+
+<div class="table-wrap"><table><thead><tr><th>主题</th><th>原资料位置</th><th>采用范围</th></tr></thead><tbody><tr><td>线性投影、文本</td><td>Lecture8a.html 单元 2–144；transcript8.md 第 984–5253 行</td><td>公式、图、代码及可与课件相互印证的口头说明</td></tr><tr><td>核方法、流形</td><td>Lecture8b.html 单元 4–98</td><td>曲线、瑞士卷、数字图与比较实验</td></tr><tr><td>人脸实验</td><td>Tutorial8/Tutorial8.ipynb；同目录 submit/Tutorial8.ipynb；olivetti_py3.pkz</td><td>原题、提交中保存的结果、数据结构</td></tr></tbody></table></div>
+
+<p>定位中的“单元”从每份 HTML 或 Notebook 的第一个单元编号 1，包括标题和代码。教学小算例与公式补步用于解释；实验数值来自已保存的输出。评级衡量本讲的学习依赖，5 为核心基础，4 为重要方法，3 为理解支撑，2 为局部拓展，1 为背景补充。</p>
+
+<p>第 8 讲目录未附部分 imgs 下的插图、iris3.csv 和邮件语料；采用了可读的课件内嵌图与代码，不能凭这些输入复跑整讲。转录部分可用，开头课程安排、课末交流及错行译句不承担技术证据；数据名和选维数值以代码和输出为准。未从中推断 8b 的课堂细节。随机投影维数界是充分保证；谱嵌入与测地距离、困惑度与簇数的区别均按各自公式解释。原提交 PDF、图像和执行草稿是同一实验的派生版本。</p>

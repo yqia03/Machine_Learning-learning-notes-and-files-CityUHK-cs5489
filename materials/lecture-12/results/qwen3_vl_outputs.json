@@ -1,0 +1,122 @@
+{
+  "status": "actual_pretrained_inference",
+  "date": "2026-11-06",
+  "model": "Qwen/Qwen3-VL-2B-Instruct",
+  "model_manifest": {
+    "repo": "Qwen/Qwen3-VL-2B-Instruct",
+    "revision": "89644892e4d85e24eaac8bacfd4f463576704203",
+    "weight_file": "model.safetensors",
+    "weight_files": [
+      "model.safetensors"
+    ],
+    "files": [
+      "chat_template.json",
+      "config.json",
+      "generation_config.json",
+      "merges.txt",
+      "model.safetensors",
+      "preprocessor_config.json",
+      "tokenizer.json",
+      "tokenizer_config.json",
+      "video_preprocessor_config.json",
+      "vocab.json"
+    ]
+  },
+  "transformers": "4.57.1",
+  "device": "cpu",
+  "settings": {
+    "dtype": "torch.float32",
+    "default_max_new_tokens": 160,
+    "do_sample": false,
+    "per_run_token_budget": "see max_new_tokens in each run; older records use 160"
+  },
+  "runs": [
+    {
+      "task_id": "caption",
+      "raw_output": "A close-up portrait of a tabby cat with striking green eyes, looking directly at the camera.",
+      "elapsed_seconds": 4.0140414170000005,
+      "prompt": "Describe the image in one sentence.",
+      "images": [
+        "assets/photos/chelsea.png"
+      ]
+    },
+    {
+      "task_id": "vqa",
+      "raw_output": "coffee",
+      "elapsed_seconds": 1.2975193750000003,
+      "prompt": "What drink is in the cup? Give a short answer.",
+      "images": [
+        "assets/photos/coffee.png"
+      ]
+    },
+    {
+      "task_id": "count",
+      "raw_output": "Based on the image provided, let's break down the count and the positional information.\n\n-   **Blue Circles:** There are three blue circles. They are arranged in a cluster on the left side of the image.\n-   **Red Squares:** There are two red squares. They are located on the right side of the image.\n\nTo answer the question about which color is on the left:\n-   The three blue circles are on the left.\n-   The two red squares are on the right.\n\nTherefore, the blue circles are on the left.\n\n---\n\nThe final answer is:\n-   There are **3 blue circles** and **2 red squares**.\n-   The **blue** color is on the left.",
+      "elapsed_seconds": 15.925900917,
+      "prompt": "How many blue circles and red squares are present? Which color is on the left?",
+      "images": [
+        "assets/tasks/shapes_a.png"
+      ]
+    },
+    {
+      "task_id": "ocr",
+      "raw_output": "```json\n{\n  \"receipt_id\": \"1042\",\n  \"currency\": \"HKD\",\n  \"coffee_price\": 28.0,\n  \"sandwich_price\": 42.0,\n  \"total\": 70.0\n}\n```",
+      "elapsed_seconds": 7.284403874999999,
+      "prompt": "Read the receipt. Return JSON with receipt_id, currency, coffee_price, sandwich_price, and total.",
+      "images": [
+        "assets/tasks/receipt.png"
+      ]
+    },
+    {
+      "task_id": "compare",
+      "raw_output": "The only change between Image A and Image B is the position of the red square.\n\n- In Image A, the red square is located on the right side of the image, positioned below the two blue circles.\n- In Image B, the red square has moved to the left side of the image, positioned above the two blue circles.\n\nAll other elements, including the three blue circles and the white background, remain unchanged.",
+      "elapsed_seconds": 11.248288000000002,
+      "prompt": "Compare Image A and Image B. What changed?",
+      "images": [
+        "assets/tasks/shapes_a.png",
+        "assets/tasks/shapes_b.png"
+      ]
+    },
+    {
+      "task_id": "grounding",
+      "raw_output": "[700,688,930,888]",
+      "elapsed_seconds": 3.0563234579999943,
+      "prompt": "Locate the Save button. Return its bounding box [x_min,y_min,x_max,y_max] in image pixels. Image size is 640 by 400.",
+      "images": [
+        "assets/tasks/settings.png"
+      ]
+    },
+    {
+      "task_id": "video",
+      "raw_output": "To determine the direction of the red ball's motion, we need to analyze the position of the ball at different times.\n\n- At $t = 0.0$ seconds, the ball is located at the top of the horizontal line.\n- At $t = 1.0$ seconds, the ball is located at the same horizontal line, but it is now at the bottom of the line.\n- At $t = 2.0$ seconds, the ball is located at the bottom of the line.\n\nThe key observation is that the ball's position has changed from the top to the bottom of the line between $t = 0.0$ and $t = 1.0$ seconds. This indicates that the ball is moving downward.\n\nThe ball is moving downward.",
+      "elapsed_seconds": 20.214482375000003,
+      "prompt": "These are frames in chronological order at 0, 1, and 2 seconds. In which direction is the red ball moving?",
+      "images": [
+        "assets/tasks/frame_0.png",
+        "assets/tasks/frame_1.png",
+        "assets/tasks/frame_2.png"
+      ]
+    },
+    {
+      "task_id": "abstain",
+      "raw_output": "Based on the image provided, it is not possible to determine the exact weight in grams of the leftmost blue circle.\n\nHere's why:\n\n- The image is a simple graphic composed of blue circles and red squares on a white background.\n- There is no information about the size, dimensions, or mass of any of the objects.\n- The image does not contain any text, labels, or units of measurement (like grams, kilograms, etc.).\n- The circles are just shapes; their weight would depend on their material and volume, which are not provided.\n\nTherefore, the question cannot be answered with the information given.",
+      "elapsed_seconds": 13.687234834000009,
+      "prompt": "What is the exact weight in grams of the leftmost blue circle?",
+      "images": [
+        "assets/tasks/shapes_a.png"
+      ]
+    },
+    {
+      "task_id": "chart",
+      "raw_output": "Based on the bar chart provided, here is the analysis:\n\n-   **Month with the highest sales:** The chart shows sales for three months: January (Jan), February (Feb), and March (Mar).\n    -   January sales: 20 units\n    -   February sales: 35 units\n    -   March sales: 30 units\n    -   The highest sales figure is 35 units, which corresponds to **February**.\n\n-   **Percentage increase from January to February:** To calculate the percentage increase, we use the formula:\n    $$\n    \\text{Percentage Increase} = \\left( \\frac{\\text{New Value} - \\text{Old Value}}{\\text{Old Value}} \\right) \\times 100\\%\n    $$\n    -   Old Value (January): 20 units\n    -   New Value (February): 35 units\n    -   Plugging in the values:\n    $$\n    \\text{Percentage Increase} = \\left( \\frac{35 - 20}{20} \\right) \\times 100\\% = \\left( \\frac{15}{20} \\right) \\times 100\\% = 0.75 \\times 100\\% = 75\\%\n    $$\n\n---\n\n**Answer:**\n\nThe month with the highest sales is **February**. Sales rose by **75%** from January to February.",
+      "elapsed_seconds": 33.874530957999994,
+      "prompt": "Which month has the highest sales, and by what percentage did sales rise from January to February?",
+      "images": [
+        "assets/tasks/sales_chart.png"
+      ],
+      "max_new_tokens": 384,
+      "generated_token_count": 315,
+      "limit_reached": false
+    }
+  ]
+}

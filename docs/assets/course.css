@@ -1,0 +1,39 @@
+.course-hero{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(280px,.9fr);align-items:center;gap:clamp(28px,6vw,92px)}
+.course-hero .site-hero-description{max-width:36rem}
+.hero-figure{display:block;text-decoration:none;min-width:0;align-self:center}
+.hero-figure img{width:100%;height:auto;display:block;background:#edf3ed;border:1px solid var(--line);border-radius:8px}
+.hero-figure>span{display:flex;align-items:center;justify-content:space-between;margin-top:8px;color:var(--muted);font-size:.85rem}
+.hero-figure b{font-weight:550;color:var(--accent)}
+.site-header-actions a[aria-current]{color:var(--accent);text-decoration:underline;text-underline-offset:5px}
+.site-card-top,.site-card-bottom,.site-card-progress,.site-progress-row,.site-reading-tools,.site-reading-tools>button,.site-progress-row button,.site-eyebrow,.site-brand-label{font-size:.86rem}
+.site-chapter-list li a,.site-chapter-list .site-toc-level-4 a,.site-week-list li a,.site-footer,.site-search-hint,#site-search-status{font-size:.86rem}
+.site-reading-tools>button,.site-header-actions button{min-height:40px}
+.chapter-materials{display:inline-block;font-size:.87rem;margin-top:.35rem}
+.lesson-content .rating{white-space:normal}
+.lesson-content .figure-scroll{overflow-x:auto}
+.lesson-content .source,.lesson-content figcaption{font-size:.86rem}
+.resources{max-width:58rem}
+.group-jumps{display:flex;flex-wrap:wrap;gap:.45rem;margin:1.3rem 0 2.3rem}
+.group-jumps a{font:600 .86rem/1.6 var(--font-body);padding:.28rem .7rem;background:var(--surface);border:1px solid var(--line);border-radius:5px;text-decoration:none}
+.resource-group{border-top:1px solid var(--line);padding:1.9rem 0 .7rem}
+.resource-head{display:flex;gap:1rem;justify-content:space-between;align-items:baseline}
+.resource-head h2{margin:0 0 .8rem;scroll-margin-top:90px}
+.resource-head>a,.repo-file{font-size:.84rem;white-space:nowrap}
+.resource-list{list-style:none;padding:0;margin:0 0 1rem}
+.resource-list li{padding:.65rem 0;margin:0;border-bottom:1px solid var(--line);scroll-margin-top:100px}
+.resource-line{display:flex;align-items:baseline;flex-wrap:wrap;gap:.45rem 1rem}
+.resource-line small{color:var(--muted);font-size:.78rem}
+.resource-line>.repo-file{margin-left:auto;color:var(--muted)}
+.resource-list p{font-size:.86rem;margin:.3rem 0;color:var(--muted)}
+.assessment table{border-collapse:collapse;width:100%;font-size:.92rem}
+.assessment th,.assessment td{padding:.65rem;text-align:left;vertical-align:top;border-bottom:1px solid var(--line)}
+.assessment th{background:var(--accent-soft)}
+.assessment pre{white-space:pre-wrap}
+.assessment h2,.assessment h3,.assessment h4{scroll-margin-top:95px}
+.assessment ul,.assessment ol{padding-left:1.55rem}
+.site-card-progress{font-variant-numeric:tabular-nums}
+.note-body .math-display,.note-body .table-wrap,.note-body pre{max-width:100%;overflow-x:auto}
+.note-body video,.note-body audio{max-width:100%}
+.site-hero .site-primary,.site-hero .site-secondary{font-size:.94rem}
+@media(max-width:740px){.course-hero{grid-template-columns:1fr;gap:20px}.hero-figure{max-width:26rem}.hero-figure img{max-height:160px;object-fit:cover}.site-header-actions>a.nav-extra{display:none}.site-header-actions{gap:.45rem}.site-hero-description{margin:0 0 1.3rem}.site-header .site-brand{flex-shrink:0}.site-card-top,.site-card-bottom,.site-progress-row,.site-reading-tools{font-size:.82rem}}
+@media print{.hero-figure,.chapter-materials,.group-jumps,.resource-head>a,.repo-file{display:none}.site-curriculum .site-card-grid{display:block}.note-body .figure-scroll ,.note-body .math-display,.note-body .table-wrap{overflow:visible}.note-body .figure-scroll img,.note-body .figure-scroll svg{min-width:0;max-width:100%}}

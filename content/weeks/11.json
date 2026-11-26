@@ -1,0 +1,5 @@
+{
+  "title": "大语言模型的训练与推理",
+  "english": "Large Language Models",
+  "summary": "跟随一个词元经过预训练、偏好学习和解码，弄清何时更新参数、何时使用缓存。"
+}
