@@ -831,5 +831,12 @@
     "title": "项目 · 学期官方材料索引",
     "note": "选题、组队、proposal、报告评分表、代码、视频和贡献说明的课程入口。",
     "keys": []
+  },
+  {
+    "group": "project",
+    "path": "Project/ner-span-evaluation/README.md",
+    "title": "参考演示 · NER 实体边界评估",
+    "note": "用虚构文本和独立代码演示 token accuracy 与完整实体 F1 的差别，不是小组项目提交内容。",
+    "keys": []
   }
 ]
