@@ -541,7 +541,7 @@ head = nn.Sequential(nn.Linear(2048, 32), nn.ReLU(), nn.Linear(32, 2))</code></p
 
 <div class="checkpoint"><p>已把全部图像压成 2048 维存盘，之后只用这些向量训练 MLP，原卷积核会改变吗？</p><details class="answer" id="w07-part-34"><summary>查看解析</summary><p>不会。计算图从已保存的向量开始，卷积核没有参与这一轮前向和反向计算。它是固定特征上的新头训练。</p></details></div>
 
-<p class="source">来源（按原文件顺序，单元从 1 起计）　<a href="/Machine_Learning-learning-notes-and-files-CityUHK-cs5489/files/lecture-07/Lecture7b.html">Lecture7b.html</a>，单元 76–104；<a href="https://github.com/yqia03/Machine_Learning-learning-notes-and-files-CityUHK-cs5489/blob/main/materials/lecture-07/tutorial/Tutorial7-torch.ipynb">tutorial7/Tutorial7-torch.ipynb</a>，单元 31（可选实验）</p>
+<p class="source">来源（按原文件顺序，单元从 1 起计）　<a href="/Machine_Learning-learning-notes-and-files-CityUHK-cs5489/files/lecture-07/Lecture7b.html">Lecture7b.html</a>，单元 76–104；<a href="https://github.com/yqia03/Machine_Learning-learning-notes-and-files-CityUHK-cs5489/blob/main/Tutorials/tutorial-07/Tutorial7-torch.ipynb">tutorial7/Tutorial7-torch.ipynb</a>，单元 31（可选实验）</p>
 
 <h3 id="cakes">Extract Deep Features and Train a Classifier（蛋糕特征提取与模型选择）</h3>
 
@@ -566,7 +566,7 @@ with torch.no_grad():
 
 <div class="checkpoint"><p>随机森林的五折分数低于 SVM、测试却略高，能说明五折程序出错了吗？</p><details class="answer" id="w07-part-35"><summary>查看解析</summary><p>不能。两者来自不同有限样本划分，排序可能变化。检查代码时先确认划分、指标与行索引，不能从这一对分数反推错误。</p></details></div>
 
-<p class="source">来源（按原文件顺序，单元从 1 起计）　<a href="https://github.com/yqia03/Machine_Learning-learning-notes-and-files-CityUHK-cs5489/blob/main/materials/lecture-07/tutorial/Tutorial7-torch.ipynb">tutorial7/Tutorial7-torch.ipynb</a>，单元 6–29；<span>配套练习的既有运行记录</span>，单元 7–30；<a href="https://github.com/yqia03/Machine_Learning-learning-notes-and-files-CityUHK-cs5489/blob/main/materials/lecture-07/tutorial/cakes-data.md">tutorial7/cakes.zip</a>，cakes/ 八个类别目录的 JPEG</p>
+<p class="source">来源（按原文件顺序，单元从 1 起计）　<a href="https://github.com/yqia03/Machine_Learning-learning-notes-and-files-CityUHK-cs5489/blob/main/Tutorials/tutorial-07/Tutorial7-torch.ipynb">tutorial7/Tutorial7-torch.ipynb</a>，单元 6–29；<span>配套练习的既有运行记录</span>，单元 7–30；<a href="https://github.com/yqia03/Machine_Learning-learning-notes-and-files-CityUHK-cs5489/blob/main/Tutorials/tutorial-07/cakes-data.md">tutorial7/cakes.zip</a>，cakes/ 八个类别目录的 JPEG</p>
 
 <h3 id="error-analysis">Confusion Matrix and Error Analysis（混淆矩阵与迁移误差）</h3>
 
@@ -586,7 +586,7 @@ with torch.no_grad():
 
 <div class="checkpoint"><p>逻辑回归和 MLP 都错 53 张，能推出它们错在完全相同的图片上吗？</p><details class="answer" id="w07-part-36"><summary>查看解析</summary><p>不能。分类型正确数已不同，所以错误集合也有差别；要精确知道哪些图片改变，按相同测试索引逐张比较预测。</p></details></div>
 
-<p class="source">来源（按原文件顺序，单元从 1 起计）　<a href="https://github.com/yqia03/Machine_Learning-learning-notes-and-files-CityUHK-cs5489/blob/main/materials/lecture-07/tutorial/Tutorial7-torch.ipynb">tutorial7/Tutorial7-torch.ipynb</a>，单元 26–41；<span>配套练习的既有运行记录</span>，单元 27–40</p>
+<p class="source">来源（按原文件顺序，单元从 1 起计）　<a href="https://github.com/yqia03/Machine_Learning-learning-notes-and-files-CityUHK-cs5489/blob/main/Tutorials/tutorial-07/Tutorial7-torch.ipynb">tutorial7/Tutorial7-torch.ipynb</a>，单元 26–41；<span>配套练习的既有运行记录</span>，单元 27–40</p>
 
 <h2 id="sources">Sources and Limitations（来源覆盖与限制）</h2>
 

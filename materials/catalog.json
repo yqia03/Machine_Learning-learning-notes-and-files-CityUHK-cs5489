@@ -137,8 +137,8 @@
     ]
   },
   {
-    "group": "lecture-01",
-    "path": "materials/lecture-01/tutorial/Tutorial1.ipynb",
+    "group": "tutorials",
+    "path": "Tutorials/tutorial-01/Tutorial1.ipynb",
     "title": "Tutorial 1 · Jupyter、绘图与 Gram–Schmidt",
     "note": "根据本地作答本恢复的空白练习本。",
     "keys": [
@@ -146,8 +146,8 @@
     ]
   },
   {
-    "group": "lecture-01",
-    "path": "materials/lecture-01/tutorial/data1.pickle",
+    "group": "tutorials",
+    "path": "Tutorials/tutorial-01/data1.pickle",
     "title": "Tutorial 1 · 二维样本数据",
     "note": "将 data1.pickle 与练习本放在同一目录。",
     "keys": [
@@ -191,9 +191,9 @@
     ]
   },
   {
-    "group": "lecture-02",
+    "group": "tutorials",
     "title": "Tutorial 2 · 朴素贝叶斯新闻分类",
-    "path": "materials/lecture-02/tutorial/Tutorial2.ipynb",
+    "path": "Tutorials/tutorial-02/Tutorial2.ipynb",
     "note": "根据已填写的 PDF 重建空白题面，含 Bernoulli、多项式、Poisson 模型与调参练习。课程版 dataAG.json 未随原资料提供。",
     "keys": [
       "23057d8a2ad77433a669575d8b023dfb4adb07efa0b08d1434aed86654233c5f"
@@ -236,8 +236,8 @@
     ]
   },
   {
-    "group": "lecture-03",
-    "path": "materials/lecture-03/tutorial/Tutorial3.ipynb",
+    "group": "tutorials",
+    "path": "Tutorials/tutorial-03/Tutorial3.ipynb",
     "title": "Tutorial 3 · 图像分类",
     "note": "课堂练习本。",
     "keys": [
@@ -245,9 +245,9 @@
     ]
   },
   {
-    "group": "lecture-03",
+    "group": "tutorials",
     "title": "Tutorial 3 · 人像数据获取与文件格式",
-    "path": "materials/lecture-03/tutorial/photos-bw.md",
+    "path": "Tutorials/tutorial-03/photos-bw.md",
     "note": "50 张灰度人像。原包缺少公开传播说明，说明页列出课堂入口与使用方法。",
     "keys": [
       "e088f8647385dcd329afcd011fb1fe9ea857b9003d55e2c94525b8994ae14304"
@@ -281,8 +281,8 @@
     ]
   },
   {
-    "group": "lecture-04",
-    "path": "materials/lecture-04/tutorial/Tutorial4.ipynb",
+    "group": "tutorials",
+    "path": "Tutorials/tutorial-04/Tutorial4.ipynb",
     "title": "Tutorial 4 · 共享单车需求回归",
     "note": "课堂练习本。",
     "keys": [
@@ -290,8 +290,8 @@
     ]
   },
   {
-    "group": "lecture-04",
-    "path": "materials/lecture-04/tutorial/Bike-Sharing-Dataset/day.csv",
+    "group": "tutorials",
+    "path": "Tutorials/tutorial-04/Bike-Sharing-Dataset/day.csv",
     "title": "Bike Sharing · 按天统计",
     "note": "按练习本内的 Bike-Sharing-Dataset 路径存放。",
     "keys": [
@@ -299,8 +299,8 @@
     ]
   },
   {
-    "group": "lecture-04",
-    "path": "materials/lecture-04/tutorial/Bike-Sharing-Dataset/hour.csv",
+    "group": "tutorials",
+    "path": "Tutorials/tutorial-04/Bike-Sharing-Dataset/hour.csv",
     "title": "Bike Sharing · 按小时统计",
     "note": "按练习本内的 Bike-Sharing-Dataset 路径存放。",
     "keys": [
@@ -308,8 +308,8 @@
     ]
   },
   {
-    "group": "lecture-04",
-    "path": "materials/lecture-04/tutorial/Bike-Sharing-Dataset/Readme.txt",
+    "group": "tutorials",
+    "path": "Tutorials/tutorial-04/Bike-Sharing-Dataset/Readme.txt",
     "title": "Bike Sharing · 数据说明与原始引用",
     "note": "按练习本内的 Bike-Sharing-Dataset 路径存放。",
     "keys": [
@@ -344,8 +344,8 @@
     ]
   },
   {
-    "group": "lecture-05",
-    "path": "materials/lecture-05/tutorial/Tutorial5.ipynb",
+    "group": "tutorials",
+    "path": "Tutorials/tutorial-05/Tutorial5.ipynb",
     "title": "Tutorial 5 · 使用 MLP 检测人脸",
     "note": "课堂练习本。",
     "keys": [
@@ -353,8 +353,8 @@
     ]
   },
   {
-    "group": "lecture-05",
-    "path": "materials/lecture-05/tutorial/nasa-small.png",
+    "group": "tutorials",
+    "path": "Tutorials/tutorial-05/nasa-small.png",
     "title": "Tutorial 5 · NASA 宇航员集体照",
     "note": "课堂检测示例，与本讲练习本同目录使用。",
     "keys": [
@@ -362,9 +362,9 @@
     ]
   },
   {
-    "group": "lecture-05",
+    "group": "tutorials",
     "title": "Tutorial 5 · 人脸检测数据说明",
-    "path": "materials/lecture-05/tutorial/faces-data.md",
+    "path": "Tutorials/tutorial-05/faces-data.md",
     "note": "含四个数据分组的样本数与课堂数据入口。",
     "keys": [
       "22608ef6524326305c63ae31b101b24cf86633243702444397c2d42aa642e8d7"
@@ -398,8 +398,8 @@
     ]
   },
   {
-    "group": "lecture-06",
-    "path": "materials/lecture-06/tutorial/Tutorial6.ipynb",
+    "group": "tutorials",
+    "path": "Tutorials/tutorial-06/Tutorial6.ipynb",
     "title": "Tutorial 6 · 使用 CNN 检测人脸",
     "note": "课堂练习本。",
     "keys": [
@@ -407,8 +407,8 @@
     ]
   },
   {
-    "group": "lecture-06",
-    "path": "materials/lecture-06/tutorial/nasa-small.png",
+    "group": "tutorials",
+    "path": "Tutorials/tutorial-06/nasa-small.png",
     "title": "Tutorial 6 · NASA 宇航员集体照",
     "note": "课堂检测示例，与本讲练习本同目录使用。",
     "keys": [
@@ -416,9 +416,9 @@
     ]
   },
   {
-    "group": "lecture-06",
+    "group": "tutorials",
     "title": "Tutorial 6 · 人脸检测数据说明",
-    "path": "materials/lecture-06/tutorial/faces-data.md",
+    "path": "Tutorials/tutorial-06/faces-data.md",
     "note": "含四个数据分组的样本数与课堂数据入口。",
     "keys": [
       "4f0343724fd47766bf687b428297bde01f5e5e7e214974e1a77b90a6b211f7bf"
@@ -452,8 +452,8 @@
     ]
   },
   {
-    "group": "lecture-07",
-    "path": "materials/lecture-07/tutorial/Tutorial7-torch.ipynb",
+    "group": "tutorials",
+    "path": "Tutorials/tutorial-07/Tutorial7-torch.ipynb",
     "title": "Tutorial 7 · 使用深度特征分类",
     "note": "课堂练习本。",
     "keys": [
@@ -461,9 +461,9 @@
     ]
   },
   {
-    "group": "lecture-07",
+    "group": "tutorials",
     "title": "Tutorial 7 · Food-101 甜点子集",
-    "path": "materials/lecture-07/tutorial/cakes-data.md",
+    "path": "Tutorials/tutorial-07/cakes-data.md",
     "note": "保留 800 张图像的完整清单、原顺序及重建脚本，从上游数据生成 cakes.zip。",
     "keys": [
       "856e2d88bddd18f2ed954fe53844117dd6c6e65361e2ff1a4669cedff88ae90d"
@@ -497,8 +497,8 @@
     ]
   },
   {
-    "group": "lecture-08",
-    "path": "materials/lecture-08/tutorial/Tutorial8.ipynb",
+    "group": "tutorials",
+    "path": "Tutorials/tutorial-08/Tutorial8.ipynb",
     "title": "Tutorial 8 · 降维与人脸识别",
     "note": "课堂练习本。",
     "keys": [
@@ -506,9 +506,9 @@
     ]
   },
   {
-    "group": "lecture-08",
+    "group": "tutorials",
     "title": "Tutorial 8 · Olivetti 数据获取",
-    "path": "materials/lecture-08/tutorial/olivetti-data.md",
+    "path": "Tutorials/tutorial-08/olivetti-data.md",
     "note": "运行原练习本的加载单元即可从上游获取 400 张图像。",
     "keys": [
       "5fbd4bc47db8e1ef85b68bbfc0bc859346fe68e87c5059c5021b6c6224466058"
@@ -533,8 +533,8 @@
     ]
   },
   {
-    "group": "lecture-09",
-    "path": "materials/lecture-09/tutorial/Tutorial9.ipynb",
+    "group": "tutorials",
+    "path": "Tutorials/tutorial-09/Tutorial9.ipynb",
     "title": "Tutorial 9 · 图像分割与聚类",
     "note": "课堂练习本。",
     "keys": [
@@ -542,9 +542,9 @@
     ]
   },
   {
-    "group": "lecture-09",
+    "group": "tutorials",
     "title": "Tutorial 9 · 图像与分割标注",
-    "path": "materials/lecture-09/tutorial/segmentation-data.md",
+    "path": "Tutorials/tutorial-09/segmentation-data.md",
     "note": "提供全部 14 张掩膜及获取配套照片的脚本，原照片逐张校验 SHA-256。",
     "keys": [
       "bb082ff51df5677672190fb157b9a2a60657c09e8118c34a470345dbd98bba99"
@@ -771,14 +771,14 @@
   },
   {
     "group": "assignments",
-    "path": "materials/assignments/01-sms/Assignment1-Doc.ipynb",
+    "path": "Assignment/01-sms/Assignment1-Doc.ipynb",
     "title": "A1 · 题面和实验记录模板",
     "note": "含评分细则、读写 CSV 示例和空白实验区。已移除历史输出和示例中的电话号码。",
     "keys": []
   },
   {
     "group": "assignments",
-    "path": "materials/assignments/01-sms/Assignment1-Final.ipynb",
+    "path": "Assignment/01-sms/Assignment1-Final.ipynb",
     "title": "A1 · 复现模板",
     "note": "填入可重建最终预测 CSV 的代码。",
     "keys": []
@@ -792,42 +792,42 @@
   },
   {
     "group": "assignments",
-    "path": "materials/assignments/02-optimization/Assignment2.ipynb",
+    "path": "Assignment/02-optimization/Assignment2.ipynb",
     "title": "A2 · 反向传播与优化实验模板",
     "note": "保留原题、辅助函数和待实现单元，清除 Colab 执行记录。",
     "keys": []
   },
   {
     "group": "assignments",
-    "path": "materials/assignments/02-optimization/Section1_MLP_Primer.pdf",
+    "path": "Assignment/02-optimization/Section1_MLP_Primer.pdf",
     "title": "A2 · Backpropagation Guide",
     "note": "四页 MLP 推导参考，涵盖 softmax 交叉熵、隐藏层和矩阵微分。",
     "keys": []
   },
   {
     "group": "assignments",
-    "path": "materials/assignments/02-optimization/winequality-red.csv",
+    "path": "Assignment/02-optimization/winequality-red.csv",
     "title": "A2 · 红葡萄酒质量数据",
     "note": "1,599 个样本，11 项理化指标及质量评分。Cortez 等，UCI，CC BY 4.0。",
     "keys": []
   },
   {
     "group": "assignments",
-    "path": "materials/assignments/02-optimization/DATA-SOURCE.md",
+    "path": "Assignment/02-optimization/DATA-SOURCE.md",
     "title": "A2 · Wine Quality 来源与许可",
     "note": "数据作者、DOI、许可链接及课程 CSV 的格式差异。",
     "keys": []
   },
   {
     "group": "assignments",
-    "path": "materials/assignments/02-optimization/requirements.txt",
+    "path": "Assignment/02-optimization/requirements.txt",
     "title": "A2 · 课程依赖清单",
     "note": "安装时用 scikit-learn 对应清单中的 sklearn；代码使用 import sklearn。",
     "keys": []
   },
   {
     "group": "project",
-    "path": "materials/project/official-resources.md",
+    "path": "Project/official-resources.md",
     "title": "项目 · 学期官方材料索引",
     "note": "选题、组队、proposal、报告评分表、代码、视频和贡献说明的课程入口。",
     "keys": []

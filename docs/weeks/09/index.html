@@ -305,7 +305,7 @@ Y = cluster.KMeans(n_clusters=5, n_init=10, random_state=100).fit_predict(X)</co
 
 <div class="checkpoint"><p>单元注释说提取“像素位置”特征，为什么只有 3060 行而不是 481×321 行？</p><details class="answer" id="w09-part-19"><summary>查看解析</summary><p>实现按步长 7 的完整窗口取样，每窗产生一行。靠边不足 7×7 的尾部没有单独观测。</p></details></div>
 
-<p class="source">依据　<a href="https://github.com/yqia03/Machine_Learning-learning-notes-and-files-CityUHK-cs5489/blob/main/materials/lecture-09/tutorial/Tutorial9.ipynb">tutorial9/Tutorial9.ipynb</a>，单元 4–13；<span>配套练习的既有运行记录</span>，单元 4–13；<a href="../../materials/#lecture-9">tutorial9/imgdb/jpg/227046.jpg</a>，实验索引 6 对应原图；<a href="../../materials/#lecture-9">tutorial9/imgdb/gtruth/227046-gt.png</a>，同名人工分区</p>
+<p class="source">依据　<a href="https://github.com/yqia03/Machine_Learning-learning-notes-and-files-CityUHK-cs5489/blob/main/Tutorials/tutorial-09/Tutorial9.ipynb">tutorial9/Tutorial9.ipynb</a>，单元 4–13；<span>配套练习的既有运行记录</span>，单元 4–13；<a href="../../materials/#lecture-9">tutorial9/imgdb/jpg/227046.jpg</a>，实验索引 6 对应原图；<a href="../../materials/#lecture-9">tutorial9/imgdb/gtruth/227046-gt.png</a>，同名人工分区</p>
 
 <h3 id="labels-ari" data-aliases="ARI|Adjusted Rand Index">Labels to Segmentation and Adjusted Rand Index（恢复分区并用 ARI 评分）</h3>
 <div class="importance"><span class="rating">★★★★★ · 5/5 核心基础</span><span>理由：组号可以任意置换，必须用对编号不敏感的量判断算法是否重现人工分区。</span></div>
@@ -324,7 +324,7 @@ Y = cluster.KMeans(n_clusters=5, n_init=10, random_state=100).fit_predict(X)</co
 
 <div class="checkpoint"><p>预测组数量只有 4，人工区域有 11，ARI 还能计算吗？</p><details class="answer" id="w09-part-20"><summary>查看解析</summary><p>可以。列联表可以是 11×4；ARI 衡量匹配程度，两个编号系统与组数都无须相同。</p></details></div>
 
-<p class="source">依据　<a href="https://github.com/yqia03/Machine_Learning-learning-notes-and-files-CityUHK-cs5489/blob/main/materials/lecture-09/tutorial/Tutorial9.ipynb">tutorial9/Tutorial9.ipynb</a>，单元 9、14–22；<span>配套练习的既有运行记录</span>，单元 14–24</p>
+<p class="source">依据　<a href="https://github.com/yqia03/Machine_Learning-learning-notes-and-files-CityUHK-cs5489/blob/main/Tutorials/tutorial-09/Tutorial9.ipynb">tutorial9/Tutorial9.ipynb</a>，单元 9、14–22；<span>配套练习的既有运行记录</span>，单元 14–24</p>
 
 <h3 id="position" data-aliases="">Color and Position Features（加入空间坐标与对照实验）</h3>
 <div class="importance"><span class="rating">★★★★☆ · 4/5 重要方法</span><span>理由：保持参数不变再改变特征，可以区分位置贡献与换算法带来的差别。</span></div>
@@ -347,7 +347,7 @@ ari = metrics.adjusted_rand_score(Ytrue, Y)</code></pre>
 
 <div class="checkpoint"><p>由这张图上 0.6777 的最高值，能推出其余 13 张图上也是同方法最佳吗？</p><details class="answer" id="w09-part-21"><summary>查看解析</summary><p>不能。此处按同一张图的人工标注比较候选；泛化到其他图片需要在其他图片上实际计算，对模型选择与最终评估也应分开。</p></details></div>
 
-<p class="source">依据　<a href="https://github.com/yqia03/Machine_Learning-learning-notes-and-files-CityUHK-cs5489/blob/main/materials/lecture-09/tutorial/Tutorial9.ipynb">tutorial9/Tutorial9.ipynb</a>，单元 27–36；<span>配套练习的既有运行记录</span>，单元 22–36；<a href="../../materials/#lecture-9">tutorial9/imgdb/jpg/227046.jpg</a>，实验原图；<a href="../../materials/#lecture-9">tutorial9/imgdb/gtruth/227046-gt.png</a>，实验标注</p>
+<p class="source">依据　<a href="https://github.com/yqia03/Machine_Learning-learning-notes-and-files-CityUHK-cs5489/blob/main/Tutorials/tutorial-09/Tutorial9.ipynb">tutorial9/Tutorial9.ipynb</a>，单元 27–36；<span>配套练习的既有运行记录</span>，单元 22–36；<a href="../../materials/#lecture-9">tutorial9/imgdb/jpg/227046.jpg</a>，实验原图；<a href="../../materials/#lecture-9">tutorial9/imgdb/gtruth/227046-gt.png</a>，实验标注</p>
 
 <h2 id="source-notes">Coverage and Source Notes（资料覆盖与定位说明）</h2>
 

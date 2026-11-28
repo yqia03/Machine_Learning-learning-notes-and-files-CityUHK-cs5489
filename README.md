@@ -19,14 +19,15 @@ City University of Hong Kong · CS5489 Machine Learning。十二讲的中文学�
 | 11 | 大语言模型的训练与推理 | [Lecture 11](materials/lecture-11/) |
 | 12 | 视觉语言模型与图文对齐 | [Lecture 12](materials/lecture-12/) |
 
-- [个人作业](materials/assignments/)收录空白模板、可公开的配套数据和阅读资料。含真实联系方式的原始短信和测试标签通过作业页面的 Canvas 链接获取。
-- [小组项目](materials/project/)汇总选题、评分表和交付要求。作业与项目页面按 2026/27 Semester A 整理。
+- [Tutorials](Tutorials/) 按练习编号收录 Notebook 与配套数据。
+- [Assignment · 个人作业](Assignment/)收录空白模板、可公开的配套数据和阅读资料。含真实联系方式的原始短信和测试标签通过作业页面的 Canvas 链接获取。
+- [Project · 小组项目](Project/)汇总选题、评分表和交付要求。作业与项目页面按 2026/27 Semester A 整理。
 - [考试资料](materials/exams/)收录历年试题与已有参考答案。课程当前通知和有访问限制的文件请登录 Canvas。
 - [资料许可与归属](THIRD_PARTY_NOTICES.md)列出界面代码及课堂资料的出处。
 
 ## 更新网页
 
-源笔记在 `content/weeks/`，资料目录在 `materials/`，网站输出在 `docs/`。更新笔记或资料索引后运行：
+源笔记在 `content/weeks/`，讲义与试卷在 `materials/`，其他资料分别在 `Tutorials/`、`Assignment/` 与 `Project/`，网站输出在 `docs/`。资料索引为 `materials/catalog.json`。既有网站预览链接保持不变。更新笔记或资料索引后运行：
 
 ```sh
 python3 -m pip install -r requirements-build.txt

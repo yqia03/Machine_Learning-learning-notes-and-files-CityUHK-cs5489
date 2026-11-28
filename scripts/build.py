@@ -7,6 +7,7 @@ from html import escape
 from pathlib import Path
 from urllib.parse import quote, urlsplit
 from lxml import etree, html
+from resource_layout import LINKED_PREVIEWS, pages_file_path
 
 ROOT = Path(__file__).resolve().parents[1]
 DOCS = ROOT / 'docs'
@@ -24,7 +25,8 @@ search_records = []
 aliases = {}
 resources = defaultdict(list)
 intro = {
-    'assignments': '个人作业', 'project': '小组项目', 'exams': '考试与复习',
+    'tutorials': 'Tutorials · 课堂练习', 'assignments': 'Assignment · 个人作业',
+    'project': 'Project · 小组项目', 'exams': '考试与复习',
 }
 
 def read_json(path):
@@ -76,7 +78,8 @@ def material_group(record):
     return f'lecture-{int(group[8:])}' if group.startswith('lecture-') else group
 
 def material_id(record):
-    key = record.get('path') or record['group']+'/'+record['title']
+    path = record.get('path')
+    key = ('materials/' + pages_file_path(path)) if path else record['group']+'/'+record['title']
     return 'file-'+sha256(key.encode()).hexdigest()[:12]
 
 def material_url(item):
@@ -84,9 +87,8 @@ def material_url(item):
     if not path:
         return item.get('url','')
     suffix=Path(path).suffix.lower()
-    rel=path.removeprefix('materials/')
-    if suffix in {'.pdf','.html','.htm','.png','.jpg','.jpeg','.svg','.txt'}:
-        return BASE+'files/'+quote(rel)
+    if suffix in LINKED_PREVIEWS:
+        return BASE+'files/'+quote(pages_file_path(path))
     return REPO+'/blob/main/'+quote(path)
 
 def configure_resources():
@@ -172,7 +174,7 @@ def build_home():
     write('index.html',shell('课程首页','',body.replace(BASE+'weeks/08/#pca',match['href'])))
 
 def build_materials():
-    order=[f'lecture-{i}' for i in range(1,13)]+['assignments','project','exams']
+    order=[f'lecture-{i}' for i in range(1,13)]+['tutorials','assignments','project','exams']
     sections=[]; targets=[]
     for group in order:
         w=group.split('-')[-1].zfill(2)
@@ -191,7 +193,7 @@ def build_materials():
             entries.append(f'<li id="{material_id(item)}"><div class="resource-line">{file_link}<small>{escape(ext)}</small>{aside}</div>{("<p>"+note+"</p>") if note else ""}</li>')
         backlink=f'<a href="{BASE}weeks/{w}/">阅读本讲笔记</a>' if group.startswith('lecture-') else ''
         sections.append(f'<section class="resource-group"><div class="resource-head"><h2 id="{group}">{escape(name)}</h2>{backlink}</div><ul class="resource-list">{"".join(entries)}</ul></section>')
-    body='<div class="site-document resources"><h1>课堂资料</h1><p class="site-lead">按讲次查阅课件、转录、Tutorial 与数据。作业、项目和历年试卷另列在下方。</p><nav class="group-jumps" aria-label="资料分类">'+''.join(targets)+'</nav>'+''.join(sections)+'</div>'
+    body='<div class="site-document resources"><h1>课堂资料</h1><p class="site-lead">按讲次查阅课件、转录与课堂演示。Tutorials、Assignment、Project 和历年试卷各自独立归档。</p><nav class="group-jumps" aria-label="资料分类">'+''.join(targets)+'</nav>'+''.join(sections)+'</div>'
     tree=fragment(body)
     for heading in tree.xpath('.//h2'):
         group=heading.get('id')

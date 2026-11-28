@@ -337,7 +337,7 @@ loss = criterion(logits, labels) + penalty</code></pre>
 
 <div class="checkpoint"><p>若全部预测为非人脸，在此测试子集的正确率是多少？完整压缩包又会怎样？</p><details class="answer" id="w06-part-20"><summary>查看解析</summary><p>平衡子集只判对 472/944=50%。原始测试中非脸占 23573/(23573+472)≈98.04%，全猜非脸会显得很准，却一张脸也找不到。这说明样本选择和召回率必须一同说明。</p></details></div>
 
-<p class="source">来源（按原文件顺序，单元从 1 起计）　<a href="https://github.com/yqia03/Machine_Learning-learning-notes-and-files-CityUHK-cs5489/blob/main/materials/lecture-06/tutorial/Tutorial6.ipynb">tutorial6/Tutorial6.ipynb</a>，单元 6–51；<span>配套练习的既有运行记录</span>，单元 7–31、34–51；<a href="https://github.com/yqia03/Machine_Learning-learning-notes-and-files-CityUHK-cs5489/blob/main/materials/lecture-06/tutorial/faces-data.md">tutorial6/faces.zip</a>，faces/train 与 faces/test 的 face、non-face 图块</p>
+<p class="source">来源（按原文件顺序，单元从 1 起计）　<a href="https://github.com/yqia03/Machine_Learning-learning-notes-and-files-CityUHK-cs5489/blob/main/Tutorials/tutorial-06/Tutorial6.ipynb">tutorial6/Tutorial6.ipynb</a>，单元 6–51；<span>配套练习的既有运行记录</span>，单元 7–31、34–51；<a href="https://github.com/yqia03/Machine_Learning-learning-notes-and-files-CityUHK-cs5489/blob/main/Tutorials/tutorial-06/faces-data.md">tutorial6/faces.zip</a>，faces/train 与 faces/test 的 face、non-face 图块</p>
 
 <h3 id="window">Sliding-window Face Detection（滑窗定位）</h3>
 
@@ -357,7 +357,7 @@ loss = criterion(logits, labels) + penalty</code></pre>
 
 <div class="checkpoint"><p>步幅从 4 改为 1，其余条件不变，有多少窗口？人脸大小失配也会消失吗？</p><details class="answer" id="w06-part-21"><summary>查看解析</summary><p>行起点有 210−19+1=192 个，列起点有 480−19+1=462 个，合计 88704 个。采样更密、计算更多，单窗仍是 19×19，尺度问题仍在。</p></details></div>
 
-<p class="source">来源（按原文件顺序，单元从 1 起计）　<span>配套练习的既有运行记录</span>，单元 52–61；<a href="https://github.com/yqia03/Machine_Learning-learning-notes-and-files-CityUHK-cs5489/blob/main/materials/lecture-06/tutorial/Tutorial6.ipynb">tutorial6/Tutorial6.ipynb</a>，单元 52–61；<a href="/Machine_Learning-learning-notes-and-files-CityUHK-cs5489/files/lecture-06/tutorial/nasa-small.png">tutorial6/nasa-small.png</a>，全图 480×210 像素</p>
+<p class="source">来源（按原文件顺序，单元从 1 起计）　<span>配套练习的既有运行记录</span>，单元 52–61；<a href="https://github.com/yqia03/Machine_Learning-learning-notes-and-files-CityUHK-cs5489/blob/main/Tutorials/tutorial-06/Tutorial6.ipynb">tutorial6/Tutorial6.ipynb</a>，单元 52–61；<a href="/Machine_Learning-learning-notes-and-files-CityUHK-cs5489/files/lecture-06/tutorial/nasa-small.png">tutorial6/nasa-small.png</a>，全图 480×210 像素</p>
 
 <h2 id="sources">Sources and Limitations（来源覆盖与限制）</h2>
 
