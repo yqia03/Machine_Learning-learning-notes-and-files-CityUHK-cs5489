@@ -166,9 +166,9 @@ def build_home():
     for w in WEEKS:
         d=metadata[w]
         cards.append(f'''<li><a class="site-week-card" href="{BASE}weeks/{w}/"><div class="site-card-top">LECTURE {w}</div><h3>{escape(d['title'])}</h3><p>{escape(d['summary'])}</p><div class="site-card-bottom"><span>{metrics[w][0]} 个章节</span><span class="site-card-progress" data-progress-week="{w}">开始阅读</span></div></a></li>''')
-    body=f'''<section class="site-hero course-hero"><div><p class="site-eyebrow">CS5489 · MACHINE LEARNING</p><h1>机器学习<br><span>学习手册</span></h1><p class="site-hero-description">从第一条决策边界，到生成图像和理解语言。按十二讲阅读公式推导、课堂算例与实验。</p><div class="site-hero-actions"><a class="site-primary" href="{BASE}weeks/01/">从第 01 讲开始</a><a class="site-secondary" href="{BASE}materials/">查找课堂资料</a><a class="site-secondary" id="site-continue" hidden href="{BASE}">继续阅读</a></div></div>
+    body=f'''<section class="site-hero course-hero"><div><p class="site-eyebrow">CS5489 · MACHINE LEARNING</p><h1>机器学习<br><span>学习手册</span></h1><p class="site-hero-description">先学怎样划分数据和评价模型，再手算分类、回归和神经网络，最后读懂生成模型与图文模型。十二讲按这个顺序展开。</p><div class="site-hero-actions"><a class="site-primary" href="{BASE}weeks/01/">从第 01 讲开始</a><a class="site-secondary" href="{BASE}materials/">课堂资料</a><a class="site-secondary" id="site-continue" hidden href="{BASE}">继续阅读</a></div></div>
 <a class="hero-figure" href="{BASE}weeks/08/#pca"><img src="{BASE}assets/projection.svg" width="520" height="245" alt="样本投影到第一主轴，虚线连接原位置和压缩后的坐标"><span>图解 · 主成分投影 <b>Lecture 08</b></span></a></section>
-<section class="site-curriculum"><div class="site-section-heading"><h2>课程目录</h2><p><a href="{BASE}assignments/">作业与项目</a>　<a href="{REPO}">GitHub 仓库</a></p></div><ol class="site-card-grid">{''.join(cards)}</ol></section>'''
+<section class="site-curriculum"><div class="site-section-heading"><h2>课程目录</h2><p><a href="{BASE}assignments/">作业与项目</a>　<a href="{BASE}references/">参考资料</a>　<a href="{REPO}">GitHub 仓库</a></p></div><ol class="site-card-grid">{''.join(cards)}</ol></section>'''
     # Use the recorded PCA knowledge block across different imports.
     match=next(x for x in search_records if x['week']=='08' and 'Principal Component Analysis' in x['title'])
     write('index.html',shell('课程首页','',body.replace(BASE+'weeks/08/#pca',match['href'])))
@@ -221,11 +221,20 @@ def build_assessments():
         hit['label']='课程项目' if current=='project' else '课程作业'
     write('assignments/index.html',shell('作业与项目','assignments/','<div class="site-document assessment lesson-content"><h1>作业与项目</h1>'+inner(a)+'</div>'))
 
+def build_references():
+    route='references/'
+    a=normalise_article(fragment((CONTENT/'references.html').read_text()),'references')
+    toc='<nav class="group-jumps" aria-label="按讲次浏览">'+''.join(
+        f'<a href="#lecture-{w}">Lecture {w}</a>' for w in WEEKS)+'</nav>'
+    index_passages(a,'references','参考资料',route,'materials','参考资料')
+    write(route+'index.html',shell('参考资料',route,
+        '<div class="site-document lesson-content"><h1>References（参考资料）</h1>'+toc+inner(a)+'</div>'))
+
 def main():
     for w in WEEKS:metadata[w]=read_json(CONTENT/f'weeks/{w}.json')
     configure_resources()
     for w in WEEKS:build_week(w)
-    build_home();build_materials();build_assessments()
+    build_home();build_materials();build_assessments();build_references()
     for item in search_records:item['text']=' '.join(item['text'].split())
     write('search-index.json',json.dumps(search_records,ensure_ascii=False,separators=(',',':')))
     write('404.html',shell('找不到页面','404.html',f'<div class="site-document"><h1>找不到这个页面</h1><a class="site-primary" href="{BASE}">返回课程首页</a></div>'))

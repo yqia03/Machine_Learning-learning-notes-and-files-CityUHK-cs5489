@@ -6,9 +6,9 @@
 
 <div class="importance"><span class="rating">★★★★★ · 5/5 核心基础</span>理由：后面的去噪、变分编码和图像扩散都复用编码与解码的区分。</div>
 
-<p class="source">资料定位：<a href="../../materials/#lecture-10" data-original="Lecture10/Lecture10a.html" data-locator="Neural-Networks-and-Unsupervised-Learning">Lecture10a.html，单元 11–14</a></p>
 
-<p>对一张手写 7，编码器 f 读入所有像素 x，输出较短的一列数 z，叫潜在表示（latent representation）。解码器 g 只看 z，输出每个位置的预测亮度。训练时原图同时给出目标，所以无需人工数字标签。一条笔画移位会影响多个像素，学习这种联动能让少量数字概括整幅图。</p>
+
+<p>以手写数字 7 为例，编码器 f 读入所有像素 x，输出较短的一列数 z，叫潜在表示（latent representation）。解码器 g 只看 z，输出每个位置的预测亮度。直接把原图用作训练目标，无需人工标数字。一条笔画移位会影响多个像素，学习这种联动能让少量数字概括整幅图。</p>
 
 <div class="math-display"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>z</mi><mo>=</mo><mi>f</mi><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo><mo>,</mo><mspace width="2.0em"></mspace><mover><mi>x</mi><mo accent="true">̂</mo></mover><mo>=</mo><mi>g</mi><mo stretchy="false" form="prefix">(</mo><mi>z</mi><mo stretchy="false" form="postfix">)</mo><mo>,</mo><mspace width="2.0em"></mspace><msub><mi>L</mi><mrow><mi mathvariant="normal">s</mi><mi mathvariant="normal">q</mi></mrow></msub><mo>=</mo><munderover><mo>∑</mo><mrow><mi>j</mi><mo>=</mo><mn>1</mn></mrow><mi>d</mi></munderover><mo stretchy="false" form="prefix">(</mo><msub><mi>x</mi><mi>j</mi></msub><mo>−</mo><msub><mover><mi>x</mi><mo accent="true">̂</mo></mover><mi>j</mi></msub><msup><mo stretchy="false" form="postfix">)</mo><mn>2</mn></msup></mrow></semantics></math></div>
 
@@ -26,7 +26,7 @@
 
 <div class="importance"><span class="rating">★★★★☆ · 4/5 重要方法</span>理由：形状互为转置与参数真正绑定会产生不同的参数量和模型约束。</div>
 
-<p class="source">资料定位：<a href="../../materials/#lecture-10" data-original="Lecture10/Lecture10a.html" data-locator="Weight-Sharing">Lecture10a.html，单元 14–17</a>；<a href="../../materials/#lecture-10" data-original="Lecture10/Lecture10a.html" data-locator="Example-on-MNIST">Lecture10a.html，单元 22–24</a></p>
+
 
 <p>设 A 有 d 行 k 列，把输入投向 k 个方向，再用同一组方向把系数展开回 d 个坐标。转置就是交换行列。若真的用同一个权重张量，反向传播时两条路径都更新它；编码和解码仍可各自有偏置。非线性激活让两个阶段能弯折映射。</p>
 
@@ -44,21 +44,21 @@
 
 <div class="importance"><span class="rating">★★★★★ · 5/5 核心基础</span>理由：读懂训练目标、验证曲线和近邻图，才能区分像素重建、类别和潜在距离。</div>
 
-<p class="source">资料定位：<a href="../../materials/#lecture-10" data-original="Lecture10/Lecture10a.html" data-locator="Outline">Lecture10a.html，单元 3–10</a>；<a href="../../materials/#lecture-10" data-original="Lecture10/Lecture10a.html" data-locator="Example-on-MNIST">Lecture10a.html，单元 17–40</a></p>
+
 
 <p>每隔 10 张取一张训练图得到 6,000 张，固定分成 5,400 张训练和 600 张验证，另有 10,000 张测试。将像素除以 255 得到 [0,1]，展平为 784 个输入，线性层和 ReLU 编成 10 个非负数，解码后用 Sigmoid 把每个预测限制在 (0,1)。训练循环从批次取图并忽略标签，用预测图和原图计算 binary cross-entropy（二元交叉熵）。</p>
 
 <div class="math-display"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>L</mi><mrow><mi mathvariant="normal">B</mi><mi mathvariant="normal">C</mi><mi mathvariant="normal">E</mi></mrow></msub><mo>=</mo><mi>−</mi><mfrac><mn>1</mn><mi>d</mi></mfrac><munderover><mo>∑</mo><mrow><mi>j</mi><mo>=</mo><mn>1</mn></mrow><mi>d</mi></munderover><mrow><mo stretchy="true" form="prefix">[</mo><msub><mi>x</mi><mi>j</mi></msub><mi mathvariant="normal">log</mi><msub><mover><mi>x</mi><mo accent="true">̂</mo></mover><mi>j</mi></msub><mo>+</mo><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo>−</mo><msub><mi>x</mi><mi>j</mi></msub><mo stretchy="false" form="postfix">)</mo><mi mathvariant="normal">log</mi><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo>−</mo><msub><mover><mi>x</mi><mo accent="true">̂</mo></mover><mi>j</mi></msub><mo stretchy="false" form="postfix">)</mo><mo stretchy="true" form="postfix">]</mo></mrow></mrow></semantics></math></div>
 
-<p>对二值 x，这是独立伯努利像素负对数似然的均值；灰度也可作为软目标。原课件单元 13 写了对数项，作最小化损失应取上式负号，与 BCELoss 一致。举例，白点目标 1，预测 0.8 的损失为 −ln 0.8≈0.223，预测 0.1 则约 2.303。模型用每批 50 张、带动量的 SGD 调整参数，验证时停梯度。早停监视验证损失；例中每个尚未触发停止的轮次都会覆写存档，因此文件名 best_model 不保证存的是最低验证损失那轮。</p>
+<p>对二值 x，这是独立伯努利像素负对数似然的均值；灰度也可作为软目标。示例 写了对数项，作最小化损失应取上式负号，与 BCELoss 一致。举例，白点目标 1，预测 0.8 的损失为 −ln 0.8≈0.223，预测 0.1 则约 2.303。模型用每批 50 张、带动量的 SGD 调整参数，验证时停梯度。早停监视验证损失；例中每个尚未触发停止的轮次都会覆写存档，因此文件名 best_model 不保证存的是最低验证损失那轮。</p>
 
 <p>训练后把 6,000 个编码排成 6,000×10 数组。选一个查询，逐个计算十个坐标的欧氏距离，从小到大排序，第一格是自己，其后是九个近邻。t-SNE 将这些编码摆到平面，颜色是事后标的真实数字；重点看局部相邻关系。二维图中簇间的远近、面积不能直接替代十维距离，也没有训练出分类器。</p>
 
-<figure><div class="figure-scroll" style="--figure-min-width: 520px" tabindex="0" aria-label="原讲义中五个查询数字及其九个邻居"><img style="width:100%" src="../../assets/notes/10/Lecture10a_33-1.png" alt="原讲义中五个查询数字及其九个邻居"></div><figcaption>原图 · Lecture10a.html 单元 33。看最后一行，被框住的 8 附近也出现外形相似的其他数字；按编码找邻居与按标签找同类可能给出不同结果。（窄屏可横向查看。）</figcaption></figure>
+<figure><div class="figure-scroll" style="--figure-min-width: 520px" tabindex="0" aria-label="五个查询数字及各自的九个近邻"><img style="width:100%" src="../../assets/notes/10/Lecture10a_33-1.png" alt="五个查询数字及各自的九个近邻"></div><figcaption>看最后一行，被框住的 8 附近也出现外形相似的其他数字；按编码找邻居与按标签找同类可能给出不同结果。（窄屏可横向查看。）</figcaption></figure>
 
-<figure><div class="figure-scroll" style="--figure-min-width: 520px" tabindex="0" aria-label="每对左侧输入右侧稠密自编码器重建"><img style="width:100%" src="../../assets/notes/10/Lecture10a_40-1.png" alt="每对左侧输入右侧稠密自编码器重建"></div><figcaption>原图 · Lecture10a.html 单元 40。每一对中先看左边笔画，再看右边同位置的边缘。十个数足以保留部分轮廓，笔画细节会改变。（窄屏可横向查看。）</figcaption></figure>
+<figure><div class="figure-scroll" style="--figure-min-width: 520px" tabindex="0" aria-label="每对左侧输入右侧稠密自编码器重建"><img style="width:100%" src="../../assets/notes/10/Lecture10a_40-1.png" alt="每对左侧输入右侧稠密自编码器重建"></div><figcaption>每一对中先看左边笔画，再看右边同位置的边缘。十个数足以保留部分轮廓，笔画细节会改变。（窄屏可横向查看。）</figcaption></figure>
 
-<p>单元 30 把每个编码节点的 784 个权重还原成 28×28 区域图。亮暗结构说明该节点按哪些位置加权；权重图是模型参数，重建图才是一次前向传播的输出。</p>
+<p>示例 把每个编码节点的 784 个权重还原成 28×28 区域图。亮暗结构说明该节点按哪些位置加权；权重图是模型参数，重建图才是一次前向传播的输出。</p>
 
 <p class="memory-cue">记忆线索 · 近邻读编码间距离，重建读像素误差，验证损失读未参与更新的数据。</p>
 
@@ -73,21 +73,21 @@
 
 <div class="importance"><span class="rating">★★★★★ · 5/5 核心基础</span>理由：这两种约束从不同位置阻止简单复制，并决定训练数据对的构造。</div>
 
-<p class="source">资料定位：<a href="../../materials/#lecture-10" data-original="Lecture10/Lecture10a.html" data-locator="Better-Representations">Lecture10a.html，单元 41–46</a>；<a href="../../materials/#lecture-10" data-original="Lecture10/Lecture10a.html" data-locator="Denoising-Autoencoder">Lecture10a.html，单元 47–69</a></p>
+
 
 <div class="importance"><span class="rating">★★★★☆ · 4/5 重要方法</span><strong>Sparse autoencoder（稀疏编码）</strong>理由：对潜在活动的额外代价与重建项之间的权衡决定有多少坐标参与。</div>
 
 <div class="importance"><span class="rating">★★★★★ · 5/5 核心基础</span><strong>Denoising autoencoder（去噪编码）</strong>理由：把受损输入配回干净目标，奠定后续条件去噪建模。</div>
 
-<p>稀疏编码在重建误差上加一个潜在向量绝对值总和的代价。λ 为非负权重，越大，激活许多坐标的代价越高。另一种办法是把输入破坏为带噪的图，却保留干净原图作为目标。去噪自编码器（DAE）甚至允许编码维度超过输入；补出缺失部分仍需要学习数据结构。</p>
+<p>稀疏编码在重建误差上加一个潜在向量绝对值总和的代价。λ 为非负权重，越大，激活许多坐标的代价越高。另一种办法是把输入破坏为带噪的图，却保留干净原图作为目标。去噪自编码器（DAE）的编码维度可以大于输入。即使编码更宽，也要利用数据结构从残缺输入推断缺失部分。</p>
 
 <div class="math-display"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>L</mi><mrow><mi mathvariant="normal">s</mi><mi mathvariant="normal">p</mi><mi mathvariant="normal">a</mi><mi mathvariant="normal">r</mi><mi mathvariant="normal">s</mi><mi mathvariant="normal">e</mi></mrow></msub><mo>=</mo><msubsup><mrow><mo stretchy="true" form="prefix">‖</mo><mi>x</mi><mo>−</mo><mi>g</mi><mo stretchy="false" form="prefix">(</mo><mi>f</mi><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo><mo stretchy="false" form="postfix">)</mo><mo stretchy="true" form="postfix">‖</mo></mrow><mn>2</mn><mn>2</mn></msubsup><mo>+</mo><mi>λ</mi><msub><mrow><mo stretchy="true" form="prefix">‖</mo><mi>f</mi><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo><mo stretchy="true" form="postfix">‖</mo></mrow><mn>1</mn></msub><mo>,</mo><mspace width="2.0em"></mspace><msub><mi>L</mi><mrow><mi mathvariant="normal">d</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">n</mi><mi mathvariant="normal">o</mi><mi mathvariant="normal">i</mi><mi mathvariant="normal">s</mi><mi mathvariant="normal">e</mi></mrow></msub><mo>=</mo><msubsup><mrow><mo stretchy="true" form="prefix">‖</mo><mi>x</mi><mo>−</mo><mi>g</mi><mo stretchy="false" form="prefix">(</mo><mi>f</mi><mo stretchy="false" form="prefix">(</mo><mover><mi>x</mi><mo accent="true">̃</mo></mover><mo stretchy="false" form="postfix">)</mo><mo stretchy="false" form="postfix">)</mo><mo stretchy="true" form="postfix">‖</mo></mrow><mn>2</mn><mn>2</mn></msubsup></mrow></semantics></math></div>
 
 <div class="worked-example"><p>教学示例：干净两格总相等，输入把第二格遮成零。看到 (1,0) 时，输出 (1,1) 的重建误差为零，原样复制却损失 1。若原数据也常有 (1,0)，仅凭残缺图无法断定是哪一种，只能根据训练分布作估计。</p></div>
 
-<p>讲义实验重新训练 DenseAE，在编码前使用 p=0.3 的 Dropout1d；其丢弃单位与输入布局有关，不能直接把此调用解读为训练时独立丢每个像素。测试推理时 eval 关掉内部 Dropout。单元 68 明确用逐像素二项掩码给测试图另加噪声，检验已经训练好的映射。单元 55–66 另给出损失、近邻、编码和解码权重、干净输入的重建；解码权重图看起来较平滑也不说明参数已绑定。</p>
+<p>讲义实验重新训练 DenseAE，在编码前使用 p=0.3 的 Dropout1d；其丢弃单位与输入布局有关，不能直接把此调用解读为训练时独立丢每个像素。测试推理时 eval 关掉内部 Dropout。示例 明确用逐像素二项掩码给测试图另加噪声，检验已经训练好的映射。示例 另给出损失、近邻、编码和解码权重、干净输入的重建；解码权重图看起来较平滑也不说明参数已绑定。</p>
 
-<figure><div class="figure-scroll" style="--figure-min-width: 520px" tabindex="0" aria-label="测试时逐像素损坏的数字及其补全"><img style="width:100%" src="../../assets/notes/10/Lecture10a_69-1.png" alt="测试时逐像素损坏的数字及其补全"></div><figcaption>原图 · Lecture10a.html 单元 68–69。每对先看左侧断点，再看右侧笔画；结构能重现，部分细节仍会被平滑。（窄屏可横向查看。）</figcaption></figure>
+<figure><div class="figure-scroll" style="--figure-min-width: 520px" tabindex="0" aria-label="测试时逐像素损坏的数字及其补全"><img style="width:100%" src="../../assets/notes/10/Lecture10a_69-1.png" alt="测试时逐像素损坏的数字及其补全"></div><figcaption>每对先看左侧断点，再看右侧笔画；结构能重现，部分细节仍会被平滑。（窄屏可横向查看。）</figcaption></figure>
 
 <p class="memory-cue">记忆线索 · 学习补全时遮住的是输入，量误差时对照的是干净目标。</p>
 
@@ -97,7 +97,7 @@
 
 <div class="importance"><span class="rating">★★★★☆ · 4/5 重要方法</span>理由：把去噪方向与条件概率联系起来，可解释模糊输入为何产生折中结果。</div>
 
-<p class="source">资料定位：<a href="../../materials/#lecture-10" data-original="Lecture10/Lecture10a.html" data-locator="Denoising-Autoencoder">Lecture10a.html，单元 43–45</a>；<a href="../../materials/#lecture-10" data-original="Lecture10/Lecture10a.html" data-locator="DAE-Interpretation-2">Lecture10a.html，单元 70–71</a></p>
+
 
 <p>想象每个图像向量是空间里一个点，真实数字集中在有笔画结构的区域。破坏后的点常偏到该区域外；从带噪点指向模型重建点的箭头给出了局部修正方向，许多点的箭头合成向量场。这里的“流形”用来描述常见图像集中区域，单个箭头不保证回到原来那张图。</p>
 
@@ -113,9 +113,9 @@
 
 <div class="importance"><span class="rating">★★★★☆ · 4/5 重要方法</span>理由：卷积的空间瓶颈和恢复尺寸的方法会在分割及扩散网络中重用。</div>
 
-<p class="source">资料定位：<a href="../../materials/#lecture-10" data-original="Lecture10/Lecture10a.html" data-locator="Convolutional-Auto-Encoder">Lecture10a.html，单元 72–84</a></p>
 
-<p>展平图片会让相邻像素的关系需要从头学习。卷积核在图上移动，用同一小组权重找局部笔画；每张 feature map（特征图）把响应保存在原位置附近。最大池化每个小窗口留下较强响应，逐渐缩小空间。单元 74 将空间从 28→14→7→4，最后有 8×4×4=128 个编码数。这里 128 维比稠密示例的十维大，但共享卷积核让整个网络只需 4,385 个可训练参数。</p>
+
+<p>展平图片会让相邻像素的关系需要从头学习。卷积核在图上移动，用同一小组权重找局部笔画；每张 feature map（特征图）把响应保存在原位置附近。最大池化每个小窗口留下较强响应，逐渐缩小空间。示例 将空间从 28→14→7→4，最后有 8×4×4=128 个编码数。这里 128 维比稠密示例的十维大，但共享卷积核让整个网络只需 4,385 个可训练参数。</p>
 
 <p>解码器在低分辨率图上卷积，最近邻上采样至 8、16，接一个无填充的 3×3 卷积把 16×16 缩为 14×14，再上采样回 28×28。上采样复制邻近响应，卷积学习如何补笔画，不能逆推出池化丢掉的精确位置。以 Adam、批量 128 和像素 BCE 训练，展平编码才送 t-SNE；解码时保留空间形状。</p>
 
@@ -127,15 +127,15 @@
 
 <div class="importance"><span class="rating">★★★★☆ · 4/5 重要方法</span>理由：插值检验编码几何能否产生平滑、有意义的中间形状。</div>
 
-<p class="source">资料定位：<a href="../../materials/#lecture-10" data-original="Lecture10/Lecture10a.html" data-locator="Convolutional-Auto-Encoder">Lecture10a.html，单元 85–93</a></p>
+
 
 <div class="math-display"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>z</mi><mi>α</mi></msub><mo>=</mo><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo>−</mo><mi>α</mi><mo stretchy="false" form="postfix">)</mo><mi>f</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>x</mi><mn>1</mn></msub><mo stretchy="false" form="postfix">)</mo><mo>+</mo><mi>α</mi><mi>f</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>x</mi><mn>2</mn></msub><mo stretchy="false" form="postfix">)</mo><mo>,</mo><mspace width="2.0em"></mspace><msub><mi>x</mi><mi>α</mi></msub><mo>=</mo><mi>g</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>z</mi><mi>α</mi></msub><mo stretchy="false" form="postfix">)</mo><mo>,</mo><mspace width="1.0em"></mspace><mn>0</mn><mo>≤</mo><mi>α</mi><mo>≤</mo><mn>1</mn></mrow></semantics></math></div>
 
 <p>对两个真实输入先分别编码。α=0 与 1 对应两个端点的重建，α=½ 时每个潜在坐标取均值，再把这个新编码解码。教学示例：若两维代码是 (2,0) 和 (0,4)，取 α=¼ 得 (1.5,1)。非线性解码器可以把这点画成不同的笔画，和简单叠加两张原图有区别。</p>
 
-<figure><div class="figure-scroll" style="--figure-min-width: 520px" tabindex="0" aria-label="以四个数字为角点的双向潜在插值网格"><img style="width:100%" src="../../assets/notes/10/Lecture10a_91-1.png" alt="以四个数字为角点的双向潜在插值网格"></div><figcaption>原图 · Lecture10a.html 单元 89–91。先看四角，再沿上下方向分别插出左右边界，最后沿每一行插值。8×8 共 64 个解码结果；左上到右上可见 7 向 1 的变化。（窄屏可横向查看。）</figcaption></figure>
+<figure><div class="figure-scroll" style="--figure-min-width: 520px" tabindex="0" aria-label="以四个数字为角点的双向潜在插值网格"><img style="width:100%" src="../../assets/notes/10/Lecture10a_91-1.png" alt="以四个数字为角点的双向潜在插值网格"></div><figcaption>先看四角，再沿上下方向分别插出左右边界，最后沿每一行插值。8×8 共 64 个解码结果；左上到右上可见 7 向 1 的变化。（窄屏可横向查看。）</figcaption></figure>
 
-<p>单元 88 用两点画十格；单元 93 用四种写法的 7 作角点，考察同类内部斜度、弯钩如何变化。这些是选定路径上的观察，不能推出任意潜在点都像数字。</p>
+<p>示例 用两点画十格；示例 用四种写法的 7 作角点，考察同类内部斜度、弯钩如何变化。这些是选定路径上的观察，不能推出任意潜在点都像数字。</p>
 
 <p class="memory-cue">记忆线索 · 先混合编码，再解码每个中间位置。</p>
 
@@ -145,7 +145,7 @@
 
 <div class="importance"><span class="rating">★★★★☆ · 4/5 重要方法</span>理由：预测不可见图块把重建转成可迁移的视觉特征学习任务。</div>
 
-<p class="source">资料定位：<a href="../../materials/#lecture-10" data-original="Lecture10/Lecture10a.html" data-locator="Masked-Autoencoder-(MAE)">Lecture10a.html，单元 94–95</a></p>
+
 
 <p>把图切成补丁，随机遮住约 75%。Vision Transformer 编码器只接收可见块；解码端收到其表示、位置及代表缺块的标记，学习重建被遮住区域。例如 16 块保留 4 块、预测其余 12 块，才能利用轮廓之间的关系。在没有类别标签的 ImageNet-1K 上预训练，再用分类标签微调。课件按自身比较报告其优于同数据量的监督预训练、弱于更大 JFT 上的监督预训练；比较的模型及数据范围须一并保留，具体比较设置和数值可回查课件图。</p>
 
@@ -157,7 +157,7 @@
 
 <div class="importance"><span class="rating">★★★★☆ · 4/5 重要方法</span>理由：相似的编码解码结构可以服务完全不同的逐像素目标。</div>
 
-<p class="source">资料定位：<a href="../../materials/#lecture-10" data-original="Lecture10/Lecture10a.html" data-locator="Semantic-Segmentation">Lecture10a.html，单元 96–98</a></p>
+
 
 <div class="importance"><span class="rating">★★★★☆ · 4/5 重要方法</span><strong>Semantic segmentation（语义分割）</strong>理由：区分整图标签、逐像素类别和逐像素亮度，才能构造正确监督。</div>
 
@@ -180,7 +180,7 @@
 
 <div class="importance"><span class="rating">★★★★★ · 5/5 核心基础</span>理由：把可导的网络参数和外部随机性分开，是 VAE 采样能参与训练的关键。</div>
 
-<p class="source">资料定位：<a href="../../materials/#lecture-10" data-original="Lecture10/Lecture10b.html" data-locator="Deep-Generative-Models">Lecture10b.html，单元 12–18</a></p>
+
 
 <p>分类把许多张手写图映到“2”；合成反过来，同一条件可对应许多笔迹。若样本输出为 1 和 5，固定预测 a 的平方误差和是 (1−a)²+(5−a)²=2(a−3)²+8，所以最优输出恒为 3。推广到 K 个目标，最优是各坐标的样本均值。把多种笔迹平均可能模糊；需要能抽到不同结果的条件分布。</p>
 
@@ -198,7 +198,7 @@
 
 <div class="importance"><span class="rating">★★★★☆ · 4/5 重要方法</span>理由：解释为何能生成样本并不意味着能轻易计算它的概率密度。</div>
 
-<p class="source">资料定位：<a href="../../materials/#lecture-10" data-original="Lecture10/Lecture10b.html" data-locator="Reparameterization-Trick">Lecture10b.html，单元 15–21</a>；<a href="../../materials/#lecture-10" data-original="Lecture10/Lecture10b.html" data-locator="Analysis-of-GAN">Lecture10b.html，单元 92–94</a></p>
+
 
 <p>若 y=f(z) 将一小段 z 拉长两倍，段内样本总概率不变，但平均到每单位 y 的密度变成一半。对可逆、可微且局部导数非零的单调变换，先找到此 y 的原像，再乘逆变换伸缩率的绝对值。对于平方 y=z²，一个正的 y 有正负两个原像，每支贡献都要加；y&lt;0 没有原像。</p>
 
@@ -212,15 +212,15 @@
 
 <div class="checkpoint"><p>理解检查 · y=2z−1 在 y=1 的密度如何由输入密度得到？</p><details class="answer"><summary>查看解析</summary><p>逆变换 z=(y+1)/2，此处 z=1，逆变换导数为 ½，故 pY(1)=pZ(1)/2。</p></details></div>
 
-<figure><img loading="lazy" src="../../files/lecture-10/imgs/vae2.png" alt="变分自编码器用编码分布采样，再用解码器重建"><figcaption>课件原图 · Lecture 10B。沿编码器输出、抽样、解码器三个位置读图。</figcaption></figure>
+<figure><img loading="lazy" src="../../files/lecture-10/imgs/vae2.png" alt="变分自编码器用编码分布采样，再用解码器重建"><figcaption>沿编码器输出、抽样、解码器三个位置读图。</figcaption></figure>
 <h3 id="elbo">VAE model and evidence lower bound（潜变量模型与证据下界）</h3>
 
 <div class="importance"><span class="rating">★★★★★ · 5/5 核心基础</span>理由：要生成新数据并约束编码空间，必须同时理解重建项与 KL 项。</div>
 
-<div class="worked-example" data-novice-bridge="elbo"><p class="callout-title">Reconstruction and KL Trade-off（同一张图上比较两个代价）</p><p>教学补充｜用负 ELBO 的记账方式：总损失 = 平均重建负对数似然 + KL。假设对一个样本编码器 A 的两项为 3.0 和 0.2，总损失 3.2；编码器 B 为 2.4 和 1.1，总损失 3.5。B 重建较好，但编码分布离先验更远，抵消了重建收益。这里只是两个虚构候选的同尺度演算，并非模型训练结果。</p></div>
+<div class="worked-example" data-novice-bridge="elbo"><p class="callout-title">Reconstruction and KL Trade-off（同一张图上比较两个代价）</p><p>教学补充｜用负 ELBO 的记账方式：总损失 = 平均重建负对数似然 + KL。假设对一个样本编码器 A 的两项为 3.0 和 0.2，总损失 3.2；编码器 B 为 2.4 和 1.1，总损失 3.5。B 重建较好，但编码分布离先验更远，抵消了重建收益。两组数字是同尺度的教学示例。</p></div>
 <p class="memory-cue">记忆线索 · 重建不是唯一目标；还要问预设的潜变量分布好不好采样。</p>
 <div class="checkpoint"><p>理解检查 · 若只比较重建，选择会变吗？</p><details class="answer"><summary>查看解析</summary><p>会。B 的 2.4 小于 A 的 3.0；这相当于不计潜变量分布的代价，不能再称为同一个标准 VAE 目标。</p></details></div>
-<p class="source">资料定位：<a href="../../materials/#lecture-10" data-original="Lecture10/Lecture10b.html" data-locator="Variational-AutoEncoder-(VAE)">Lecture10b.html，单元 22–26</a></p>
+
 
 <p>普通 AE 只要求训练图的编码可解码。若随手抽一个数字向量，可能落在解码器从没访问的区域。VAE 指定先验 p(z)=N(0,I)，从中抽 z，再按解码分布 pθ(x|z) 生成图。给定训练图 x，真实后验 pθ(z|x) 难算，编码器输出对角高斯 qφ(z|x) 的中心和各维尺度来近似它。同一张图会在附近采到多个 z，促使解码器在邻域内都能重建。</p>
 
@@ -244,15 +244,15 @@
 
 <div class="importance"><span class="rating">★★★★☆ · 4/5 重要方法</span>理由：区分均值、对数方差、采样和按维度归约，可定位实现中的真实偏差。</div>
 
-<p class="source">资料定位：<a href="../../materials/#lecture-10" data-original="Lecture10/Lecture10b.html" data-locator="Outline">Lecture10b.html，单元 3–11</a>；<a href="../../materials/#lecture-10" data-original="Lecture10/Lecture10b.html" data-locator="VAE-Example">Lecture10b.html，单元 27–83</a></p>
+
 
 <p>稠密编码器把 784→512，再分出两条十维头；解码器 10→512→784。原例设置 batch 128，至多 50 轮，以 RMSprop 训练；生成器直接复用解码器。训练用 [0,1] 的原始输入，另算的中心化数组未用于这一 BCE 调用。卷积版本以三个卷积与池化得到 8×4×4，展平后接两个十维头；解码从 10→128 再恢复 28×28。用 Adam，整网 8,373 个参数。</p>
 
-<p>读一个实现应先给第二条头统一单位。若它输出 v=log σ²，采样与 KL 必须同时按下面的式子解释。课件实际 sampling 用 exp(s) 乘 0.01 倍标准噪声；KL 却按 s=log σ² 计算，并分别对 784 个像素和 10 个潜维取均值。这构成不同尺度的实验损失，无法逐项等同上一节标准负下界。教学核验：令 s=0，则名义 KL 使用方差 1，代码真正抽样的方差是 0.01²=0.0001。</p>
+<p>读一个实现应先给第二条头统一单位。若它输出 v=log σ²，采样与 KL 必须同时按下面的式子解释。课件实际 sampling 用 exp(s) 乘 0.01 倍标准噪声；KL 却按 s=log σ² 计算，并分别对 784 个像素和 10 个潜维取均值。这构成不同尺度的实验损失，无法逐项等同上一节标准负下界。例如，令 s=0，则名义 KL 使用方差 1，代码真正抽样的方差是 0.01²=0.0001。</p>
 
 <div class="math-display"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>z</mi><mo>=</mo><mi>μ</mi><mo>+</mo><mrow><mi mathvariant="normal">exp</mi><mo>⁡</mo></mrow><mo stretchy="false" form="prefix">(</mo><mi>v</mi><mi>/</mi><mn>2</mn><mo stretchy="false" form="postfix">)</mo><mo>⊙</mo><mi>ϵ</mi><mo>,</mo><mspace width="2.0em"></mspace><msub><mi>D</mi><mrow><mi mathvariant="normal">K</mi><mi mathvariant="normal">L</mi></mrow></msub><mo>=</mo><mstyle displaystyle="false"><mfrac><mn>1</mn><mn>2</mn></mfrac></mstyle><munder><mo>∑</mo><mi>j</mi></munder><mo minsize="120%" maxsize="120%" stretchy="true" form="prefix">(</mo><msubsup><mi>μ</mi><mi>j</mi><mn>2</mn></msubsup><mo>+</mo><mrow><mi mathvariant="normal">exp</mi><mo>⁡</mo></mrow><mo stretchy="false" form="prefix">(</mo><msub><mi>v</mi><mi>j</mi></msub><mo stretchy="false" form="postfix">)</mo><mo>−</mo><mn>1</mn><mo>−</mo><msub><mi>v</mi><mi>j</mi></msub><mo minsize="120%" maxsize="120%" stretchy="true" form="postfix">)</mo></mrow></semantics></math></div>
 
-<figure><div class="figure-scroll" style="--figure-min-width: 520px" tabindex="0" aria-label="由四个数字9的编码均值插值得到的结果"><img style="width:100%" src="../../assets/notes/10/Lecture10b_60-1.png" alt="由四个数字9的编码均值插值得到的结果"></div><figcaption>原图 · Lecture10b.html 单元 59–60。沿一行看横向笔势，沿一列看圈的开合。各格取均值编码作插值，保留随机性的是训练采样过程。（窄屏可横向查看。）</figcaption></figure>
+<figure><div class="figure-scroll" style="--figure-min-width: 520px" tabindex="0" aria-label="由四个数字9的编码均值插值得到的结果"><img style="width:100%" src="../../assets/notes/10/Lecture10b_60-1.png" alt="由四个数字9的编码均值插值得到的结果"></div><figcaption>沿一行看横向笔势，沿一列看圈的开合。各格取均值编码作插值，保留随机性的是训练采样过程。（窄屏可横向查看。）</figcaption></figure>
 
 <p>稠密示例将均值编码用于 t-SNE、测试重建以及四个 7 或四个 9 的 8×8 网格。卷积示例用十维均值也做 t-SNE、重建及跨数字插值。两者的训练曲线记录各自目标；只看几个圆滑的中间字不能评估先验抽样质量。</p>
 
@@ -269,7 +269,7 @@
 
 <div class="importance"><span class="rating">★★★★★ · 5/5 核心基础</span>理由：真假标签、更新对象和生成器的梯度路径决定整个算法。</div>
 
-<p class="source">资料定位：<a href="../../materials/#lecture-10" data-original="Lecture10/Lecture10b.html" data-locator="Generative-Adversarial-Networks-(GAN)">Lecture10b.html，单元 84–90</a>；<a href="../../materials/#lecture-10" data-original="Lecture10/Lecture10b.html" data-locator="1-D-GAN-example">Lecture10b.html，单元 95–115</a></p>
+
 
 <p>生成器 G 把高斯噪声 z 变成假样本 G(z)，判别器 D 给样本属于真数据的概率。训练集只提供真样本，无须知道真实密度。先让 D 区分等量真例（标签 1）和假例（0），再固定 D，让 G 改变生成样本以提高它们的真假评分。这样只需能抽样；普通 GAN 没有直接给出任一输入的归一化密度或后验。</p>
 
@@ -287,7 +287,7 @@
 
 <div class="importance"><span class="rating">★★★★★ · 5/5 核心基础</span>理由：平衡要求整个分布匹配，解释“判别如猜测”的条件和局限。</div>
 
-<p class="source">资料定位：<a href="../../materials/#lecture-10" data-original="Lecture10/Lecture10b.html" data-locator="GAN-Training">Lecture10b.html，单元 88–91</a>；<a href="../../materials/#lecture-10" data-original="Lecture10/Lecture10b.html" data-locator="GAN-Training">Lecture10b.html，单元 116–126</a></p>
+
 
 <p>固定 x，设真、假密度为 a、b。等量抽样时，D 对这一点的贡献是 a log d+b log(1−d)。对 d 求导得到 a/d−b/(1−d)=0，解得下式；二阶导数为负。在仅一方有质量的区域最优取相应端点，在两者均零处不用规定。若两种分布处处相等，支持集内最佳判断是 ½；足够容量、理想优化时是原博弈的平衡。</p>
 
@@ -303,15 +303,15 @@
 
 <div class="importance"><span class="rating">★★★★★ · 5/5 核心基础</span>理由：这些对照揭示真假分布和生成函数的区别，以及单个优质样本为何不足以评价生成器。</div>
 
-<p class="source">资料定位：<a href="../../materials/#lecture-10" data-original="Lecture10/Lecture10b.html" data-locator="Analysis-of-GAN">Lecture10b.html，单元 92–94</a>；<a href="../../materials/#lecture-10" data-original="Lecture10/Lecture10b.html" data-locator="GAN-Training">Lecture10b.html，单元 115–189</a></p>
+
 
 <p>一维实验可同时画出生成函数、密度和判别分数。用标准正态 z 构造真样本 0.5z+1，则均值为 1、标准差为 0.5。另一条映射 −0.5z+1 也给同一分布，故函数曲线不必重合。左图的横轴是噪声 z；右图横轴是样本 x，红蓝直方图看质量覆盖，黑虚线用右轴读 D(x)。代码用分位数间隔之比估密度，转折处把各单调分支贡献相加；几乎平坦的映射会令数值密度估算不稳定。</p>
 
-<figure><div class="figure-scroll" style="--figure-min-width: 520px" tabindex="0" aria-label="3000轮首个一维GAN实验的映射和密度"><img style="width:100%" src="../../assets/notes/10/Lecture10b_124-1.png" alt="3000轮首个一维GAN实验的映射和密度"></div><figcaption>原图 · Lecture10b.html 单元 124。先比左图蓝色目标和红色学得的映射，再比右图真、假样本分布。可见部分重叠，不能由单帧断言精确收敛。（窄屏可横向查看。）</figcaption></figure>
+<figure><div class="figure-scroll" style="--figure-min-width: 520px" tabindex="0" aria-label="3000轮首个一维GAN实验的映射和密度"><img style="width:100%" src="../../assets/notes/10/Lecture10b_124-1.png" alt="3000轮首个一维GAN实验的映射和密度"></div><figcaption>先比左图蓝色目标和红色学得的映射，再比右图真、假样本分布。可见部分重叠，不能由单帧断言精确收敛。（窄屏可横向查看。）</figcaption></figure>
 
-<div class="table-wrap"><table><tr><th>课件对照</th><th>保持或改变的量</th><th>应当检查</th></tr><tr><td>长尾（单元 127–142）</td><td>目标变换改成 z 的绝对值的 1.2 次方</td><td>右侧长尾、零附近高密度，比较整体质量怎样分配</td></tr><tr><td>较近双峰（143–157）</td><td>由两条移位分支平滑拼接，生成器宽度 50</td><td>观察红色样本能否同时覆盖两峰</td></tr><tr><td>远离双峰（158–170）</td><td>分支进一步隔开，生成器宽度减至 5，判别器调整</td><td>峰距与模型容量都变了，不能只归因于距离</td></tr><tr><td>平移高斯（171–189）</td><td>目标 z+3，G 改为单层线性，D 每轮更新 50 次</td><td>线性生成器即可表示目标，早期与末期快照可比较学习过程</td></tr></table></div>
+<div class="table-wrap"><table><tr><th>课件对照</th><th>保持或改变的量</th><th>应当检查</th></tr><tr><td>长尾（示例）</td><td>目标变换改成 z 的绝对值的 1.2 次方</td><td>右侧长尾、零附近高密度，比较整体质量怎样分配</td></tr><tr><td>较近双峰（143–157）</td><td>由两条移位分支平滑拼接，生成器宽度 50</td><td>观察红色样本能否同时覆盖两峰</td></tr><tr><td>远离双峰（158–170）</td><td>分支进一步隔开，生成器宽度减至 5，判别器调整</td><td>峰距与模型容量都变了，不能只归因于距离</td></tr><tr><td>平移高斯（171–189）</td><td>目标 z+3，G 改为单层线性，D 每轮更新 50 次</td><td>线性生成器即可表示目标，早期与末期快照可比较学习过程</td></tr></table></div>
 
-<figure><div class="figure-scroll" style="--figure-min-width: 520px" tabindex="0" aria-label="相隔较远的双峰中生成样本集中于单峰"><img style="width:100%" src="../../assets/notes/10/Lecture10b_169-1.png" alt="相隔较远的双峰中生成样本集中于单峰"></div><figcaption>原图 · Lecture10b.html 单元 169。右图低处蓝叉落于两处，红加号拥挤在一侧。少数好看的样本可能掩盖另一类的缺失。（窄屏可横向查看。）</figcaption></figure>
+<figure><div class="figure-scroll" style="--figure-min-width: 520px" tabindex="0" aria-label="相隔较远的双峰中生成样本集中于单峰"><img style="width:100%" src="../../assets/notes/10/Lecture10b_169-1.png" alt="相隔较远的双峰中生成样本集中于单峰"></div><figcaption>右图低处蓝叉落于两处，红加号拥挤在一侧。少数好看的样本可能掩盖另一类的缺失。（窄屏可横向查看。）</figcaption></figure>
 
 <p>Mode collapse（模式坍塌）指许多噪声值被送到同类输出或很少几个区域。G 可能暂时利用 D 的盲点；若 D 追上，G 也可能换到另一峰，而非同时覆盖两峰。原讲的“切换”是可能的动态，不是要求每个保存的帧都显示切换。损失和准确率会振荡，需与多样性一起看。</p>
 
@@ -323,7 +323,7 @@
 
 <div class="importance"><span class="rating">★★★☆☆ · 3/5 理解支撑</span>理由：从一维输出推广到图像时，生成任务的输入和成功标准会改变。</div>
 
-<p class="source">资料定位：<a href="../../materials/#lecture-10" data-original="Lecture10/Lecture10b.html" data-locator="Example-on-MNIST">Lecture10b.html，单元 190–193</a></p>
+
 
 <div class="importance"><span class="rating">★★★☆☆ · 3/5 理解支撑</span><strong>DCGAN（深度卷积 GAN）</strong>理由：卷积生成器可利用图像邻近的空间结构，将一维映射推广到整幅图。</div>
 
@@ -346,7 +346,7 @@
 
 <div class="importance"><span class="rating">★★★★★ · 5/5 核心基础</span>理由：噪声日程表决定了每个训练样本的信号与噪声比例。</div>
 
-<p class="source">资料定位：<a href="../../materials/#lecture-10" data-original="Lecture10/Lecture10b.html" data-locator="Diffusion-Models">Lecture10b.html，单元 194–195</a>；<a href="../../materials/#lecture-10" data-original="Lecture10/Lecture10c_Diffusion.html" data-locator="cell-id=diffusion-demo-core">Lecture10c_Diffusion.html，单元 6–10</a></p>
+
 
 <p>设 x₀ 是真实图。第 t 步选 0&lt;βₜ&lt;1，将上一状态的幅度乘以 √(1−βₜ)，另加方差为 βₜ 的独立高斯噪声。保留部分称 αₜ=1−βₜ。只用上一状态便能得到下一状态，整条链的条件密度是各步密度的乘积。</p>
 
@@ -358,7 +358,7 @@
 
 <div class="worked-example"><p>教学示例：两步都令 α=0.8，则原图系数为 0.8，累计噪声标准差为 √(1−0.64)=0.6。对某一归一化像素 x₀=1，抽到 ε=−1 时，此处得到 0.8−0.6=0.2；这只是一个可能样本。</p></div>
 
-<figure><div class="figure-scroll" style="--figure-min-width: 520px" tabindex="0" aria-label="相同房屋和树场景在不同时刻的加噪结果"><img style="width:100%" src="../../assets/notes/10/Lecture10c_Diffusion_10-1.png" alt="相同房屋和树场景在不同时刻的加噪结果"></div><figcaption>原图 · Lecture10c_Diffusion.html 单元 9–10。原图后依次为调度器索引 0、100、300、600、999，同一个 ε 用来比较不同时间的边缘分布。索引 0 已施加第一小步噪声。看房屋轮廓如何逐渐淹没。（窄屏可横向查看。）</figcaption></figure>
+<figure><div class="figure-scroll" style="--figure-min-width: 520px" tabindex="0" aria-label="相同房屋和树场景在不同时刻的加噪结果"><img style="width:100%" src="../../assets/notes/10/Lecture10c_Diffusion_10-1.png" alt="相同房屋和树场景在不同时刻的加噪结果"></div><figcaption>后依次为调度器索引 0、100、300、600、999，同一个 ε 用来比较不同时间的边缘分布。索引 0 已施加第一小步噪声。看房屋轮廓如何逐渐淹没。（窄屏可横向查看。）</figcaption></figure>
 
 <p class="memory-cue">记忆线索 · 各步保留的信号比例相乘；总噪声方差随之补到 1。</p>
 
@@ -368,7 +368,7 @@
 
 <div class="importance"><span class="rating">★★★★★ · 5/5 核心基础</span>理由：要区别训练时知道的真实噪声、生成时只能估计的噪声与调度器更新。</div>
 
-<p class="source">资料定位：<a href="../../materials/#lecture-10" data-original="Lecture10/Lecture10b.html" data-locator="Reverse-diffusion-process">Lecture10b.html，单元 196–199</a>；<a href="../../materials/#lecture-10" data-original="Lecture10/Lecture10c_Diffusion.html" data-locator="cell-id=diffusion-demo-helpers-notes">Lecture10c_Diffusion.html，单元 5–14</a></p>
+
 
 <p>训练图和所抽的噪声都已知，所以可随机抽 t、计算 xₜ，拿网络 εθ(xₜ,t) 对应到当次噪声。时间必须输入网络：同样的模糊程度在不同噪声日程下含义不同。反向分布 q(xₜ₋₁|xₜ) 涉及未知真实图的分布，通常用可学习高斯转移 pθ 近似。从末端近似标准高斯起步，逐步朝低噪声状态移动，便能得到一张新图。</p>
 
@@ -399,27 +399,27 @@
 
 <div class="importance"><span class="rating">★★★★★ · 5/5 核心基础</span>理由：相同形状的张量承担不同作用；这是正确读取所有后续实验的基础。</div>
 
-<p class="source">资料定位：<a href="../../materials/#lecture-10" data-original="Lecture10/Lecture10c_Diffusion.html" data-locator="cell-id=diffusion-demo-intro">Lecture10c_Diffusion.html，单元 1–14</a>；<a href="../../materials/#lecture-10" data-original="Lecture10/Lecture10c_Diffusion.html" data-locator="cell-id=diffusion-demo-save-notes">Lecture10c_Diffusion.html，单元 21–23</a></p>
+
 
 <p>CIFAR-10 示例加载预训练 DDPM 权重，用 DDIM 调度器执行 30 个采样步，η=0。固定模型、时间序列及初始噪声后，DDIM 此设置不在每一步重新抽随机项。它沿选定的训练时间索引取较少步；记录中第一个索引为 957，而“第 1 步”指这次推理的首次调用。该模型直接在三通道 32×32 RGB 张量上预测，没有文本或 VAE；随机种子 42 的导出样本可见一辆车。</p>
 
 <div class="table-wrap"><table><tr><th>字段</th><th>从哪来</th><th>读它能回答什么</th></tr><tr><td>initial_noise / initial_latent</td><td>实际高斯抽样 / 首次调度前的状态</td><td>无条件例中两者可相同，图像编辑时首状态还混入源图</td></tr><tr><td>latent_before / noise_pred</td><td>当前输入 / 传给调度器的网络输出</td><td>前者是 xₜ，后者是估计噪声；形状相同不代表值相同</td></tr><tr><td>pred_original_sample / latent_after</td><td>本步估计的干净图 / 更新后的状态</td><td>前者可生成干净估计预览，后者将用于下次调用</td></tr></table></div>
 
-<figure><div class="figure-scroll" style="--figure-min-width: 520px" tabindex="0" aria-label="CIFAR 四个时间点的状态、干净估计和噪声预测"><img style="width:100%" src="../../assets/notes/10/Lecture10c_Diffusion_12-3.png" alt="CIFAR 四个时间点的状态、干净估计和噪声预测"></div><figcaption>原图 · Lecture10c_Diffusion.html 单元 12–14。从左向右时间索引降低，每列从上往下是当前状态、当前干净估计和预测噪声。比较同一列的不同对象，再横看每行怎样变化。（窄屏可横向查看。）</figcaption></figure>
+<figure><div class="figure-scroll" style="--figure-min-width: 520px" tabindex="0" aria-label="CIFAR 四个时间点的状态、干净估计和噪声预测"><img style="width:100%" src="../../assets/notes/10/Lecture10c_Diffusion_12-3.png" alt="CIFAR 四个时间点的状态、干净估计和噪声预测"></div><figcaption>从左向右时间索引降低，每列从上往下是当前状态、当前干净估计和预测噪声。比较同一列的不同对象，再横看每行怎样变化。（窄屏可横向查看。）</figcaption></figure>
 
 <p>这次加载约 1.07 秒、生成约 1.17 秒；每 10 步记录并保留最后一步，故 30 步共 4 个快照。原始张量为 (1,3,32,32)，可视化裁剪亮度，底层数值保留。代码还记录每步状态/噪声的统计量；单个通道热图和一个直方图不足以说明整幅图质量。</p>
 
-<p>原实验使用 Diffusers 0.33.1 的 GLIGEN 管线并检查版本。设备须以当前 kernel 实测为准，自动选择、CPU 小模型和低显存模式是辅助选项；导出单元 8 实际指定 CUDA 并显式开启全部四个实验，与开头描述的 CPU/MPS 默认跳过大模型不同。</p>
+<p>原实验使用 Diffusers 0.33.1 的 GLIGEN 管线并检查版本。设备须以当前 kernel 实测为准，自动选择、CPU 小模型和低显存模式是辅助选项；导出 实际指定 CUDA 并显式开启全部四个实验，与开头描述的 CPU/MPS 默认跳过大模型不同。</p>
 
 <p class="memory-cue">记忆线索 · 带噪输入、预测成分、当前干净估计、更新后状态，是同一步的四个不同量。</p>
 
-<div class="checkpoint"><p>理解检查 · 将 CIFAR 种子固定，改为 10、30、60 步，应记录哪些量才能解释差别？</p><details class="answer"><summary>查看解析</summary><p>保持权重、修订号、设备和调度器设置一致，分别列真实选取的时间、干净估计、最终图及采样耗时。不同步数会改变时间网格，不能把各自第十步直接当同一噪声水平。</p></details></div>
+<div class="checkpoint"><p>理解检查 · 将 CIFAR 种子固定，改为 10、30、60 步，应记录哪些量才能解释差别？</p><details class="answer"><summary>查看解析</summary><p>比较去噪设置时固定权重、修订号、设备和调度器。记录选中的时间点、当时的干净图估计、最终图和采样耗时。步数会改变时间网格，两次的第十步未必对应同一噪声水平。</p></details></div>
 
 <h3 id="condition">Text-to-image and CFG（文本生成与无分类器引导）</h3>
 
 <div class="importance"><span class="rating">★★★★☆ · 4/5 重要方法</span>理由：控制指令和随机种子，才能解释文本条件如何影响去噪。</div>
 
-<p class="source">资料定位：<a href="../../materials/#lecture-10" data-original="Lecture10/Lecture10c_Diffusion.html" data-locator="cell-id=diffusion-demo-core">Lecture10c_Diffusion.html，单元 6–8</a>；<a href="../../materials/#lecture-10" data-original="Lecture10/Lecture10c_Diffusion.html" data-locator="cell-id=diffusion-demo-trace-notes">Lecture10c_Diffusion.html，单元 13–16</a>；<a href="../../materials/#lecture-10" data-original="Lecture10/Lecture10c_Diffusion.html" data-locator="cell-id=diffusion-demo-tasks">Lecture10c_Diffusion.html，单元 23–23</a></p>
+
 
 <p>Stable Diffusion 示例在低维 VAE 潜在空间去噪：一张 512×512 图的状态约为 (1,4,64,64)。四个通道不能直接当 RGB；用 VAE 解码当前干净估计才能看见物体。源码只为最多四帧以约 128 像素解码预览，五个原始快照仍保留。可开启带噪状态解码，但会增加开销。</p>
 
@@ -427,7 +427,7 @@
 
 <p>CFG 把有提示预测与基准分支的差放大；有负提示时基准可由负提示条件给出。例中固定 seed=42、20 步、s=7.5，提示要求花园中“左屋右树”，负提示要求避免模糊和畸变。教学示例：某坐标两分支为 0.1 和 0.3，s=4 得 0.9。放大差值可以加强对文字的响应，也可能牺牲色彩或细节；给定管线在 s≤1 时不启用双分支 CFG。</p>
 
-<figure><div class="figure-scroll" style="--figure-min-width: 520px" tabindex="0" aria-label="花园中房屋位于画面右侧的生成结果"><img style="width:100%" src="../../assets/notes/10/Lecture10c_Diffusion_16-1.png" alt="花园中房屋位于画面右侧的生成结果"></div><figcaption>原图 · Lecture10c_Diffusion.html 单元 16。先找提示中的房屋与树，再核对左右位置：房屋显著出现在右侧，显示生成了相关物体仍可能违背布局。（窄屏可横向查看。）</figcaption></figure>
+<figure><div class="figure-scroll" style="--figure-min-width: 520px" tabindex="0" aria-label="花园中房屋位于画面右侧的生成结果"><img style="width:100%" src="../../assets/notes/10/Lecture10c_Diffusion_16-1.png" alt="花园中房屋位于画面右侧的生成结果"></div><figcaption>先找提示中的房屋与树，再核对左右位置：房屋显著出现在右侧，显示生成了相关物体仍可能违背布局。（窄屏可横向查看。）</figcaption></figure>
 
 <p>可固定种子、步数和 CFG 只改一个名词或颜色，追踪哪个区域何时改变。第二次固定 prompt/seed/尺寸，比较 CFG=1、4、7.5、12。Tiny 文本模型和 CIFAR 是两条不同路径：前者有文字条件，CPU 教学配置以 256×256、12 步交换速度与质量；后者完全无条件。</p>
 
@@ -439,19 +439,19 @@
 
 <div class="importance"><span class="rating">★★★★☆ · 4/5 重要方法</span>理由：同一个矩形可以是空间提示或编辑遮罩，二者的约束和判断方式不同。</div>
 
-<p class="source">资料定位：<a href="../../materials/#lecture-10" data-original="Lecture10/Lecture10c_Diffusion.html" data-locator="cell-id=diffusion-demo-core">Lecture10c_Diffusion.html，单元 6–8</a>；<a href="../../materials/#lecture-10" data-original="Lecture10/Lecture10c_Diffusion.html" data-locator="cell-id=diffusion-demo-layout-notes">Lecture10c_Diffusion.html，单元 17–23</a></p>
+
 
 <div class="importance"><span class="rating">★★★★☆ · 4/5 重要方法</span><strong>GLIGEN（文字与布局条件）</strong>理由：短语与框的索引配对决定生成前的空间指令。</div>
 
 <p>GLIGEN 将每个短语与同索引的归一化位置框配对，格式为 [左,上,右,下]，原点在左上。课件把红车框设为 [0.08,0.30,0.47,0.85]，蓝自行车框为 [0.56,0.32,0.92,0.85]。512 像素宽时，车的水平方向约覆盖第 41 到 241 像素。grounding_beta=0.8 让空间条件在前约 80% 步骤生效。只交换框，测试对象是否随框移动；只比较 β=0 与 0.8，测试空间条件本身。框是软条件，物体可能越界，颜色也可能错。</p>
 
-<figure><div class="figure-scroll" style="--figure-min-width: 520px" tabindex="0" aria-label="GLIGEN生成的汽车和自行车"><img style="width:100%" src="../../assets/notes/10/Lecture10c_Diffusion_18-2.png" alt="GLIGEN生成的汽车和自行车"></div><figcaption>原图 · Lecture10c_Diffusion.html 单元 18。比较汽车在左、自行车在右的布局，再看“蓝色自行车”的颜色要求是否满足。位置与属性应分别评价。（窄屏可横向查看。）</figcaption></figure>
+<figure><div class="figure-scroll" style="--figure-min-width: 520px" tabindex="0" aria-label="GLIGEN生成的汽车和自行车"><img style="width:100%" src="../../assets/notes/10/Lecture10c_Diffusion_18-2.png" alt="GLIGEN生成的汽车和自行车"></div><figcaption>比较汽车在左、自行车在右的布局，再看“蓝色自行车”的颜色要求是否满足。位置与属性应分别评价。（窄屏可横向查看。）</figcaption></figure>
 
 <div class="importance"><span class="rating">★★★★☆ · 4/5 重要方法</span><strong>Inpainting（局部重绘）</strong>理由：遮罩、起始噪声和最终合成分别控制编辑的不同阶段。</div>
 
 <p>Inpainting 从固定房屋与树源图出发，白色掩码为可编辑区域，黑色指定保留。输入框 [0.52,0.24,0.86,0.83] 转成了树周围的像素遮罩，请求樱花。strength=0.85、名义 20 步，本次实际执行 17 步。strength 较大通常从噪声更强处开始，给重画更多余地。preserve_unmasked 将原图黑区像素合成至最终输出；原始扩散结果单独保留，不能据最终合成推断每一步的黑区值都没变。</p>
 
-<figure><div class="figure-scroll" style="--figure-min-width: 520px" tabindex="0" aria-label="编辑实验的输入、遮罩、原始扩散输出及最终合成图"><img style="width:100%" src="../../assets/notes/10/Lecture10c_Diffusion_20-2.png" alt="编辑实验的输入、遮罩、原始扩散输出及最终合成图"></div><figcaption>原图 · Lecture10c_Diffusion.html 单元 20。按列比较白色编辑区及其外部；屋子可以由合成步骤精确保留。请求粉色花朵不保证该次运行会形成明显花朵。（窄屏可横向查看。）</figcaption></figure>
+<figure><div class="figure-scroll" style="--figure-min-width: 520px" tabindex="0" aria-label="编辑实验的输入、遮罩、原始扩散输出及最终合成图"><img style="width:100%" src="../../assets/notes/10/Lecture10c_Diffusion_20-2.png" alt="编辑实验的输入、遮罩、原始扩散输出及最终合成图"></div><figcaption>按列比较白色编辑区及其外部；屋子可以由合成步骤精确保留。请求粉色花朵不保证该次运行会形成明显花朵。（窄屏可横向查看。）</figcaption></figure>
 
 <p class="memory-cue">记忆线索 · 布局框描述物体应在哪里；编辑遮罩规定哪些位置让模型重画。</p>
 
@@ -461,20 +461,11 @@
 
 <div class="importance"><span class="rating">★★★☆☆ · 3/5 理解支撑</span>理由：区分加载、实际采样和预览成本，才能做可复核的速度与质量比较。</div>
 
-<p class="source">资料定位：<a href="../../materials/#lecture-10" data-original="Lecture10/Lecture10c_Diffusion.html" data-locator="cell-id=diffusion-demo-helpers-notes">Lecture10c_Diffusion.html，单元 5–8</a>；<a href="../../materials/#lecture-10" data-original="Lecture10/Lecture10c_Diffusion.html" data-locator="cell-id=diffusion-demo-cifar">Lecture10c_Diffusion.html，单元 12–23</a></p>
+
 
 <p>第一次加载包含下载、反序列化和搬到设备。GLIGEN 导出中加载约 185.11 秒，采样约 1.05 秒；重绘分别约 28.13、0.80 秒，后者另用约 0.018 秒解码预览。把下载耗时混入生成速度会错误比较采样方法。参数、模型 ID 与 revision、硬件、seed、输入、实际步数与快照频率一起记录；相同 seed 方便受控比较，跨硬件与版本不保证逐像素相同。</p>
 
 <p>保存函数可导出 PNG、预览、GIF、元数据和可选张量；课件末尾 SAVE_RESULT=False，因此能确认的是展示过的图与记录。采样不依赖是否把每步都解码成图，开启额外 VAE 预览会消耗时间。做报告时可写清楚一次运行的次序：抽取真实 ε → 得到初态 → 预测噪声 → 估计干净样本 → 调度更新 → 最终图。</p>
 
 <div class="checkpoint"><p>理解检查 · 仅把预览帧数从 4 调到更多，为什么不宜用总运行时间断言采样器变慢？</p><details class="answer"><summary>查看解析</summary><p>额外时间可能全花在 VAE 解码与转移。比较采样器应单独对齐设备、模型和步数并比较 generation_seconds。</p></details></div>
-
-<h3 id="coverage">Source coverage and limitations（来源覆盖与资料限制）</h3>
-
-<div class="importance"><span class="rating">★★☆☆☆ · 2/5 局部拓展</span>理由：便于回查公式、代码和实际观察，对缺失原图保留可核验边界。</div>
-
-<p class="source">资料定位：<a href="../../materials/#lecture-10" data-original="Lecture10/Lecture10a.html" data-locator="Dept.-of-Computer-Science,-City-University-of-Hong-Kong">Lecture10a.html，单元 1–98</a>；<a href="../../materials/#lecture-10" data-original="Lecture10/Lecture10b.html" data-locator="Dept.-of-Computer-Science,-City-University-of-Hong-Kong">Lecture10b.html，单元 1–200</a>；<a href="../../materials/#lecture-10" data-original="Lecture10/Lecture10c_Diffusion.html" data-locator="cell-id=diffusion-demo-intro">Lecture10c_Diffusion.html，单元 1–23</a></p>
-
-<div class="table-wrap"><table><tr><th>原资料（从第一个 Jupyter 单元起顺数，含标题）</th><th>正文定位</th></tr><tr><td>Lecture10a.html，1–40 / 41–71 / 72–98</td><td>AE 与 MNIST / DAE 与条件重建 / 卷积、插值、MAE 和分割</td></tr><tr><td>Lecture10b.html，1–83 / 84–193 / 194–200</td><td>随机变量与 VAE / GAN 理论与五组一维实验和图像应用 / DDPM</td></tr><tr><td>Lecture10c_Diffusion.html，1–14 / 15–23</td><td>设备、前向边缘和无条件 CIFAR / 文字、框、重绘和控制变量</td></tr></table></div>
-
-<p>已从 Canvas 的 Notebook 压缩包补齐两份主讲义中的 31 处原图，10b 单元 198、199 的图也可在课件或 PDF 中查阅。MNIST IDX、预训练模型权重未随讲目录提供；正文区分导出结果和自拟手算，没有重新训练模型。评级表示对本章理解和应用的重要性，5 为主干、4 为主要方法、3 为理解支撑、2 为局部拓展、1 为背景。</p>
+<aside class="chapter-bridge"><span id="coverage"></span><p><a href="../../references/#lecture-10">Lecture 10 参考资料</a></p></aside>

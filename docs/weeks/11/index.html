@@ -1,6 +1,6 @@
 <!doctype html><html lang="zh-CN" data-base="/Machine_Learning-learning-notes-and-files-CityUHK-cs5489/" data-week="11"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light dark"><title>大语言模型的训练与推理 · CS5489 机器学习手册</title><meta name="description" content="跟随一个词元经过预训练、偏好学习和解码，弄清何时更新参数、何时使用缓存。"><link rel="canonical" href="https://yqia03.github.io/Machine_Learning-learning-notes-and-files-CityUHK-cs5489/weeks/11/"><link rel="icon" href="/Machine_Learning-learning-notes-and-files-CityUHK-cs5489/assets/favicon.svg"><script src="/Machine_Learning-learning-notes-and-files-CityUHK-cs5489/assets/theme.js"></script><link rel="stylesheet" href="/Machine_Learning-learning-notes-and-files-CityUHK-cs5489/assets/textbook.css"><link rel="stylesheet" href="/Machine_Learning-learning-notes-and-files-CityUHK-cs5489/assets/site.css"><link rel="stylesheet" href="/Machine_Learning-learning-notes-and-files-CityUHK-cs5489/assets/course.css"><script type="module" src="/Machine_Learning-learning-notes-and-files-CityUHK-cs5489/assets/app.js"></script></head><body>
 <a class="site-skip" href="#site-main">跳至正文</a><header class="site-header"><a class="site-brand" href="/Machine_Learning-learning-notes-and-files-CityUHK-cs5489/" aria-label="CS5489 机器学习手册首页"><span class="site-brand-mark" aria-hidden="true">CS</span><span><strong>5489</strong><span class="site-brand-label">机器学习手册</span></span></a><nav class="site-header-actions" aria-label="主导航"><button id="site-nav-open" aria-haspopup="dialog" aria-controls="site-navigation">目录</button><a class="nav-extra" href="/Machine_Learning-learning-notes-and-files-CityUHK-cs5489/assignments/">作业与项目</a><a class="nav-extra" href="/Machine_Learning-learning-notes-and-files-CityUHK-cs5489/materials/">课堂资料</a><button id="site-search-open" aria-haspopup="dialog"><span aria-hidden="true">⌕</span> 搜索 <span class="site-key" aria-hidden="true">/</span></button><button id="site-theme" aria-label="切换主题">主题</button></nav></header>
-<div class="site-reading-layout"><main id="site-main" tabindex="-1" class="site-main"><div class="site-reading-tools"><a href="/Machine_Learning-learning-notes-and-files-CityUHK-cs5489/">课程首页</a><span>第 11 / 12 讲</span><button id="site-print" type="button">打印本讲</button></div><div class="site-progress-row"><span id="site-progress-label">阅读位置 0%</span><progress id="site-progress" max="100" value="0" aria-label="阅读位置"></progress><button type="button" id="site-resume" hidden>继续上次阅读</button></div><noscript><details class="site-fallback-nav"><summary>阅读目录</summary><ol class="site-week-list"><li><a href="/Machine_Learning-learning-notes-and-files-CityUHK-cs5489/weeks/01/"><span class="site-week-number">01</span><span>机器学习、Python 与概率基础</span></a></li><li><a href="/Machine_Learning-learning-notes-and-files-CityUHK-cs5489/weeks/02/"><span class="site-week-number">02</span><span>贝叶斯分类与文本分类</span></a></li><li><a href="/Machine_Learning-learning-notes-and-files-CityUHK-cs5489/weeks/03/"><span class="site-week-number">03</span><span>逻辑回归、支持向量机与特征工程</span></a></li><li><a href="/Machine_Learning-learning-notes-and-files-CityUHK-cs5489/weeks/04/"><span class="site-week-number">04</span><span>回归、正则化与集成学习</span></a></li><li><a href="/Machine_Learning-learning-notes-and-files-CityUHK-cs5489/weeks/05/"><span class="site-week-number">05</span><span>神经网络与反向传播</span></a></li><li><a href="/Machine_Learning-learning-notes-and-files-CityUHK-cs5489/weeks/06/"><span class="site-week-number">06</span><span>卷积神经网络与正则化</span></a></li><li><a href="/Machine_Learning-learning-notes-and-files-CityUHK-cs5489/weeks/07/"><span class="site-week-number">07</span><span>训练深层网络与迁移学习</span></a></li><li><a href="/Machine_Learning-learning-notes-and-files-CityUHK-cs5489/weeks/08/"><span class="site-week-number">08</span><span>降维与流形学习</span></a></li><li><a href="/Machine_Learning-learning-notes-and-files-CityUHK-cs5489/weeks/09/"><span class="site-week-number">09</span><span>聚类与图像分割</span></a></li><li><a href="/Machine_Learning-learning-notes-and-files-CityUHK-cs5489/weeks/10/"><span class="site-week-number">10</span><span>自编码器与深度生成模型</span></a></li><li><a href="/Machine_Learning-learning-notes-and-files-CityUHK-cs5489/weeks/11/" aria-current="page"><span class="site-week-number">11</span><span>大语言模型的训练与推理</span></a></li><li><a href="/Machine_Learning-learning-notes-and-files-CityUHK-cs5489/weeks/12/"><span class="site-week-number">12</span><span>视觉语言模型与图文对齐</span></a></li></ol><ol class="site-chapter-list"><li class="site-toc-level-2"><a href="#language-models">From text to probabilities（从文字到概率）</a></li><li class="site-toc-level-3"><a href="#tokenization">Rule-based and dictionary-based tokenization（规则分词与词典分词）</a></li><li class="site-toc-level-3"><a href="#bpe">Byte-pair encoding（字节对编码，BPE）</a></li><li class="site-toc-level-3"><a href="#chain">Language models and N-grams（语言模型与 N 元计数）</a></li><li class="site-toc-level-3"><a href="#perplexity">Perplexity and sparsity（困惑度与稀疏问题）</a></li><li class="site-toc-level-3"><a href="#embedding">Early neural LM and word embeddings（早期神经语言模型与词嵌入）</a></li><li class="site-toc-level-2"><a href="#transformer">Attention, position and architecture（注意力、位置与网络结构）</a></li><li class="site-toc-level-3"><a href="#attention">Scaled dot-product attention and causal mask（缩放点积注意力与因果遮罩）</a></li><li class="site-toc-level-3"><a href="#position">Positional encoding, ALiBi and RoPE（位置表示、距离偏置与旋转）</a></li><li class="site-toc-level-3"><a href="#qwen">Qwen3 decoder layer（Qwen3 解码层的数据流）</a></li><li class="site-toc-level-3"><a href="#variants">Sparse attention, recurrent alternatives and MoE（稀疏、递归与专家模型）</a></li><li class="site-toc-level-3"><a href="#turns">Turning points of LLMs（大语言模型的学习方式演变）</a></li><li class="site-toc-level-2"><a href="#pretraining">Building a next-token training batch（构造下一词元训练批次）</a></li><li class="site-toc-level-3"><a href="#corpus">Training corpus and model flow（语料与训练流程）</a></li><li class="site-toc-level-3"><a href="#shifted">Shifted targets, logits and cross-entropy（错位目标、分数与交叉熵）</a></li><li class="site-toc-level-3"><a href="#teacher">Teacher forcing and monitoring（教师强制与验证监测）</a></li><li class="site-toc-level-3"><a href="#scaling">Scaling, resources and checkpoints（规模、资源与检查点）</a></li><li class="site-toc-level-2"><a href="#post-training">Demonstrations, preferences and rewards（示范、偏好与奖励）</a></li><li class="site-toc-level-3"><a href="#sft">Supervised fine-tuning（监督微调，SFT）</a></li><li class="site-toc-level-3"><a href="#preference">Direct preference optimization（直接偏好优化，DPO）</a></li><li class="site-toc-level-3"><a href="#policy">Reward-based reinforcement learning（按结果进行策略优化）</a></li><li class="site-toc-level-3"><a href="#grpo">Group Relative Policy Optimization（组相对策略优化，GRPO）</a></li><li class="site-toc-level-3"><a href="#recipe">Post-training recipes（按可得反馈选择训练路线）</a></li><li class="site-toc-level-2"><a href="#inference">From logits to generated text（从分数生成文本）</a></li><li class="site-toc-level-3"><a href="#serialization">Chat templates and generation loop（对话模板与生成循环）</a></li><li class="site-toc-level-3"><a href="#decoding">Greedy, temperature, top-k and top-p（四种解码方法）</a></li><li class="site-toc-level-3"><a href="#cache">Prefill, decode and KV caching（提示预填、逐词生成与键值缓存）</a></li><li class="site-toc-level-2"><a href="#applications">From plausible answers to verifiable actions（从可信口吻到可核查的行动）</a></li><li class="site-toc-level-3"><a href="#rag">Hallucination and retrieval-augmented generation（事实幻觉与检索增强生成，RAG）</a></li><li class="site-toc-level-3"><a href="#agent">Grounding and ReAct-style agents（环境依据与工具型智能体）</a></li><li class="site-toc-level-3"><a href="#efficiency">Efficiency and FlashAttention（效率与分块注意力）</a></li><li class="site-toc-level-3"><a href="#ethics">Interpretability, safety, bias and ethics（可解释性、安全、偏差与伦理）</a></li><li class="site-toc-level-3"><a href="#source-coverage">Source coverage and limitations（来源覆盖与资料限制）</a></li></ol></details></noscript><div class="lesson-content"><header class="book-header"><p class="site-eyebrow">LECTURE 11 · Large Language Models</p><h1 id="page-title">大语言模型的训练与推理</h1><p class="book-subtitle">跟随一个词元经过预训练、偏好学习和解码，弄清何时更新参数、何时使用缓存。</p><a class="chapter-materials" href="/Machine_Learning-learning-notes-and-files-CityUHK-cs5489/materials/#lecture-11">查看本讲课件与配套资料</a></header><article class="textbook-body note-body"><h2 id="language-models">From text to probabilities（从文字到概率）</h2>
+<div class="site-reading-layout"><main id="site-main" tabindex="-1" class="site-main"><div class="site-reading-tools"><a href="/Machine_Learning-learning-notes-and-files-CityUHK-cs5489/">课程首页</a><span>第 11 / 12 讲</span><button id="site-print" type="button">打印本讲</button></div><div class="site-progress-row"><span id="site-progress-label">阅读位置 0%</span><progress id="site-progress" max="100" value="0" aria-label="阅读位置"></progress><button type="button" id="site-resume" hidden>继续上次阅读</button></div><noscript><details class="site-fallback-nav"><summary>阅读目录</summary><ol class="site-week-list"><li><a href="/Machine_Learning-learning-notes-and-files-CityUHK-cs5489/weeks/01/"><span class="site-week-number">01</span><span>机器学习、Python 与概率基础</span></a></li><li><a href="/Machine_Learning-learning-notes-and-files-CityUHK-cs5489/weeks/02/"><span class="site-week-number">02</span><span>贝叶斯分类与文本分类</span></a></li><li><a href="/Machine_Learning-learning-notes-and-files-CityUHK-cs5489/weeks/03/"><span class="site-week-number">03</span><span>逻辑回归、支持向量机与特征工程</span></a></li><li><a href="/Machine_Learning-learning-notes-and-files-CityUHK-cs5489/weeks/04/"><span class="site-week-number">04</span><span>回归、正则化与集成学习</span></a></li><li><a href="/Machine_Learning-learning-notes-and-files-CityUHK-cs5489/weeks/05/"><span class="site-week-number">05</span><span>神经网络与反向传播</span></a></li><li><a href="/Machine_Learning-learning-notes-and-files-CityUHK-cs5489/weeks/06/"><span class="site-week-number">06</span><span>卷积神经网络与正则化</span></a></li><li><a href="/Machine_Learning-learning-notes-and-files-CityUHK-cs5489/weeks/07/"><span class="site-week-number">07</span><span>训练深层网络与迁移学习</span></a></li><li><a href="/Machine_Learning-learning-notes-and-files-CityUHK-cs5489/weeks/08/"><span class="site-week-number">08</span><span>降维与流形学习</span></a></li><li><a href="/Machine_Learning-learning-notes-and-files-CityUHK-cs5489/weeks/09/"><span class="site-week-number">09</span><span>聚类与图像分割</span></a></li><li><a href="/Machine_Learning-learning-notes-and-files-CityUHK-cs5489/weeks/10/"><span class="site-week-number">10</span><span>自编码器与深度生成模型</span></a></li><li><a href="/Machine_Learning-learning-notes-and-files-CityUHK-cs5489/weeks/11/" aria-current="page"><span class="site-week-number">11</span><span>大语言模型的训练与推理</span></a></li><li><a href="/Machine_Learning-learning-notes-and-files-CityUHK-cs5489/weeks/12/"><span class="site-week-number">12</span><span>视觉语言模型与图文对齐</span></a></li></ol><ol class="site-chapter-list"><li class="site-toc-level-2"><a href="#language-models">From text to probabilities（从文字到概率）</a></li><li class="site-toc-level-3"><a href="#tokenization">Rule-based and dictionary-based tokenization（规则分词与词典分词）</a></li><li class="site-toc-level-3"><a href="#bpe">Byte-pair encoding（字节对编码，BPE）</a></li><li class="site-toc-level-3"><a href="#chain">Language models and N-grams（语言模型与 N 元计数）</a></li><li class="site-toc-level-3"><a href="#perplexity">Perplexity and sparsity（困惑度与稀疏问题）</a></li><li class="site-toc-level-3"><a href="#embedding">Early neural LM and word embeddings（早期神经语言模型与词嵌入）</a></li><li class="site-toc-level-2"><a href="#transformer">Attention, position and architecture（注意力、位置与网络结构）</a></li><li class="site-toc-level-3"><a href="#attention">Scaled dot-product attention and causal mask（缩放点积注意力与因果遮罩）</a></li><li class="site-toc-level-3"><a href="#position">Positional encoding, ALiBi and RoPE（位置表示、距离偏置与旋转）</a></li><li class="site-toc-level-3"><a href="#qwen">Qwen3 decoder layer（Qwen3 解码层的数据流）</a></li><li class="site-toc-level-3"><a href="#variants">Sparse attention, recurrent alternatives and MoE（稀疏、递归与专家模型）</a></li><li class="site-toc-level-3"><a href="#turns">Turning points of LLMs（大语言模型的学习方式演变）</a></li><li class="site-toc-level-2"><a href="#pretraining">Building a next-token training batch（构造下一词元训练批次）</a></li><li class="site-toc-level-3"><a href="#corpus">Training corpus and model flow（语料与训练流程）</a></li><li class="site-toc-level-3"><a href="#shifted">Shifted targets, logits and cross-entropy（错位目标、分数与交叉熵）</a></li><li class="site-toc-level-3"><a href="#teacher">Teacher forcing and monitoring（教师强制与验证监测）</a></li><li class="site-toc-level-3"><a href="#scaling">Scaling, resources and checkpoints（规模、资源与检查点）</a></li><li class="site-toc-level-2"><a href="#post-training">Demonstrations, preferences and rewards（示范、偏好与奖励）</a></li><li class="site-toc-level-3"><a href="#sft">Supervised fine-tuning（监督微调，SFT）</a></li><li class="site-toc-level-3"><a href="#preference">Direct preference optimization（直接偏好优化，DPO）</a></li><li class="site-toc-level-3"><a href="#policy">Reward-based reinforcement learning（按结果进行策略优化）</a></li><li class="site-toc-level-3"><a href="#grpo">Group Relative Policy Optimization（组相对策略优化，GRPO）</a></li><li class="site-toc-level-3"><a href="#recipe">Post-training recipes（按可得反馈选择训练路线）</a></li><li class="site-toc-level-2"><a href="#inference">From logits to generated text（从分数生成文本）</a></li><li class="site-toc-level-3"><a href="#serialization">Chat templates and generation loop（对话模板与生成循环）</a></li><li class="site-toc-level-3"><a href="#decoding">Greedy, temperature, top-k and top-p（四种解码方法）</a></li><li class="site-toc-level-3"><a href="#cache">Prefill, decode and KV caching（提示预填、逐词生成与键值缓存）</a></li><li class="site-toc-level-2"><a href="#applications">From plausible answers to verifiable actions（从可信口吻到可核查的行动）</a></li><li class="site-toc-level-3"><a href="#rag">Hallucination and retrieval-augmented generation（事实幻觉与检索增强生成，RAG）</a></li><li class="site-toc-level-3"><a href="#agent">Grounding and ReAct-style agents（环境依据与工具型智能体）</a></li><li class="site-toc-level-3"><a href="#efficiency">Efficiency and FlashAttention（效率与分块注意力）</a></li><li class="site-toc-level-3"><a href="#ethics">Interpretability, safety, bias and ethics（可解释性、安全、偏差与伦理）</a></li></ol></details></noscript><div class="lesson-content"><header class="book-header"><p class="site-eyebrow">LECTURE 11 · Large Language Models</p><h1 id="page-title">大语言模型的训练与推理</h1><p class="book-subtitle">跟随一个词元经过预训练、偏好学习和解码，弄清何时更新参数、何时使用缓存。</p><a class="chapter-materials" href="/Machine_Learning-learning-notes-and-files-CityUHK-cs5489/materials/#lecture-11">查看本讲课件与配套资料</a></header><article class="textbook-body note-body"><h2 id="language-models">From text to probabilities（从文字到概率）</h2>
 <p class="chapter-guide">“我在香港城市大学学习机器学习”该切成几个单位？答案如何影响模型给整句话的分数？</p>
 <div class="learning-goals">从会算比例开始，练习分词、统计二元转移、手算困惑度，并解释神经模型为什么需要注意力。</div>
 
@@ -8,7 +8,7 @@
 
 <div class="importance"><span class="rating">★★★★☆ · 4/5 重要方法</span>理由：序列长度、词表和后续概率的计数单位都由分词确定。</div>
 
-<p class="source">资料定位：<a href="/Machine_Learning-learning-notes-and-files-CityUHK-cs5489/files/lecture-11/lecture11a.html#cell-id=981bad89-0566-4ca2-b75b-b0c700eae317">lecture11a.html，单元 3–8</a></p>
+
 
 <p>模型要看到顺序明确的离散单位，每个单位叫 token（词元）。按英语空格切词，缩写、连字符与标点还需要规则；汉语、泰语等更不能依赖空格。每个完整新词都单列一个词表项会使词表膨胀。分词方式决定两个输入在哪些位置能共用统计证据。</p>
 
@@ -22,7 +22,7 @@
 
 <div class="importance"><span class="rating">★★★★★ · 5/5 核心基础</span>理由：子词让同一词表兼顾常见片段与陌生组合，贯穿预训练和推理。</div>
 
-<p class="source">资料定位：<a href="/Machine_Learning-learning-notes-and-files-CityUHK-cs5489/files/lecture-11/lecture11a.html#cell-id=96f41bf1-65d2-4043-b96a-054a6bb0f1ae">lecture11a.html，单元 9–10</a></p>
+
 
 <p>从一串细粒度符号起步，在训练语料中统计相邻符号对。合并频率最高的一对，把新符号加入词表，重新统计后再合并，直到预算耗尽。分词器训练完后，对新文本按已学合并顺序应用规则；不同语料的词表会不同。</p>
 
@@ -38,7 +38,7 @@
 
 <div class="importance"><span class="rating">★★★★★ · 5/5 核心基础</span>理由：条件概率链把整序列学习转为重复的下一词元预测。</div>
 
-<p class="source">资料定位：<a href="/Machine_Learning-learning-notes-and-files-CityUHK-cs5489/files/lecture-11/lecture11a.html#cell-id=0935811b-d625-4d9e-acee-f7f5b31b53e9">lecture11a.html，单元 11–15</a>；<a href="/Machine_Learning-learning-notes-and-files-CityUHK-cs5489/files/lecture-11/lecture11b.html#cell-id=1f29d069-ba37-41cc-9c81-8a1efa740364">lecture11b.html，单元 9–9</a></p>
+
 
 <p>“学生喜欢老师”和“老师喜欢学生”词袋相同，表达的顺序不同。语言模型给整个有序序列概率。按顺序读，每读到一个新词元，乘上在已见前缀下看到它的条件概率；第一项可用起始 BOS，句末可用 EOS。这个分解本身不丢任何上下文。</p>
 
@@ -58,7 +58,7 @@
 
 <div class="importance"><span class="rating">★★★★★ · 5/5 核心基础</span>理由：同一个指标会用于比较模型；零概率及不一致分词能使比较失去含义。</div>
 
-<p class="source">资料定位：<a href="/Machine_Learning-learning-notes-and-files-CityUHK-cs5489/files/lecture-11/lecture11a.html#cell-id=cb62c392-8950-4de8-be88-725580e5a2f7">lecture11a.html，单元 12–15</a>；<a href="/Machine_Learning-learning-notes-and-files-CityUHK-cs5489/files/lecture-11/lecture11b.html#cell-id=6b6eac3a-766a-4949-bf69-e6a9b84eb963">lecture11b.html，单元 13–13</a></p>
+
 
 <p>一句越长，总概率往往越小。用每个真实词元获得的平均负对数概率衡量，再取指数，就得到 perplexity（困惑度，PPL）。每步都在两个等可能候选中选中真实项，则每项贡献 1 bit，困惑度 2；锐利且正确的预测能把值压近 1。</p>
 
@@ -76,7 +76,7 @@
 
 <div class="importance"><span class="rating">★★★★☆ · 4/5 重要方法</span>理由：向量查表连接离散词元与可共同训练的连续参数。</div>
 
-<p class="source">资料定位：<a href="/Machine_Learning-learning-notes-and-files-CityUHK-cs5489/files/lecture-11/lecture11a.html#cell-id=a0b76c13-fd3a-4662-b498-e99fe5c0f4b5">lecture11a.html，单元 16–21</a></p>
+
 
 <p>每个词元 ID 对应嵌入矩阵 E 的一行。这行可训练数值叫 embedding（嵌入）。按 ID 查表与 one-hot 行向量乘 E 等价：只有选中的行乘 1，其他行乘 0。课件有 9 个词、每词 100 维；5 个词元的 one-hot 矩阵 5×9 乘 9×100，得到与查表相同的 5×100。随机初始化时数字没有语义，由预测损失逐步更新。</p>
 
@@ -97,7 +97,7 @@
 
 <div class="importance"><span class="rating">★★★★★ · 5/5 核心基础</span>理由：这是理解自回归并行训练和后续 KV 缓存的共同前提。</div>
 
-<p class="source">资料定位：<a href="/Machine_Learning-learning-notes-and-files-CityUHK-cs5489/files/lecture-11/lecture11a.html#cell-id=61961ccb-2eb8-4367-8a2c-f6f3e5a51ebe">lecture11a.html，单元 21–25</a>；<a href="/Machine_Learning-learning-notes-and-files-CityUHK-cs5489/files/lecture-11/lecture11a.html#cell-id=9a64b255-3c75-4b03-97d7-7285f1ec63e9">lecture11a.html，单元 42–43</a></p>
+
 
 <p>每个位置生成 Query（查询，Q），向其他位置的 Key（键，K）问“是否相关”，再读取相应 Value（值，V）。点积将相同坐标相乘并求和；QKᵀ 的一行给当前位置对各位置的分数。键维数 dₖ 越大，未缩放点积的典型幅度可能越大，除 √dₖ 有助避免 Softmax 太尖。沿行归一化，再把各 V 按此权重求和。</p>
 
@@ -105,7 +105,7 @@
 
 <div class="worked-example"><p>教学示例：三个位置的键分数都为 0，标量值是 2、4、100。第二个位置遮掉未来第三格后，Softmax 权重是 (½,½,0)，输出 3；不遮会输出 106/3，第三格答案泄露。当前位置允许看自身，因为第 i 格的目标是第 i+1 个词。讲义拿 (batch=1, heads=2, length=5, dim=10) 的张量与 PyTorch SDPA 对照，带、不带因果遮罩两种手写版本均输出 allclose=True。</p></div>
 
-<figure><div class="figure-scroll" style="--figure-min-width: 520px" tabindex="0" aria-label="下三角因果遮罩示意"><img style="width:100%" src="../../assets/notes/11/causal.svg" alt="下三角因果遮罩示意"></div><figcaption>教学示意图 · 依据 lecture11a.html 单元 23–24 的 tril(0) 绘制。沿第三行横看，machine 能读前两格与自己，不能读 learning；右侧遮罩对应 Softmax 前设为负无穷。（窄屏可横向查看。）</figcaption></figure>
+<figure><div class="figure-scroll" style="--figure-min-width: 520px" tabindex="0" aria-label="下三角因果遮罩示意"><img style="width:100%" src="../../assets/notes/11/causal.svg" alt="下三角因果遮罩示意"></div><figcaption>图中用 tril(0) 生成遮罩。沿第三行横看，machine 能读前两格与自己，不能读 learning；右侧遮罩对应 Softmax 前设为负无穷。（窄屏可横向查看。）</figcaption></figure>
 
 <details class="prerequisite" id="w11-part-7"><summary>基础补充 · Softmax</summary><p>将一行分数先取指数，再除以该行指数总和。两个相同分数分到相同权重；负无穷取指数为零，故能在归一化前遮住未来。</p></details>
 
@@ -117,11 +117,11 @@
 
 <div class="importance"><span class="rating">★★★★☆ · 4/5 重要方法</span>理由：位置编码决定同一组词交换顺序时，注意力能否利用相对距离。</div>
 
-<p class="source">资料定位：<a href="/Machine_Learning-learning-notes-and-files-CityUHK-cs5489/files/lecture-11/lecture11a.html#cell-id=2cb4a32d-1a74-42c8-b596-f439747c6ec8">lecture11a.html，单元 40–42</a></p>
+
 
 <p>单看一组键值无法表达谁在前、相隔几位。绝对位置编码把每个位置的向量加到词嵌入，可用固定正弦或学习的表。文本“在城市大学学习”移到句首后，绝对编号会变，所以仅靠绝对编号不会自动令相同距离共享效果。相对位置表示直接在注意力中编码 j−i；可学习相对向量，或用 ALiBi 按距离给每个头加线性偏置，远处候选因此获得不同分数。</p>
 
-<p>RoPE 使用不同频率旋转 Q 与 K 的坐标对。二维旋转 R 的点积关系如下，转去相同角度的部分抵消，只留下相对角度。单元 40 用 position_ids 乘倒频率，计算 cos、sin，再用 rotate_half 组合两半坐标。它旋转查询和键，保留值向量内容。</p>
+<p>RoPE 使用不同频率旋转 Q 与 K 的坐标对。二维旋转 R 的点积关系如下，转去相同角度的部分抵消，只留下相对角度。示例 用 position_ids 乘倒频率，计算 cos、sin，再用 rotate_half 组合两半坐标。它旋转查询和键，保留值向量内容。</p>
 
 <div class="math-display"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo minsize="120%" maxsize="120%" stretchy="true" form="prefix">(</mo><mi>R</mi><mo stretchy="false" form="prefix">(</mo><mi>i</mi><mi>ω</mi><mo stretchy="false" form="postfix">)</mo><mi>q</mi><msup><mo minsize="120%" maxsize="120%" stretchy="true" form="postfix">)</mo><mi>⊤</mi></msup><mo minsize="120%" maxsize="120%" stretchy="true" form="prefix">(</mo><mi>R</mi><mo stretchy="false" form="prefix">(</mo><mi>j</mi><mi>ω</mi><mo stretchy="false" form="postfix">)</mo><mi>k</mi><mo minsize="120%" maxsize="120%" stretchy="true" form="postfix">)</mo><mo>=</mo><msup><mi>q</mi><mi>⊤</mi></msup><mi>R</mi><mo stretchy="false" form="prefix">(</mo><mo stretchy="false" form="prefix">(</mo><mi>j</mi><mo>−</mo><mi>i</mi><mo stretchy="false" form="postfix">)</mo><mi>ω</mi><mo stretchy="false" form="postfix">)</mo><mi>k</mi></mrow></semantics></math></div>
 
@@ -135,7 +135,7 @@
 
 <div class="importance"><span class="rating">★★★★★ · 5/5 核心基础</span>理由：这些代码说明前置归一化、门控前馈和分组查询在一个真实层中如何组合。</div>
 
-<p class="source">资料定位：<a href="/Machine_Learning-learning-notes-and-files-CityUHK-cs5489/files/lecture-11/lecture11a.html#cell-id=548ffc6e-9903-4a8d-a0e8-c1ccd6ba664d">lecture11a.html，单元 37–44</a>；<a href="/Machine_Learning-learning-notes-and-files-CityUHK-cs5489/files/lecture-11/lecture11b.html#cell-id=e5e49ecf-11cd-4733-9696-18f2ff99392e">lecture11b.html，单元 10–11</a></p>
+
 
 <div class="importance"><span class="rating">★★★★☆ · 4/5 重要方法</span><strong>RMSNorm（均方根归一化）</strong>理由：掌握归一化的轴才能复算层内与头内的尺度。</div>
 
@@ -161,7 +161,7 @@
 
 <div class="importance"><span class="rating">★★★☆☆ · 3/5 理解支撑</span>理由：三种方案分别修改可见的 token、历史表示和每词元激活的参数。</div>
 
-<p class="source">资料定位：<a href="/Machine_Learning-learning-notes-and-files-CityUHK-cs5489/files/lecture-11/lecture11a.html#cell-id=506e11d9-cd1a-47f8-8ad8-b47e7de178be">lecture11a.html，单元 45–45</a></p>
+
 
 <div class="importance"><span class="rating">★★★★☆ · 4/5 重要方法</span><strong>Sparse attention（稀疏注意力）</strong>理由：选择哪些位置互相读取，决定长上下文能否省下计算又保留关键证据。</div>
 
@@ -181,13 +181,13 @@
 
 <div class="importance"><span class="rating">★★★☆☆ · 3/5 理解支撑</span>理由：可区分规模扩大、提示示范、偏好对齐、可验证奖励与调用工具各自解决什么。</div>
 
-<p class="source">资料定位：<a href="/Machine_Learning-learning-notes-and-files-CityUHK-cs5489/files/lecture-11/lecture11a.html#cell-id=699d7403-6b2c-42eb-be2e-ac012b7bb8e9">lecture11a.html，单元 26–36</a>；<a href="/Machine_Learning-learning-notes-and-files-CityUHK-cs5489/files/lecture-11/lecture11b.html#cell-id=eb16a7a6-c0ed-43bf-8558-01f14da63689">lecture11b.html，单元 5–5</a></p>
 
-<div class="table-wrap"><table><tr><th>课程中的发展节点</th><th>教学问题与机制</th></tr><tr><td>2018 · ELMo、BERT、GPT-1</td><td>先从大语料学习表示，再为目标任务微调。ELMo 结合双向 LSTM 表示；BERT 以双向上下文预测遮盖词；GPT 从左到右预训练。使用右文的遮盖目标和从左到右续写目标有所区别。</td></tr><tr><td>2020 · GPT-3 与 in-context learning</td><td>在提示里给少量输入／输出示例，新题跟在后面，无需梯度更新。例如示范“红→red，蓝→blue”后问“绿→？”；更换示范会改变条件前缀。</td></tr><tr><td>2022 · InstructGPT 与 RLHF</td><td>先学示范回答，再用人类对候选的排序学奖励模型，最后优化生成策略。监督示范和“哪一个更受偏好”是两种信号，经典三阶段是实例。</td></tr><tr><td>2024–25 · o1、DeepSeek-R1 与 reasoning</td><td>多步问题可通过中间计算提高答题表现。CoT 提示、推理计算时间与按可验证结果训练是不同手段；终答通过检查不自动验证每个中间断言。</td></tr><tr><td>工具型 agents（智能体）</td><td>把模型接到检索、文件、浏览器等工具，通过动作收到新观察，重复直到目标达成。课件举 Deep Research、多轮个人助手、代码编辑测试等例子；真正完成需检查环境的结果。</td></tr></table></div>
 
-<p>规模定律是对参数、数据、算力与损失关系的经验描述。某项“涌现”表现指特定任务和度量下的观察，不能由模型大小单独保证。课件的 2026 年流体方程个案应按来源归属理解：OpenAI 报告用协调的智能体寻找受迫 Navier–Stokes 情形的有限时间奇点证明并提交 Lean 形式化。该报道讨论多智能体搜索和验证，奖励颁发有独立流程。</p>
+<div class="table-wrap"><table><tr><th>课程中的发展节点</th><th>教学问题与机制</th></tr><tr><td>2018 · ELMo、BERT、GPT-1</td><td>先从大语料学习表示，再为目标任务微调。ELMo 结合双向 LSTM 表示；BERT 以双向上下文预测遮盖词；GPT 从左到右预训练。使用右文的遮盖目标和从左到右续写目标有所区别。</td></tr><tr><td>2020 · GPT-3 与 in-context learning</td><td>在提示里给少量输入／输出示例，新题跟在后面，无需梯度更新。例如示范“红→red，蓝→blue”后问“绿→？”；更换示范会改变条件前缀。</td></tr><tr><td>2022 · InstructGPT 与 RLHF</td><td>先学示范回答，再用人类对候选的排序学奖励模型，最后优化生成策略。监督示范和“哪一个更受偏好”是两种信号，经典三阶段是实例。</td></tr><tr><td>2024–25 · o1、DeepSeek-R1 与 reasoning</td><td>多步问题可通过中间计算提高答题表现。CoT 提示、推理计算时间与按可验证结果训练是不同手段；终答通过检查不自动验证每个中间断言。</td></tr><tr><td>工具型 agents（智能体）</td><td>把模型接到检索、文件、浏览器等工具，通过动作收到新观察，重复直到目标达成。深度研究、多轮助手和代码编辑都可用这套循环。动作返回不等于任务完成，要检查环境中的结果。</td></tr></table></div>
 
-<p class="source">外部核验 · <a href="https://openai.com/index/navier-stokes-solution/">OpenAI 研究报告，The result / How we found the proof</a>；<a href="https://www.claymath.org/millennium/navier-stokes-equation/">Clay Mathematics Institute，问题定义</a>。</p>
+<p>规模定律是对参数、数据、算力与损失关系的经验描述。某项“涌现”表现指特定任务和度量下的观察，不能由模型大小单独保证。2026 年，OpenAI 报告用协调的智能体寻找受迫 Navier–Stokes 情形的有限时间奇点证明并提交 Lean 形式化。该报道讨论多智能体搜索和验证，奖励颁发有独立流程。</p>
+
+
 
 <div class="checkpoint"><p>理解检查 · few-shot 提示与微调都给模型示例，怎样分辨？</p><details class="answer" id="w11-part-12"><summary>查看解析</summary><p>看这次是否用梯度更新参数。提示示例只进入当前上下文；微调用演示样本反向传播，改变权重。</p></details></div>
 
@@ -200,11 +200,11 @@
 
 <div class="importance"><span class="rating">★★★★☆ · 4/5 重要方法</span>理由：数据的来源、混合与划分决定了模型可以学到什么以及验证分数能否解释。</div>
 
-<p class="source">资料定位：<a href="/Machine_Learning-learning-notes-and-files-CityUHK-cs5489/files/lecture-11/lecture11b.html#cell-id=dfb214d6-33ff-484b-92f5-f6bc85af69a4">lecture11b.html，单元 4–8</a>；<a href="/Machine_Learning-learning-notes-and-files-CityUHK-cs5489/files/lecture-11/lecture11b.html#cell-id=6b6eac3a-766a-4949-bf69-e6a9b84eb963">lecture11b.html，单元 13–13</a></p>
+
 
 <p>先指定词表、层数、宽度和注意力等结构，初始化参数。预训练把原始文本中的后一个词元变成标签；目标按每格分类，标签由原文产生，故称自监督。得到能续写的 base LM 后，再用示范、偏好或任务结果后训练为助手。完成预训练本身也可带来上下文学习等任务能力，两阶段的区别在数据和优化目标。</p>
 
-<p>语料整理要决定覆盖哪些语言、领域和代码，过滤损坏或质量不足的内容，识别近重复，按任务目标决定各来源被抽到的频率。先按文档或代码仓库划分训练和验证，再切成窗口。否则同一篇文章相邻且重叠的片段可以同时出现，验证分数包含“见过大半段”的优势。过滤规则需反映预期用法，没有对所有任务都最佳的阈值。</p>
+<p>语料整理要决定覆盖哪些语言、领域和代码，过滤损坏或质量不足的内容，识别近重复，按任务目标决定各来源被抽到的频率。先按文档或代码仓库划分训练和验证，再切成窗口。若先切再分，相邻窗口可能跨集合重复，验证集就不再独立。过滤规则需反映预期用法，没有对所有任务都最佳的阈值。</p>
 
 <div class="worked-example"><p>教学示例：用长度 4 的滑窗从 ABCDE 切出 ABCD 和 BCDE。若分别放进训练、验证，验证四字符中三格原样出现在训练窗口；先按文档划分会一并放在同侧。长文须切窗，短文可补齐或拼装，拼装还需约定边界分隔符及是否允许注意力跨文档。</p></div>
 
@@ -216,7 +216,7 @@
 
 <div class="importance"><span class="rating">★★★★★ · 5/5 核心基础</span>理由：输入、标签或归约错一格，就会训练完全不同的任务。</div>
 
-<p class="source">资料定位：<a href="/Machine_Learning-learning-notes-and-files-CityUHK-cs5489/files/lecture-11/lecture11b.html#cell-id=4b21eae1-1fb6-4a85-a2d7-5f3554f8f7b5">lecture11b.html，单元 7–13</a></p>
+
 
 <p>给定 T+1 个 token，取前 T 个作输入、后 T 个作标签。课件“I study machine learning”编码为 [40,3920,5662,6832]，得到输入 [40,3920,5662] 和目标 [3920,5662,6832]。首格只允许看到 I，就要预测 study；末格前缀包含 machine，目标是 learning。输出形状 [1,3,151936] 分别是样本数、预测位置、候选词数。</p>
 
@@ -236,7 +236,7 @@
 
 <div class="importance"><span class="rating">★★★★☆ · 4/5 重要方法</span>理由：训练看真实前缀、生成依赖自己的输出，这决定并行机会和评估方式。</div>
 
-<p class="source">资料定位：<a href="/Machine_Learning-learning-notes-and-files-CityUHK-cs5489/files/lecture-11/lecture11b.html#cell-id=1f29d069-ba37-41cc-9c81-8a1efa740364">lecture11b.html，单元 9–13</a></p>
+
 
 <p>Teacher forcing（教师强制）让每个位置条件于语料中实际存在的前缀，即便模型在前一格猜错，下一格仍读真实词。整段已知，因果遮罩使各位置可在一次前向传播中并行训练。然后反向传播计算参数梯度，优化器更新。验证集只前向评估，是检查对未用来更新的文本的预测。</p>
 
@@ -252,7 +252,7 @@
 
 <div class="importance"><span class="rating">★★★★☆ · 4/5 重要方法</span>理由：分清算力、显存、数据量及优化状态，才能解释实验成本或恢复训练。</div>
 
-<p class="source">资料定位：<a href="/Machine_Learning-learning-notes-and-files-CityUHK-cs5489/files/lecture-11/lecture11a.html#cell-id=699d7403-6b2c-42eb-be2e-ac012b7bb8e9">lecture11a.html，单元 26–28</a>；<a href="/Machine_Learning-learning-notes-and-files-CityUHK-cs5489/files/lecture-11/lecture11b.html#cell-id=eb16a7a6-c0ed-43bf-8558-01f14da63689">lecture11b.html，单元 5–5</a>；<a href="/Machine_Learning-learning-notes-and-files-CityUHK-cs5489/files/lecture-11/lecture11b.html#cell-id=6b6eac3a-766a-4949-bf69-e6a9b84eb963">lecture11b.html，单元 13–13</a></p>
+
 
 <p>固定算力预算时，增加参数会提高每个 token 的代价，增加训练 token 也会耗费算力；两者需要平衡。Chinchilla 是课件举的计算最优分配研究。混合精度减少部分数值的字节和运算成本；梯度累积把多个小批梯度合成一次更新；activation checkpointing 少存中间激活、反向时重算；多设备分布式分摊工作但要传输数据。它们各自针对不同瓶颈。</p>
 
@@ -273,7 +273,7 @@
 
 <div class="importance"><span class="rating">★★★★★ · 5/5 核心基础</span>理由：示范的目标位置与教师强制是理解后训练的起点。</div>
 
-<p class="source">资料定位：<a href="/Machine_Learning-learning-notes-and-files-CityUHK-cs5489/files/lecture-11/lecture11a.html#cell-id=30e07a5d-889a-4597-a20d-55c96a3e41bd">lecture11a.html，单元 29–30</a>；<a href="/Machine_Learning-learning-notes-and-files-CityUHK-cs5489/files/lecture-11/lecture11b.html#cell-id=4b6a8e02-f3fa-454d-9add-d01752d4ce06">lecture11b.html，单元 14–15</a>；<a href="/Machine_Learning-learning-notes-and-files-CityUHK-cs5489/files/lecture-11/lecture11b.html#cell-id=7c54023f-c7d6-4699-86a6-094cc5482b41">lecture11b.html，单元 18–18</a></p>
+
 
 <p>用一条提示 q 加上示范答复 y 组成训练样本。q 含系统指令、用户题目和会话历史；对每个助手词元，用示范的前面部分作上下文，最大化真实下一个回答词元的概率。response-only 设置把非目标位置的损失遮掉，但提示仍在注意力可见范围。多轮时可据训练方案标出多个助手回合。</p>
 
@@ -289,7 +289,7 @@
 
 <div class="importance"><span class="rating">★★★★☆ · 4/5 重要方法</span>理由：只拿到好坏排序时，可以在同一提示下直接比较两条回答。</div>
 
-<p class="source">资料定位：<a href="/Machine_Learning-learning-notes-and-files-CityUHK-cs5489/files/lecture-11/lecture11b.html#cell-id=74d32297-38ff-4da1-acc2-5839d950c61a">lecture11b.html，单元 15–16</a>；<a href="/Machine_Learning-learning-notes-and-files-CityUHK-cs5489/files/lecture-11/lecture11b.html#cell-id=7c54023f-c7d6-4699-86a6-094cc5482b41">lecture11b.html，单元 18–18</a></p>
+
 
 <p>对同一个 q 有偏好回答 y⁺ 和落选回答 y⁻。比较当前策略相对固定参考策略，分别把两者概率提高了多少，再奖励对偏好答案的相对提升。一个序列的 log 概率是其各回答词元 log 概率之和；参考策略提供比较基准。常规离线 DPO 用准备好的成对数据，无须在每次更新时抽新回答或单独拟合奖励模型。</p>
 
@@ -305,7 +305,7 @@
 
 <div class="importance"><span class="rating">★★★★★ · 5/5 核心基础</span>理由：生成答案本身变成训练数据，可用不可导的检查器以及不同的反馈源。</div>
 
-<p class="source">资料定位：<a href="/Machine_Learning-learning-notes-and-files-CityUHK-cs5489/files/lecture-11/lecture11a.html#cell-id=30e07a5d-889a-4597-a20d-55c96a3e41bd">lecture11a.html，单元 29–32</a>；<a href="/Machine_Learning-learning-notes-and-files-CityUHK-cs5489/files/lecture-11/lecture11b.html#cell-id=aa50ed3e-4082-4b23-9565-d436b4680abe">lecture11b.html，单元 16–18</a></p>
+
 
 <p>把提示加已生成前缀视为 state（状态），下一个 token 是 action（动作），模型给各动作的概率就是 policy（策略）。一整条回答是 trajectory（轨迹），奖励函数 R 对终答或中间步骤评分。在线 RL 从当前或近期策略采样，与模仿固定示范不同。目标是提高平均奖励，单次更新只看有限样本，未必马上改好所有题。</p>
 
@@ -325,7 +325,7 @@
 
 <div class="importance"><span class="rating">★★★★★ · 5/5 核心基础</span>理由：分清同题标准化、采样快照和参考策略，才能解释奖励如何变成更新方向。</div>
 
-<p class="source">资料定位：<a href="/Machine_Learning-learning-notes-and-files-CityUHK-cs5489/files/lecture-11/lecture11b.html#cell-id=aa50ed3e-4082-4b23-9565-d436b4680abe">lecture11b.html，单元 16–18</a></p>
+
 
 <p>针对同一个 q，由 rollout 快照 πold 抽 G&gt;1 个候选，逐个评分。用本题组的平均奖励作基线，除以组标准差加一个小正数。高于本组均值的回答有正优势，低于均值的为负。这是用同题的其他样本作比较，无需另训价值 critic。仅有终局奖励的版本把同一优势分给该回答每个 token；求策略梯度时视优势为固定量。</p>
 
@@ -343,7 +343,7 @@
 
 <div class="importance"><span class="rating">★★★★☆ · 4/5 重要方法</span>理由：数据形态、生成预算及独立评测共同限制了可行训练方法。</div>
 
-<p class="source">资料定位：<a href="/Machine_Learning-learning-notes-and-files-CityUHK-cs5489/files/lecture-11/lecture11b.html#cell-id=74d32297-38ff-4da1-acc2-5839d950c61a">lecture11b.html，单元 15–18</a></p>
+
 
 <div class="table-wrap"><table><tr><th>手头资源</th><th>合适的初始路线</th><th>怎样检查效果</th></tr><tr><td>正确且多样的示范</td><td>SFT，然后视需要补偏好优化</td><td>留出题型、格式和一般能力</td></tr><tr><td>便于比较、难以写理想答案</td><td>离线 DPO，或先学奖励再做 RL</td><td>评价者一致性、配对覆盖、参考模型</td></tr><tr><td>成功能自动验、生成负担可承担</td><td>base 或 SFT 后进行在线奖励优化</td><td>检查器漏洞、未见测试、探索和生成开销</td></tr><tr><td>可从教师或策略抽许多答案</td><td>筛出好答案再 SFT，可接 RL</td><td>筛选丢失的多样性、教师与采样成本</td></tr></table></div>
 
@@ -360,7 +360,7 @@
 
 <div class="importance"><span class="rating">★★★★☆ · 4/5 重要方法</span>理由：模板、截取和结束符决定模型真正看到了什么，以及程序应返回哪一段。</div>
 
-<p class="source">资料定位：<a href="/Machine_Learning-learning-notes-and-files-CityUHK-cs5489/files/lecture-11/lecture11b.html#cell-id=e81fc5ea-751c-4fba-a094-ec1a26e056a3">lecture11b.html，单元 19–25</a></p>
+
 
 <p>推理通常只做前向计算，不再反向传播或更新参数。应用先把角色、消息边界、问题与可选证据序列化为模型约定的 chat template（对话模板）。例程 apply_chat_template 加上助手起始标记；tokenizer 将文本编码为 IDs。模型给末位置后一词的概率，解码算法选一个，追加到前缀，遇到 EOS 或达到新 token 预算就停止。整条回复的概率仍是条件概率的乘积。</p>
 
@@ -378,7 +378,7 @@
 
 <div class="importance"><span class="rating">★★★★★ · 5/5 核心基础</span>理由：局部选择、分布锐度和候选集合直接控制复现性与多样性。</div>
 
-<p class="source">资料定位：<a href="/Machine_Learning-learning-notes-and-files-CityUHK-cs5489/files/lecture-11/lecture11b.html#cell-id=1e78d7a8-3418-410d-87b2-9f988ba0f3e0">lecture11b.html，单元 21–21</a>；<a href="/Machine_Learning-learning-notes-and-files-CityUHK-cs5489/files/lecture-11/lecture11b.html#cell-id=19c9c837-5724-4db9-b1e3-c1b5d6392825">lecture11b.html，单元 24–25</a></p>
+
 
 <div class="importance"><span class="rating">★★★★☆ · 4/5 重要方法</span><strong>Greedy decoding（贪心解码）</strong>理由：局部最大概率与序列最大概率的区别可由两步反例检验。</div>
 
@@ -406,16 +406,16 @@
 
 <div class="importance"><span class="rating">★★★★★ · 5/5 核心基础</span>理由：正确区分已显示与已进入缓存的 token，才能推导调用次数和复杂度。</div>
 
-<div class="worked-example" data-novice-bridge="cache"><p class="callout-title">Decoding Cost per Step（缓存为何没让每步注意力恒定）</p><p>教学补充｜历史已有 4 个位置的键和值，当前查询仍要与这 4 个键、加自己的第 5 个键打分；只是不必重算前 4 个位置的键和值。历史增长到 10 时，同一头的当前查询要比较 11 个键。这里按普通全因果注意力数键，忽略批处理、滑窗和分块实现。</p></div>
+<div class="worked-example" data-novice-bridge="cache"><p class="callout-title">Decoding Cost per Step（缓存为何没让每步注意力恒定）</p><p>教学补充｜历史已有 4 个位置的键和值，当前查询仍要与这 4 个键、加自己的第 5 个键打分；只是不必重算前 4 个位置的键和值。历史增长到 10 时，同一头的当前查询要比较 11 个键。这个键数以普通全因果注意力为准。</p></div>
 <p class="memory-cue">记忆线索 · KV cache 省下重复制作历史键值，不省当前查询全部读取历史。</p>
 <div class="checkpoint"><p>理解检查 · 两个提示共用前 4 个词但第 5 个词不同，可以直接共享第 5 个位置的缓存吗？</p><details class="answer" id="w11-part-24"><summary>查看解析</summary><p>不可以；第 5 个词输入不同，相关表示、键和值也会改变。在同模型、位置与上下文等价的条件下，只能复用真正相同的前缀。</p></details></div>
-<p class="source">资料定位：<a href="/Machine_Learning-learning-notes-and-files-CityUHK-cs5489/files/lecture-11/lecture11a.html#cell-id=9a64b255-3c75-4b03-97d7-7285f1ec63e9">lecture11a.html，单元 42–44</a>；<a href="/Machine_Learning-learning-notes-and-files-CityUHK-cs5489/files/lecture-11/lecture11b.html#cell-id=7b86ed21-77d4-4d5b-8f11-2dc3319bcc35">lecture11b.html，单元 22–25</a></p>
+
 
 <p>prefill（预填）把整个提示一次送入模型，各层保存已有位置的 K 和 V，最后一格输出第一枚生成词元的分数。选出 A 并显示时，缓存还只含提示。下一次 decode 才把 A 连同其正确位置送入，算出它的新 K/V、追加缓存，用当前查询读取所有历史键值，得到第二枚词元。普通逐词生成 N≥1 个词元，最少一次预填及 N−1 次后续调用。</p>
 
 <div class="math-display"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>K</mi><mrow><mn>1</mn><mo>:</mo><mi>S</mi></mrow></msub><mo>=</mo><mo stretchy="false" form="prefix">[</mo><msub><mi>K</mi><mrow><mn>1</mn><mo>:</mo><mi>S</mi><mo>−</mo><mn>1</mn></mrow></msub><mo>;</mo><msub><mi>k</mi><mi>S</mi></msub><mo stretchy="false" form="postfix">]</mo><mo>,</mo><mspace width="1.0em"></mspace><msub><mi>V</mi><mrow><mn>1</mn><mo>:</mo><mi>S</mi></mrow></msub><mo>=</mo><mo stretchy="false" form="prefix">[</mo><msub><mi>V</mi><mrow><mn>1</mn><mo>:</mo><mi>S</mi><mo>−</mo><mn>1</mn></mrow></msub><mo>;</mo><msub><mi>v</mi><mi>S</mi></msub><mo stretchy="false" form="postfix">]</mo><mo>,</mo><mspace width="1.0em"></mspace><msub><mi>h</mi><mi>S</mi></msub><mo>=</mo><mrow><mi mathvariant="normal">s</mi><mi mathvariant="normal">o</mi><mi mathvariant="normal">f</mi><mi mathvariant="normal">t</mi><mi mathvariant="normal">m</mi><mi mathvariant="normal">a</mi><mi mathvariant="normal">x</mi></mrow><mspace width="-0.167em"></mspace><mrow><mo stretchy="true" form="prefix">(</mo><mfrac><mrow><msub><mi>q</mi><mi>S</mi></msub><msubsup><mi>K</mi><mrow><mn>1</mn><mo>:</mo><mi>S</mi></mrow><mi>⊤</mi></msubsup></mrow><msqrt><msub><mi>d</mi><mi>k</mi></msub></msqrt></mfrac><mo stretchy="true" form="postfix">)</mo></mrow><msub><mi>V</mi><mrow><mn>1</mn><mo>:</mo><mi>S</mi></mrow></msub></mrow></semantics></math></div>
 
-<figure><div class="figure-scroll" style="--figure-min-width: 520px" tabindex="0" aria-label="显示出来与存入键值缓存的时机"><img style="width:100%" src="../../assets/notes/11/cache.svg" alt="显示出来与存入键值缓存的时机"></div><figcaption>教学示意图 · 依据 lecture11b.html 单元 22–25 绘制。逐行比对输入、缓存和当次输出，上一行刚抽出的 A 直到下一行才进入缓存。（窄屏可横向查看。）</figcaption></figure>
+<figure><div class="figure-scroll" style="--figure-min-width: 520px" tabindex="0" aria-label="显示出来与存入键值缓存的时机"><img style="width:100%" src="../../assets/notes/11/cache.svg" alt="显示出来与存入键值缓存的时机"></div><figcaption>逐行比对输入、缓存和当次输出，上一行刚抽出的 A 直到下一行才进入缓存。（窄屏可横向查看。）</figcaption></figure>
 
 <p>过去位置的表示不能看未来，追加新词不会改写历史表示，因此同一模型、相同前缀和位置约定下可复用。过去的 Q 只用于产生过去输出，现在只需当前 Q。若有填充、滑窗、一次补多个新 token 或其他约束，仍需正确的遮罩和位置。</p>
 
@@ -423,7 +423,7 @@
 
 <p>预填全注意力约作 S² 个位置配对。一次带缓存的单词解码只需要新查询对 S 个键，注意力部分随 S 线性增长。整个续写多步仍会累积出二次增长，且每步还有投影与 MLP 成本。缓存用显存换去历史重算，不能令长上下文免费。</p>
 
-<p class="memory-cue">记忆线索 · 缓存记的是已经送入每一层的词元，下一枚刚抽到的词先显示、再按需送入。</p>
+<p class="memory-cue">记忆线索 · 缓存记录已送入各层的词元。刚抽到的词先输出；需要继续时，再把它送进模型。</p>
 
 <div class="checkpoint"><p>理解检查 · 若第一枚生成词元就是 EOS，要完成标准生成共需几次模型调用？</p><details class="answer" id="w11-part-25"><summary>查看解析</summary><p>一次预填就够。它给出了 EOS 的分数并让解码器选出 EOS，无需再喂回它。</p></details></div>
 
@@ -436,7 +436,7 @@
 
 <div class="importance"><span class="rating">★★★★★ · 5/5 核心基础</span>理由：下一词预测鼓励自然续写，外部证据使长尾事实与问题前提可以核查。</div>
 
-<p class="source">资料定位：<a href="/Machine_Learning-learning-notes-and-files-CityUHK-cs5489/files/lecture-11/lecture11b.html#cell-id=19c9c837-5724-4db9-b1e3-c1b5d6392825">lecture11b.html，单元 24–30</a></p>
+
 
 <p>当模型把虚构、错误或无依据的内容当成事实说出，称为 hallucination（幻觉）。自回归模型能为语法自然的续写给高概率；一个错误前提也能接出很连贯的段落。普通静态权重不会自动访问资料库。RAG 在生成前检索与问题相关的文档，挑出支持或反驳前提的片段，与问题一并送入上下文。权重无需为这份新证据更新。</p>
 
@@ -446,13 +446,13 @@
 
 <p class="memory-cue">记忆线索 · 先检查题目前提，再让答案指向能支持它的材料。</p>
 
-<div class="checkpoint"><p>理解检查 · 将不相关比赛的报道加入上下文，就算完成事实核查了吗？</p><details class="answer" id="w11-part-26"><summary>查看解析</summary><p>没有。它可以增加文字量却没有支持待答事实。需确定检索对象和时间对得上，并核对答案所依赖的证据。</p></details></div>
+<div class="checkpoint"><p>理解检查 · 将不相关比赛的报道加入上下文，就算完成事实核查了吗？</p><details class="answer" id="w11-part-26"><summary>查看解析</summary><p>不能。材料变长不等于证据变多。先核对检索结果的对象和时间，再确认它确实支持答案。</p></details></div>
 
 <h3 id="agent">Grounding and ReAct-style agents（环境依据与工具型智能体）</h3>
 
 <div class="importance"><span class="rating">★★★★☆ · 4/5 重要方法</span>理由：模型产出动作文本和外部环境执行成功，是两件可分别检测的事。</div>
 
-<p class="source">资料定位：<a href="/Machine_Learning-learning-notes-and-files-CityUHK-cs5489/files/lecture-11/lecture11a.html#cell-id=8240f74e-22ce-4420-bc81-893f229a7618">lecture11a.html，单元 33–36</a>；<a href="/Machine_Learning-learning-notes-and-files-CityUHK-cs5489/files/lecture-11/lecture11b.html#cell-id=3ee73ef0-864e-48f9-8e00-c6d1f82a9811">lecture11b.html，单元 31–33</a></p>
+
 
 <p>智能体把目标、历史和当前 observation（观察）编码为上下文，让模型选择可执行 action（动作）。程序验证动作格式并执行，读取新的页面、搜索结果或测试反馈，再决定下一步。ReAct 将判断与行动交错，环境反馈能修正先前假设。即使会回答体育题，也要能把意图编码成执行器接受的命令。</p>
 
@@ -468,7 +468,7 @@
 
 <div class="importance"><span class="rating">★★★★☆ · 4/5 重要方法</span>理由：准确区分节省数据搬运、参数存储或计算位置，可避免把不同加速技术混为一谈。</div>
 
-<p class="source">资料定位：<a href="/Machine_Learning-learning-notes-and-files-CityUHK-cs5489/files/lecture-11/lecture11a.html#cell-id=506e11d9-cd1a-47f8-8ad8-b47e7de178be">lecture11a.html，单元 45–45</a>；<a href="/Machine_Learning-learning-notes-and-files-CityUHK-cs5489/files/lecture-11/lecture11b.html#cell-id=7b86ed21-77d4-4d5b-8f11-2dc3319bcc35">lecture11b.html，单元 22–22</a>；<a href="/Machine_Learning-learning-notes-and-files-CityUHK-cs5489/files/lecture-11/lecture11b.html#cell-id=1cca05b2-afdf-4edf-bd50-0f9151b8b336">lecture11b.html，单元 34–34</a></p>
+
 
 <p>注意力需要每行 Softmax 再与 V 求和。朴素实现可能把整张 S×S 分数或概率矩阵写到较慢的大显存，再读回。FlashAttention 对 Q/K/V 分块，在片上较快存储中累积每行所需的最大值、归一化和与加权输出。合并下一块时按新最大值调整已有累计，最后得到数学上等价的标准注意力结果（允许浮点差异）。它减少显存读写和中间存储，全注意力的位置对数量仍是二次量级。</p>
 
@@ -484,7 +484,7 @@
 
 <div class="importance"><span class="rating">★★★☆☆ · 3/5 理解支撑</span>理由：模型答对测试题并不足以说明其决策依据、不同群体表现或使用代价。</div>
 
-<p class="source">资料定位：<a href="/Machine_Learning-learning-notes-and-files-CityUHK-cs5489/files/lecture-11/lecture11b.html#cell-id=97ecefb8-0871-40fb-85f0-0dee5b9706a3">lecture11b.html，单元 26–27</a>；<a href="/Machine_Learning-learning-notes-and-files-CityUHK-cs5489/files/lecture-11/lecture11b.html#cell-id=44850902-a574-4954-9c80-99f4c3afde09">lecture11b.html，单元 35–37</a></p>
+
 
 <p>可解释性询问“哪些内部计算带来这个行为”。例如观察同一对句子中某层特征如何响应，再改变该特征并比较输出，可检验它是否参与了判断；看到相关性还不能直接推断因果。课件将 Transformer circuits 的研究作为例子。可靠与安全还需具体任务上的证据；解释模型个别组件不能保证全部输出。</p>
 
@@ -493,16 +493,8 @@
 <p>课程将聊天、问答、网页／GUI 操作、软件工程、个人助手乃至机器人作为应用方向。机器人尤其需要环境感知和动作反馈。Transformer 是否长期占优、下一词目标是否足以完成复杂任务、图像音视频怎样与文字对齐均是开放问题，可以用对照实验检验替代方法。</p>
 
 <div class="checkpoint"><p>理解检查 · 一份语言模型在整体基准上分数很高，可以推出它对所有方言同样好吗？</p><details class="answer" id="w11-part-29"><summary>查看解析</summary><p>不能。总体平均可能由占比高的语言主导，需要有代表性的分组测试，并配合实际应用分析错误后果。</p></details></div>
-
-<h3 id="source-coverage">Source coverage and limitations（来源覆盖与资料限制）</h3>
-
-<div class="importance"><span class="rating">★★☆☆☆ · 2/5 局部拓展</span>理由：原始单元可帮助读者核对训练目标、评估边界与示范的真实输出。</div>
-
-<p class="source">资料定位：<a href="/Machine_Learning-learning-notes-and-files-CityUHK-cs5489/files/lecture-11/lecture11a.html#cell-id=ec7d58a9-2c81-4c78-9691-963f3752439b">lecture11a.html，单元 1–46</a>；<a href="/Machine_Learning-learning-notes-and-files-CityUHK-cs5489/files/lecture-11/lecture11b.html#cell-id=ec7d58a9-2c81-4c78-9691-963f3752439b">lecture11b.html，单元 1–38</a></p>
-
-<div class="table-wrap"><table><tr><th>原始资料（从首个 Jupyter 单元起数，含标题）</th><th>对应教材</th></tr><tr><td>lecture11a.html，1–20 / 21–45</td><td>分词、计数、困惑度与词向量 / Transformer、发展节点、Qwen3 代码与变体</td></tr><tr><td>lecture11b.html，1–13 / 14–18</td><td>预训练数据、错位目标、训练监测和资源 / SFT、偏好、RLVR、GRPO 与路线选择</td></tr><tr><td>lecture11b.html，19–25 / 26–37</td><td>解码与 KV 缓存 / 幻觉、RAG、工具、效率、可解释性、伦理与研究方向</td></tr></table></div>
-
-<p>两份讲义引用的 25 处配图已从 Canvas 补回。正文保留讲解用的示意图，原图可随课件 PDF 或 HTML 阅读。文中的模型回复仅用于分析行为，没有重新下载模型推理。课程未验证的榜单或模型宣传数字没有作为一般规律。评级按本讲学习价值，5 为核心，4 为主要方法，3 为理解支撑，2 为局部拓展，1 为背景补充。</p></article></div><nav class="site-adjacent" aria-label="前后讲次"><a href="/Machine_Learning-learning-notes-and-files-CityUHK-cs5489/weeks/10/"><span>上一讲 · Lecture 10</span><strong>自编码器与深度生成模型</strong></a><a href="/Machine_Learning-learning-notes-and-files-CityUHK-cs5489/weeks/12/"><span>下一讲 · Lecture 12</span><strong>视觉语言模型与图文对齐</strong></a></nav></main></div><dialog id="site-navigation" aria-labelledby="site-navigation-title"><div class="site-navigation-head"><h2 id="site-navigation-title">阅读目录</h2><button id="site-nav-close" aria-label="关闭目录">关闭 <kbd>Esc</kbd></button></div><div class="site-navigation-tabs"><button type="button" data-nav-tab="course" aria-pressed="false" aria-controls="site-nav-course">课程目录</button><button type="button" data-nav-tab="chapter" aria-controls="site-nav-chapter" aria-pressed="true">本讲目录</button></div>
-<nav id="site-nav-course" aria-label="十二讲课程" hidden><ol class="site-week-list"><li><a href="/Machine_Learning-learning-notes-and-files-CityUHK-cs5489/weeks/01/"><span class="site-week-number">01</span><span>机器学习、Python 与概率基础</span></a></li><li><a href="/Machine_Learning-learning-notes-and-files-CityUHK-cs5489/weeks/02/"><span class="site-week-number">02</span><span>贝叶斯分类与文本分类</span></a></li><li><a href="/Machine_Learning-learning-notes-and-files-CityUHK-cs5489/weeks/03/"><span class="site-week-number">03</span><span>逻辑回归、支持向量机与特征工程</span></a></li><li><a href="/Machine_Learning-learning-notes-and-files-CityUHK-cs5489/weeks/04/"><span class="site-week-number">04</span><span>回归、正则化与集成学习</span></a></li><li><a href="/Machine_Learning-learning-notes-and-files-CityUHK-cs5489/weeks/05/"><span class="site-week-number">05</span><span>神经网络与反向传播</span></a></li><li><a href="/Machine_Learning-learning-notes-and-files-CityUHK-cs5489/weeks/06/"><span class="site-week-number">06</span><span>卷积神经网络与正则化</span></a></li><li><a href="/Machine_Learning-learning-notes-and-files-CityUHK-cs5489/weeks/07/"><span class="site-week-number">07</span><span>训练深层网络与迁移学习</span></a></li><li><a href="/Machine_Learning-learning-notes-and-files-CityUHK-cs5489/weeks/08/"><span class="site-week-number">08</span><span>降维与流形学习</span></a></li><li><a href="/Machine_Learning-learning-notes-and-files-CityUHK-cs5489/weeks/09/"><span class="site-week-number">09</span><span>聚类与图像分割</span></a></li><li><a href="/Machine_Learning-learning-notes-and-files-CityUHK-cs5489/weeks/10/"><span class="site-week-number">10</span><span>自编码器与深度生成模型</span></a></li><li><a href="/Machine_Learning-learning-notes-and-files-CityUHK-cs5489/weeks/11/" aria-current="page"><span class="site-week-number">11</span><span>大语言模型的训练与推理</span></a></li><li><a href="/Machine_Learning-learning-notes-and-files-CityUHK-cs5489/weeks/12/"><span class="site-week-number">12</span><span>视觉语言模型与图文对齐</span></a></li></ol><p><a href="/Machine_Learning-learning-notes-and-files-CityUHK-cs5489/assignments/">作业与项目</a> · <a href="/Machine_Learning-learning-notes-and-files-CityUHK-cs5489/materials/">课堂资料</a></p></nav><nav id="site-nav-chapter" aria-label="本讲目录"><ol class="site-chapter-list"><li class="site-toc-level-2"><a href="#language-models">From text to probabilities（从文字到概率）</a></li><li class="site-toc-level-3"><a href="#tokenization">Rule-based and dictionary-based tokenization（规则分词与词典分词）</a></li><li class="site-toc-level-3"><a href="#bpe">Byte-pair encoding（字节对编码，BPE）</a></li><li class="site-toc-level-3"><a href="#chain">Language models and N-grams（语言模型与 N 元计数）</a></li><li class="site-toc-level-3"><a href="#perplexity">Perplexity and sparsity（困惑度与稀疏问题）</a></li><li class="site-toc-level-3"><a href="#embedding">Early neural LM and word embeddings（早期神经语言模型与词嵌入）</a></li><li class="site-toc-level-2"><a href="#transformer">Attention, position and architecture（注意力、位置与网络结构）</a></li><li class="site-toc-level-3"><a href="#attention">Scaled dot-product attention and causal mask（缩放点积注意力与因果遮罩）</a></li><li class="site-toc-level-3"><a href="#position">Positional encoding, ALiBi and RoPE（位置表示、距离偏置与旋转）</a></li><li class="site-toc-level-3"><a href="#qwen">Qwen3 decoder layer（Qwen3 解码层的数据流）</a></li><li class="site-toc-level-3"><a href="#variants">Sparse attention, recurrent alternatives and MoE（稀疏、递归与专家模型）</a></li><li class="site-toc-level-3"><a href="#turns">Turning points of LLMs（大语言模型的学习方式演变）</a></li><li class="site-toc-level-2"><a href="#pretraining">Building a next-token training batch（构造下一词元训练批次）</a></li><li class="site-toc-level-3"><a href="#corpus">Training corpus and model flow（语料与训练流程）</a></li><li class="site-toc-level-3"><a href="#shifted">Shifted targets, logits and cross-entropy（错位目标、分数与交叉熵）</a></li><li class="site-toc-level-3"><a href="#teacher">Teacher forcing and monitoring（教师强制与验证监测）</a></li><li class="site-toc-level-3"><a href="#scaling">Scaling, resources and checkpoints（规模、资源与检查点）</a></li><li class="site-toc-level-2"><a href="#post-training">Demonstrations, preferences and rewards（示范、偏好与奖励）</a></li><li class="site-toc-level-3"><a href="#sft">Supervised fine-tuning（监督微调，SFT）</a></li><li class="site-toc-level-3"><a href="#preference">Direct preference optimization（直接偏好优化，DPO）</a></li><li class="site-toc-level-3"><a href="#policy">Reward-based reinforcement learning（按结果进行策略优化）</a></li><li class="site-toc-level-3"><a href="#grpo">Group Relative Policy Optimization（组相对策略优化，GRPO）</a></li><li class="site-toc-level-3"><a href="#recipe">Post-training recipes（按可得反馈选择训练路线）</a></li><li class="site-toc-level-2"><a href="#inference">From logits to generated text（从分数生成文本）</a></li><li class="site-toc-level-3"><a href="#serialization">Chat templates and generation loop（对话模板与生成循环）</a></li><li class="site-toc-level-3"><a href="#decoding">Greedy, temperature, top-k and top-p（四种解码方法）</a></li><li class="site-toc-level-3"><a href="#cache">Prefill, decode and KV caching（提示预填、逐词生成与键值缓存）</a></li><li class="site-toc-level-2"><a href="#applications">From plausible answers to verifiable actions（从可信口吻到可核查的行动）</a></li><li class="site-toc-level-3"><a href="#rag">Hallucination and retrieval-augmented generation（事实幻觉与检索增强生成，RAG）</a></li><li class="site-toc-level-3"><a href="#agent">Grounding and ReAct-style agents（环境依据与工具型智能体）</a></li><li class="site-toc-level-3"><a href="#efficiency">Efficiency and FlashAttention（效率与分块注意力）</a></li><li class="site-toc-level-3"><a href="#ethics">Interpretability, safety, bias and ethics（可解释性、安全、偏差与伦理）</a></li><li class="site-toc-level-3"><a href="#source-coverage">Source coverage and limitations（来源覆盖与资料限制）</a></li></ol></nav></dialog>
+<aside class="chapter-bridge"><span id="source-coverage"></span><p><a href="../../references/#lecture-11">Lecture 11 参考资料</a></p></aside>
+</article></div><nav class="site-adjacent" aria-label="前后讲次"><a href="/Machine_Learning-learning-notes-and-files-CityUHK-cs5489/weeks/10/"><span>上一讲 · Lecture 10</span><strong>自编码器与深度生成模型</strong></a><a href="/Machine_Learning-learning-notes-and-files-CityUHK-cs5489/weeks/12/"><span>下一讲 · Lecture 12</span><strong>视觉语言模型与图文对齐</strong></a></nav></main></div><dialog id="site-navigation" aria-labelledby="site-navigation-title"><div class="site-navigation-head"><h2 id="site-navigation-title">阅读目录</h2><button id="site-nav-close" aria-label="关闭目录">关闭 <kbd>Esc</kbd></button></div><div class="site-navigation-tabs"><button type="button" data-nav-tab="course" aria-pressed="false" aria-controls="site-nav-course">课程目录</button><button type="button" data-nav-tab="chapter" aria-controls="site-nav-chapter" aria-pressed="true">本讲目录</button></div>
+<nav id="site-nav-course" aria-label="十二讲课程" hidden><ol class="site-week-list"><li><a href="/Machine_Learning-learning-notes-and-files-CityUHK-cs5489/weeks/01/"><span class="site-week-number">01</span><span>机器学习、Python 与概率基础</span></a></li><li><a href="/Machine_Learning-learning-notes-and-files-CityUHK-cs5489/weeks/02/"><span class="site-week-number">02</span><span>贝叶斯分类与文本分类</span></a></li><li><a href="/Machine_Learning-learning-notes-and-files-CityUHK-cs5489/weeks/03/"><span class="site-week-number">03</span><span>逻辑回归、支持向量机与特征工程</span></a></li><li><a href="/Machine_Learning-learning-notes-and-files-CityUHK-cs5489/weeks/04/"><span class="site-week-number">04</span><span>回归、正则化与集成学习</span></a></li><li><a href="/Machine_Learning-learning-notes-and-files-CityUHK-cs5489/weeks/05/"><span class="site-week-number">05</span><span>神经网络与反向传播</span></a></li><li><a href="/Machine_Learning-learning-notes-and-files-CityUHK-cs5489/weeks/06/"><span class="site-week-number">06</span><span>卷积神经网络与正则化</span></a></li><li><a href="/Machine_Learning-learning-notes-and-files-CityUHK-cs5489/weeks/07/"><span class="site-week-number">07</span><span>训练深层网络与迁移学习</span></a></li><li><a href="/Machine_Learning-learning-notes-and-files-CityUHK-cs5489/weeks/08/"><span class="site-week-number">08</span><span>降维与流形学习</span></a></li><li><a href="/Machine_Learning-learning-notes-and-files-CityUHK-cs5489/weeks/09/"><span class="site-week-number">09</span><span>聚类与图像分割</span></a></li><li><a href="/Machine_Learning-learning-notes-and-files-CityUHK-cs5489/weeks/10/"><span class="site-week-number">10</span><span>自编码器与深度生成模型</span></a></li><li><a href="/Machine_Learning-learning-notes-and-files-CityUHK-cs5489/weeks/11/" aria-current="page"><span class="site-week-number">11</span><span>大语言模型的训练与推理</span></a></li><li><a href="/Machine_Learning-learning-notes-and-files-CityUHK-cs5489/weeks/12/"><span class="site-week-number">12</span><span>视觉语言模型与图文对齐</span></a></li></ol><p><a href="/Machine_Learning-learning-notes-and-files-CityUHK-cs5489/assignments/">作业与项目</a> · <a href="/Machine_Learning-learning-notes-and-files-CityUHK-cs5489/materials/">课堂资料</a></p></nav><nav id="site-nav-chapter" aria-label="本讲目录"><ol class="site-chapter-list"><li class="site-toc-level-2"><a href="#language-models">From text to probabilities（从文字到概率）</a></li><li class="site-toc-level-3"><a href="#tokenization">Rule-based and dictionary-based tokenization（规则分词与词典分词）</a></li><li class="site-toc-level-3"><a href="#bpe">Byte-pair encoding（字节对编码，BPE）</a></li><li class="site-toc-level-3"><a href="#chain">Language models and N-grams（语言模型与 N 元计数）</a></li><li class="site-toc-level-3"><a href="#perplexity">Perplexity and sparsity（困惑度与稀疏问题）</a></li><li class="site-toc-level-3"><a href="#embedding">Early neural LM and word embeddings（早期神经语言模型与词嵌入）</a></li><li class="site-toc-level-2"><a href="#transformer">Attention, position and architecture（注意力、位置与网络结构）</a></li><li class="site-toc-level-3"><a href="#attention">Scaled dot-product attention and causal mask（缩放点积注意力与因果遮罩）</a></li><li class="site-toc-level-3"><a href="#position">Positional encoding, ALiBi and RoPE（位置表示、距离偏置与旋转）</a></li><li class="site-toc-level-3"><a href="#qwen">Qwen3 decoder layer（Qwen3 解码层的数据流）</a></li><li class="site-toc-level-3"><a href="#variants">Sparse attention, recurrent alternatives and MoE（稀疏、递归与专家模型）</a></li><li class="site-toc-level-3"><a href="#turns">Turning points of LLMs（大语言模型的学习方式演变）</a></li><li class="site-toc-level-2"><a href="#pretraining">Building a next-token training batch（构造下一词元训练批次）</a></li><li class="site-toc-level-3"><a href="#corpus">Training corpus and model flow（语料与训练流程）</a></li><li class="site-toc-level-3"><a href="#shifted">Shifted targets, logits and cross-entropy（错位目标、分数与交叉熵）</a></li><li class="site-toc-level-3"><a href="#teacher">Teacher forcing and monitoring（教师强制与验证监测）</a></li><li class="site-toc-level-3"><a href="#scaling">Scaling, resources and checkpoints（规模、资源与检查点）</a></li><li class="site-toc-level-2"><a href="#post-training">Demonstrations, preferences and rewards（示范、偏好与奖励）</a></li><li class="site-toc-level-3"><a href="#sft">Supervised fine-tuning（监督微调，SFT）</a></li><li class="site-toc-level-3"><a href="#preference">Direct preference optimization（直接偏好优化，DPO）</a></li><li class="site-toc-level-3"><a href="#policy">Reward-based reinforcement learning（按结果进行策略优化）</a></li><li class="site-toc-level-3"><a href="#grpo">Group Relative Policy Optimization（组相对策略优化，GRPO）</a></li><li class="site-toc-level-3"><a href="#recipe">Post-training recipes（按可得反馈选择训练路线）</a></li><li class="site-toc-level-2"><a href="#inference">From logits to generated text（从分数生成文本）</a></li><li class="site-toc-level-3"><a href="#serialization">Chat templates and generation loop（对话模板与生成循环）</a></li><li class="site-toc-level-3"><a href="#decoding">Greedy, temperature, top-k and top-p（四种解码方法）</a></li><li class="site-toc-level-3"><a href="#cache">Prefill, decode and KV caching（提示预填、逐词生成与键值缓存）</a></li><li class="site-toc-level-2"><a href="#applications">From plausible answers to verifiable actions（从可信口吻到可核查的行动）</a></li><li class="site-toc-level-3"><a href="#rag">Hallucination and retrieval-augmented generation（事实幻觉与检索增强生成，RAG）</a></li><li class="site-toc-level-3"><a href="#agent">Grounding and ReAct-style agents（环境依据与工具型智能体）</a></li><li class="site-toc-level-3"><a href="#efficiency">Efficiency and FlashAttention（效率与分块注意力）</a></li><li class="site-toc-level-3"><a href="#ethics">Interpretability, safety, bias and ethics（可解释性、安全、偏差与伦理）</a></li></ol></nav></dialog>
 <footer class="site-footer"><p><strong>CS5489 机器学习手册</strong><br>City University of Hong Kong · Machine Learning</p><nav aria-label="页脚"><a href="/Machine_Learning-learning-notes-and-files-CityUHK-cs5489/assignments/">作业与项目</a><a href="/Machine_Learning-learning-notes-and-files-CityUHK-cs5489/materials/">资料索引</a><a href="https://github.com/yqia03/Machine_Learning-learning-notes-and-files-CityUHK-cs5489">GitHub 仓库</a></nav></footer>
 <dialog id="site-search" aria-labelledby="site-search-title"><div class="site-search-top"><h2 id="site-search-title">搜索学习手册</h2><button id="site-search-close" aria-label="关闭搜索">关闭 <kbd>Esc</kbd></button></div><form id="site-search-form" role="search"><label for="site-search-input">术语、讲次或作业</label><input id="site-search-input" type="search" placeholder="例如 PCA、梯度下降、Lecture 8、Assignment 2" autocomplete="off"><button type="submit">搜索</button></form><p id="site-search-status" role="status" aria-live="polite">输入关键词开始搜索</p><ol id="site-search-results"></ol></dialog></body></html>

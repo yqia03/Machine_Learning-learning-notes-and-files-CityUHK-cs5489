@@ -1,34 +1,34 @@
-<p class="hero-deck">把第一周的课件与课堂解释连成一条可跟着学的路线：理解模型在学什么，写清数据怎样流动，再用代码、矩阵和概率把想法算出来。</p>
+<p class="hero-deck">用手写数字认识机器学习，再用 Python、NumPy 和概率表示数据、计算预测。</p>
 
 
-<div class="scope learning-goals"><p><strong>怎么读：</strong>第一次学习可按目录顺序阅读。已有 Python 基础可从 NumPy 开始，但请核对索引、共享对象和形状的例子。每段代码旁解释输入、过程与结果，教学示例和课堂原例已区分。</p>
+<div class="scope learning-goals"><p><strong>怎么读：</strong>第一次学就按目录读。熟悉 Python 的同学可从 NumPy 开始，遇到索引、对象共享或数组形状不熟，再回看对应例子。</p>
 <p><strong>重要性图例：</strong>★★★★★ 5/5 核心基础；★★★★☆ 4/5 重要方法；★★★☆☆ 3/5 理解支撑；★★☆☆☆ 2/5 局部拓展；★☆☆☆☆ 1/5 背景补充。评级针对理解与应用本周内容，不代表考试概率。</p>
-<p><strong>资料边界：</strong>包含 Week1 文件夹的三份 PDF 及一份双语自动转录。转录中途时间重置，引用中的 A/B 用来区分两段。原资料的缺图、旧版代码和时间安排差异均保留说明；原图可点击放大查看。<a href="#source-records">查看来源覆盖</a> · <a href="#open-issues">查看待核实事项</a></p></div>
+</div>
 <section class="part">
 <h2 id="ml-foundations">Machine Learning（机器学习）：先把问题说清楚</h2>
-<p class="lead">这一部分围绕一个具体问题展开：计算机怎样从不同人的手写数字中学到规律，并识别一张从未见过的图片？先弄清任务、数据和评价，再看算法如何把它们连接起来。</p>
+<p class="lead">计算机怎样从别人的笔迹认出一张新写的数字？先定任务和评价，再用训练样本调整识别规则。</p>
 
 <section>
 <h3 id="ml-definition">Machine Learning（机器学习）：从样例中形成规则</h3>
 <div class="importance"><span class="rating">重要性：★★★★★ · 5/5 核心基础</span><span>理由：后续所有算法都在回答“如何根据经验改善某项任务的表现”。</span></div>
 <p>假设要识别数字 3。你可以手写规则：右边有两段弧线、左边开口。但有人写得倾斜，有人把弧线连起来，数字 8 也可能没有封闭。每加一种写法，规则就变得更复杂。<strong>Machine Learning（机器学习，ML）</strong>的思路是收集示例，让计算机根据数据调整一个可计算的规则，而不是由人穷举每种字形的判断条件。</p>
-<p>课件用 Arthur Samuel 在 1959 年的表述引入 ML：使计算机获得学习能力，而不必为每种行为逐条编写明确规则；并以计算机通过自我对弈学习西洋跳棋为例。这里仍然需要编程：人要规定数据表示、模型、学习过程和评价方式。所谓“自动学习”，主要指模型中的具体规则或数值由经验来决定。</p>
+<p>Arthur Samuel 在 1959 年描述了机器学习：使计算机获得学习能力，而不必为每种行为逐条编写明确规则；并以计算机通过自我对弈学习西洋跳棋为例。这里仍然需要编程：人要规定数据表示、模型、学习过程和评价方式。所谓“自动学习”，主要指模型中的具体规则或数值由经验来决定。</p>
 <p>手写数字例子把一幅 28 × 28 的图像转换成长度为 784 的 <strong>Feature vector（特征向量）</strong>。可以想象按固定顺序把每一行的像素接在后面：每个坐标记录一个位置的像素值。784 是输入描述的长度，不是数字类别数；最终要判断的类别通常是 0 到 9，共 10 类。图像展平不会凭空增加信息，而且所有样本必须使用相同的排列顺序。</p>
-<figure><a href="../../assets/notes/01/figure-01.png" title="查看原尺寸配图" class="image-link"><img src="../../assets/notes/01/figure-01.png" alt="课件中的手写数字变体以及28乘28图像转换为784维向量的说明" decoding="async" loading="lazy"></a><figcaption>原图：Intro 课件第 12 页。先观察右下角同一数字的不同写法，再看左侧“28×28 → 784”——学习要处理的是这些变化中的共同规律。图中的字形差异是示例，不能据此推断任何模型的准确率。</figcaption></figure>
-<p class="source">［Intro 课件，PDF 第 11–12 页；“按行展平”和维数辨析为教学补充］</p>
+<figure><a href="../../assets/notes/01/figure-01.png" title="查看原尺寸配图" class="image-link"><img src="../../assets/notes/01/figure-01.png" alt="课件中的手写数字变体以及28乘28图像转换为784维向量的说明" decoding="async" loading="lazy"></a><figcaption>先观察右下角同一数字的不同写法，再看左侧“28×28 → 784”——学习要处理的是这些变化中的共同规律。</figcaption></figure>
+
 </section>
 
 <section>
 <h3 id="ml-scores">Scores, Softmax and Prediction（得分、Softmax 与预测标签）</h3>
 <div class="importance"><span class="rating">重要性：★★★★☆ · 4/5 重要方法</span><span>理由：把“784 个输入数值”到“一个数字答案”的中间步骤说清楚，避免混淆分数、概率和类别。</span></div>
 <p>课堂进一步追问：把 784 维向量交给模型后，输出到底长什么样？数字分类模型可以先产生 10 个 <strong>Score（得分）</strong>，每个对应 0–9 中的一个类别。这些得分不必在 0 与 1 之间，也不必加起来等于 1。网络最后一层在概率转换前的得分也常称 <strong>Logits（未归一化得分）</strong>。</p>
-<p><strong>Softmax（指数归一化函数）</strong>可以把一组得分变为非负且总和为 1 的输出。课堂说明了这种转换的作用；下面的标准公式和算例是教学补充，并非对转录中损坏的公式逐字复原。</p>
+<p><strong>Softmax（指数归一化函数）</strong>把一组得分变为非负、总和为 1 的输出。比较类别时，分数最大的一类也有最大的 Softmax 输出。</p>
 <div class="equation math-display"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>p</mi><mi>k</mi></msub><mo>=</mo><mfrac><msup><mi>e</mi><msub><mi>z</mi><mi>k</mi></msub></msup><mrow><munderover><mo>∑</mo><mrow><mi>j</mi><mo>=</mo><mn>0</mn></mrow><mn>9</mn></munderover><msup><mi>e</mi><msub><mi>z</mi><mi>j</mi></msub></msup></mrow></mfrac><mo>,</mo><mspace width="1em"></mspace><mover><mi>y</mi><mo>^</mo></mover><mo>=</mo><munder><mo movablelimits="false" lspace="0" rspace="0.2em">argmax</mo><mi>k</mi></munder><msub><mi>p</mi><mi>k</mi></msub></mrow></math></div>
 <p>这里 z<sub>k</sub> 是第 k 类得分，e 是自然指数函数的底数，p<sub>k</sub> 是转换后的第 k 类输出，k 取 0–9。分母把十类的指数值加起来，因此所有 p<sub>k</sub> 的总和为 1。<strong>Argmax（最大值所在索引）</strong>返回最大分量属于哪一类；带帽的 y 表示预测标签。如果两个类别并列最大，实际程序还需遵循某个固定的平局处理规则。</p>
 <div class="example worked-example"><p><strong>教学示例。</strong>假设类别 3 的得分为 ln 9，其余九类的得分均为 0。指数转换后，类别 3 得 9，其余每类得 1，总和是 9 + 9 × 1 = 18。因此 p<sub>3</sub> = 9/18 = 0.5，其余每类为 1/18。最大分量是类别 3，于是预测标签为 3。</p><p>注意三个不同对象：<strong>输入向量长 784；概率向量长 10；最终标签只是一个类别。</strong>输出 0.5 是模型给出的概率型数值，不是“这一次预测有经证实的 50% 可靠性”；输出是否与真实频率相符，还需要评估。</p></div>
-<figure class="diagram"><svg viewbox="0 0 900 140" role="img" aria-label="图像到向量，再到得分概率和最终数字的教学流程图"><defs><marker id="flow-arrow" markerwidth="7" markerheight="7" refx="6" refy="3.5" orient="auto"><path d="M0 0 L7 3.5 L0 7" fill="#537d79"></path></marker></defs><g fill="#eaf3f1" stroke="#b8d3cd"><rect x="5" y="30" width="145" height="78" rx="12"></rect><rect x="185" y="30" width="145" height="78" rx="12"></rect><rect x="365" y="30" width="145" height="78" rx="12"></rect><rect x="545" y="30" width="145" height="78" rx="12"></rect><rect x="725" y="30" width="170" height="78" rx="12"></rect></g><g stroke="#537d79" stroke-width="2" marker-end="url(#flow-arrow)"><path d="M154 70 H180"></path><path d="M334 70 H360"></path><path d="M514 70 H540"></path><path d="M694 70 H720"></path></g><g text-anchor="middle" fill="#234c49" font-family="sans-serif" font-size="17"><text x="77" y="60">Image（图像）</text><text x="77" y="88">28 × 28</text><text x="257" y="60">Vector（向量）</text><text x="257" y="88">784 个像素值</text><text x="437" y="60">Scores（得分）</text><text x="437" y="88">10 个数值</text><text x="617" y="60">Probabilities</text><text x="617" y="88">10 类概率</text><text x="810" y="60">Label（标签）</text><text x="810" y="88">例如：3</text></g></svg><figcaption>教学示意图：依据课堂转录 A 21:19–25:34 的数据流自绘。箭头表示处理先后，不表示每一步都要独立训练。Probabilities 指概率，Softmax 位于得分到概率之间，Argmax 位于概率到标签之间。</figcaption></figure>
+<figure class="diagram"><svg viewbox="0 0 900 140" role="img" aria-label="图像到向量，再到得分概率和最终数字的教学流程图"><defs><marker id="flow-arrow" markerwidth="7" markerheight="7" refx="6" refy="3.5" orient="auto"><path d="M0 0 L7 3.5 L0 7" fill="#537d79"></path></marker></defs><g fill="#eaf3f1" stroke="#b8d3cd"><rect x="5" y="30" width="145" height="78" rx="12"></rect><rect x="185" y="30" width="145" height="78" rx="12"></rect><rect x="365" y="30" width="145" height="78" rx="12"></rect><rect x="545" y="30" width="145" height="78" rx="12"></rect><rect x="725" y="30" width="170" height="78" rx="12"></rect></g><g stroke="#537d79" stroke-width="2" marker-end="url(#flow-arrow)"><path d="M154 70 H180"></path><path d="M334 70 H360"></path><path d="M514 70 H540"></path><path d="M694 70 H720"></path></g><g text-anchor="middle" fill="#234c49" font-family="sans-serif" font-size="17"><text x="77" y="60">Image（图像）</text><text x="77" y="88">28 × 28</text><text x="257" y="60">Vector（向量）</text><text x="257" y="88">784 个像素值</text><text x="437" y="60">Scores（得分）</text><text x="437" y="88">10 个数值</text><text x="617" y="60">Probabilities</text><text x="617" y="88">10 类概率</text><text x="810" y="60">Label（标签）</text><text x="810" y="88">例如：3</text></g></svg><figcaption>箭头表示处理先后，不表示每一步都要独立训练。Probabilities 指概率，Softmax 位于得分到概率之间，Argmax 位于概率到标签之间。</figcaption></figure>
 <p>训练时用数值得分或概率与目标标签计算损失，进而更新参数；预测时再选出类别。不要把口述中的简化说法理解成“必须先转成概率，才可能训练”——具体损失可以直接接收 logits，模型训练接口与展示预测概率是两个问题。</p>
-<p class="source">［课堂转录 A，21:19–25:34；Intro 课件，PDF 第 12 页；公式、计算与接口边界为教学补充］</p>
+
 </section>
 
 <section>
@@ -38,8 +38,8 @@
 <div class="table-wrap"><table><thead><tr><th>要素</th><th>手写数字识别</th><th>需要问清的问题</th></tr></thead><tbody><tr><td>T：做什么</td><td>给一张图像，输出数字类别</td><td>只识别数字，还是也识别字母？一次输入一个字符还是整页？</td></tr><tr><td>E：用什么学习</td><td>已有图像及其正确数字标签</td><td>样本是否覆盖不同人的字迹？标签是否可靠？</td></tr><tr><td>P：如何衡量</td><td>未见样本上的错误率</td><td>在哪批数据上计算？错误的代价是否相同？</td></tr></tbody></table></div>
 <p class="example worked-example"><strong>教学示例。</strong>固定一组 100 张未参与训练的图片，模型原来错 20 张，学习后错 8 张，则错误率从 20% 降到 8%。这给出了在这批评价样本上改善的证据。如果换了更容易的题目，或只是把那 100 张答案背下来，就不能用同样的解释声称对新图片的能力变强。</p>
 <div class="equation math-display"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi mathvariant="normal">Error rate</mi><mo>=</mo><mfrac><mtext>预测错误的样本数</mtext><mtext>评价样本总数</mtext></mfrac></mrow></math></div>
-<p>学习是针对具体任务的。能识别数字，不自动意味着能理解一段自然语言。课件第 14 页的“More data is better”表达数据驱动的直觉；它不构成“任意增加数据都会改善表现”的保证。重复、错误标注或与实际任务不一致的数据，不一定带来所需经验。这一条件说明是为避免把课件的简写理解成无条件定理。</p>
-<p class="source">［Intro 课件，PDF 第 13–14 页；固定评价数据与数据质量边界为教学补充］</p>
+<p>学习是针对具体任务的。能识别数字，不自动意味着能理解一段自然语言。更多合适的数据能帮助模型学习，但增加数据并不一定改善表现。重复、错误标注或与实际任务不一致的数据，不一定带来所需经验。</p>
+
 </section>
 
 <section>
@@ -50,24 +50,24 @@
 <div class="equation math-display"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>ℓ</mi><mo>=</mo><mo>−</mo><mi mathvariant="normal">ln</mi><mo stretchy="false">(</mo><msub><mi>p</mi><mtext>真实类别</mtext></msub><mo stretchy="false">)</mo></mrow></math></div>
 <p>ℓ 表示这一个样本的损失，p<sub>真实类别</sub> 必须为正。在 0 到 1 的区间内，概率越接近 1，对数越接近 0，负对数就越小。若概率趋近 0，这个损失会急剧增大。课堂可靠地讨论了“损失和准确率不等价”，但没有清晰保留交叉熵的完整名称与公式，因此不将本式记为教师原式。</p>
 <div class="example worked-example"><p><strong>教学示例。</strong>二分类样本的正确类别为 A。模型原来给 A 概率 0.6、B 概率 0.4；后来变成 0.9、0.1。两次 Argmax 都选 A，所以这一个样本的准确率没有变化；损失却从 −ln 0.6 ≈ 0.511 降到 −ln 0.9 ≈ 0.105。它说明概率型训练目标能反映分类结果不变时的数值改善，并不单独证明泛化改善。</p></div>
-<p class="source">［课堂转录 A，26:34–29:30；Intro 课件，PDF 第 13–14 页；交叉熵公式与二分类数值为教学补充］</p>
+
 </section>
 
 <section>
 <h3 id="ml-error-analysis">Confusion Matrix（混淆矩阵）与 Error Analysis（错误分析）</h3>
 <div class="importance"><span class="rating">重要性：★★★★☆ · 4/5 重要方法</span><span>理由：总准确率会掩盖不同类别的表现，定位错误需要看错在何处及出现多少次。</span></div>
 <p>课堂建议同时观察总体准确率、每类识别表现与 <strong>Confusion matrix（混淆矩阵）</strong>。它把“实际是什么”和“被预测成什么”交叉统计。阅读前先确认行列约定；下面固定行为真实类别，列为预测类别，对角线就是预测正确的样本数。</p>
-<div class="example worked-example"><p><strong>教学示例：以下数据是自拟的，不是课件实验结果。</strong></p><div class="table-wrap"><table><thead><tr><th>真实类别 \ 预测类别</th><th>预测 3</th><th>预测 8</th><th>该真实类总数</th></tr></thead><tbody><tr><td>真实 3</td><td>45</td><td>5</td><td>50</td></tr><tr><td>真实 8</td><td>12</td><td>38</td><td>50</td></tr></tbody></table></div><p>共 100 个样本，对角线合计 45 + 38 = 83，总准确率是 83%。真实为 3 的样本中 45/50 = 90% 被认对；真实为 8 的样本中只有 38/50 = 76% 被认对。非对角线的 12 表示“实际是 8，却预测成 3”，它指出一个值得检查的错误方向。</p></div>
+<div class="example worked-example"><p><strong>教学示例</strong></p><div class="table-wrap"><table><thead><tr><th>真实类别 \ 预测类别</th><th>预测 3</th><th>预测 8</th><th>该真实类总数</th></tr></thead><tbody><tr><td>真实 3</td><td>45</td><td>5</td><td>50</td></tr><tr><td>真实 8</td><td>12</td><td>38</td><td>50</td></tr></tbody></table></div><p>共 100 个样本，对角线合计 45 + 38 = 83，总准确率是 83%。真实为 3 的样本中 45/50 = 90% 被认对；真实为 8 的样本中只有 38/50 = 76% 被认对。非对角线的 12 表示“实际是 8，却预测成 3”，它指出一个值得检查的错误方向。</p></div>
 <p>不能看见某一个错例就认定它代表主要问题。应结合足够多样本检查类别比例、典型误判方向和数据质量。即使同为 83% 准确率，不同错误分布也可能对应不同的应用价值。课堂还提醒比较实现效率与资源成本：应先明确任务所需效果，再判断改善是否值得相应成本；不存在对所有应用都合适的统一准确率门槛。</p>
-<p class="source">［课堂转录 A，18:43–20:07、28:43–29:30；B，07:36–08:38；混淆矩阵数值为教学示例］</p>
+
 </section>
 
 <section>
 <h3 id="ml-ai">Artificial Intelligence（人工智能）与 ML 的关系</h3>
 <div class="importance"><span class="rating">重要性：★★★☆☆ · 3/5 理解支撑</span><span>理由：帮助区分研究目标、解决问题的方式与本课实际关注的范围。</span></div>
 <p><strong>Artificial Intelligence（人工智能，AI）</strong>研究如何让计算机完成需要智能的任务。课件列举的传统方向包括 <strong>Turing test（图灵测试）</strong>——通过交流讨论机器是否表现得像人；通过搜索求解问题，如 A* 搜索、博弈中的 α–β 剪枝；以及知识表示、逻辑推理、规划、调度与自然语言处理。它们说明 AI 并不只有“从数据训练模型”这一条路线。</p>
-<p>ML 从早期 AI 工作发展而来，也吸收统计学、物理学、神经科学等领域的思路，并受到计算能力和数据增长的推动。课件在 ML 一侧强调概率、统计、Bayesian formulation（贝叶斯表述）、统计学习理论，以及分类、回归和聚类。这里的比较是在说明方法侧重点；真实系统可以同时使用规则、搜索和学习，不能把两列看成互不相容的阵营。</p><p>课堂用 <strong>Knowledge graph（知识图谱）</strong>作结构例子：条目是节点，说明是属性，条目间的关联是边。人工整理这些知识后进行查询，本身不一定训练统计模型；但知识图谱也可以与 ML 结合。这是说明两种工作方式的比较例，不是把知识图谱永远排除在 ML 之外。［课堂转录 A，33:51–35:59］</p>
-<p class="source">［Intro 课件，PDF 第 15–16 页；各方向的一句释义与混合系统说明为教学补充］</p>
+<p>ML 从早期 AI 工作发展而来，也吸收统计学、物理学、神经科学等领域的思路，并受到计算能力和数据增长的推动。课件在 ML 一侧强调概率、统计、Bayesian formulation（贝叶斯表述）、统计学习理论，以及分类、回归和聚类。这里的比较是在说明方法侧重点；真实系统可以同时使用规则、搜索和学习，不能把两列看成互不相容的阵营。</p><p>课堂用 <strong>Knowledge graph（知识图谱）</strong>作结构例子：条目是节点，说明是属性，条目间的关联是边。人工整理这些知识后进行查询，本身不一定训练统计模型；但知识图谱也可以与 ML 结合。这是说明两种工作方式的比较例，不是把知识图谱永远排除在 ML 之外。</p>
+
 </section>
 
 <section>
@@ -75,18 +75,18 @@
 <div class="importance"><span class="rating">重要性：★★★★★ · 5/5 核心基础</span><span>理由：本课后续分类器与回归模型都以输入和目标输出的对应关系为基础。</span></div>
 <p><strong>Supervised Learning（监督学习）</strong>的训练数据同时含有输入和目标输出。数字图像是输入，正确数字是输出，也称 <strong>Label（标签）</strong>。监督的含义是训练时有可比较的目标，不是每次预测都需要老师在旁边指导。学习算法根据很多输入—输出配对调整一个函数，使新输入也能得到合理输出。</p>
 <h4>Classification and Regression（分类与回归）</h4><div class="importance"><span class="rating">重要性：★★★★★ · 5/5 核心基础</span><span>理由：输出的语义决定该学习任务应选什么模型与评价方法。</span></div><p><strong>Classification（分类）</strong>输出离散类别，例如“这是 3 还是 8”。即使类别用数字编码，这些数字仍然是类别名称，不能因此把它当成回归。<strong>Regression（回归）</strong>输出数量，例如根据地区特征预测预期寿命；65 岁与 66 岁之间的数值差有意义。因此，先看输出的语义，才能确定任务类型。</p>
-<figure><a href="../../assets/notes/01/figure-02.png" title="查看原尺寸配图" class="image-link"><img src="../../assets/notes/01/figure-02.png" alt="监督学习原图，左侧数字分类分界线，右侧医生数量与女性预期寿命的回归示例" decoding="async" loading="lazy"></a><figcaption>原图：Intro 课件第 17 页。左侧分界线用于区分两个类别；坐标未在课件中赋予具体像素含义，不应擅自解释为某两个特定特征。右图横轴是 1975 年每百万人中的医生数，纵轴是女性预期寿命。对横轴 2500 的提问是在要求数值预测；这张散点图本身不能证明增加医生数会造成图中幅度的寿命增长。</figcaption></figure>
+<figure><a href="../../assets/notes/01/figure-02.png" title="查看原尺寸配图" class="image-link"><img src="../../assets/notes/01/figure-02.png" alt="监督学习原图，左侧数字分类分界线，右侧医生数量与女性预期寿命的回归示例" decoding="async" loading="lazy"></a><figcaption>左侧分界线用于区分两个类别；坐标未在课件中赋予具体像素含义，不应擅自解释为某两个特定特征。右图横轴是 1975 年每百万人中的医生数，纵轴是女性预期寿命。对横轴 2500 的提问是在要求数值预测；这张散点图本身不能证明增加医生数会造成图中幅度的寿命增长。</figcaption></figure>
 <p class="example worked-example"><strong>教学示例。</strong>同样使用房屋面积作输入，输出“房价多少元”是回归；输出“是否高于某个预算”是分类。输入可以相同，任务类型由要预测的目标决定。真正训练时，已有房屋的价格或预算类别必须可供学习。</p>
-<p class="source">［Intro 课件，PDF 第 17 页；房屋例子及因果边界为教学补充］</p>
+
 </section>
 
 <section>
 <h3 id="ml-unsupervised">Unsupervised Learning（无监督学习）：没有目标标签时发现结构</h3>
 <div class="importance"><span class="rating">重要性：★★★★★ · 5/5 核心基础</span><span>理由：它改变了训练信号与评价目标，是理解聚类和降维的前提。</span></div>
 <p><strong>Unsupervised Learning（无监督学习）</strong>的训练资料只提供输入，没有逐个样本的目标答案。课件用网页文档集合为例：即使没有人为标好“体育、财经、科技”，也可以研究哪些文档彼此相似。没有目标标签，不代表没有任何设计选择；我们仍要规定如何表示文档、如何衡量相似程度、希望找出怎样的结构。</p>
-<h4>Clustering（聚类）：发现相似样本的组</h4><div class="importance"><span class="rating">重要性：★★★★☆ · 4/5 重要方法</span><span>理由：后续聚类方法依赖“按相似性分组而非预测已知类别”的任务定义。</span></div><p><strong>Clustering（聚类）</strong>把相似样本组织成组。组号是算法找到结构后的标记，不自动等于人类想要的语义标签。</p><p class="example worked-example"><strong>教学示例。</strong>把没有主题标签的文档按词语使用的相似程度分组，可以发现一些组集中谈运动、另一些组集中谈商业；这些名称是读者对组的解释，而不是聚类必然能恢复的正确答案。课堂提醒，任意随机数据并不必然含有有用结构，算法返回分组之后还要检验其意义。［课堂转录 A，39:46–41:22］</p><h4>Dimensionality Reduction and Visualization（降维与可视化）</h4><div class="importance"><span class="rating">重要性：★★★★☆ · 4/5 重要方法</span><span>理由：把高维样本压缩到少量坐标，是理解之后低维表示和可视化方法的基础。</span></div><p><strong>Visualization（可视化）</strong>则可以把高维数据投影到二维或三维，让人观察关系；与之相连的 <strong>Dimensionality reduction（降维）</strong>要用更少坐标表示数据。投影通常会舍弃部分信息，所以图上靠近、分开或重叠的含义，要结合采用的方法理解。例如把 784 维数字图像映射成二维点，平面上的两个坐标是新表示，不再分别对应两个原像素；这是对课件数字投影图的教学解释。</p>
-<figure><a href="../../assets/notes/01/figure-03.png" title="查看原尺寸配图" class="image-link"><img src="../../assets/notes/01/figure-03.png" alt="原课件中的三组聚类和手写数字的二维投影" decoding="async" loading="lazy"></a><figcaption>原图：Intro 课件第 18 页。左图用三个圈说明“发现群组”；右图把数字图像放入低维平面，便于观察局部邻近关系。数字显示出来是为了让读者理解图像内容，不等于算法训练时一定用到了这些标签。</figcaption></figure>
-<p class="source">［Intro 课件，PDF 第 18 页；聚类标签和投影边界为教学补充］</p>
+<h4>Clustering（聚类）：发现相似样本的组</h4><div class="importance"><span class="rating">重要性：★★★★☆ · 4/5 重要方法</span><span>理由：后续聚类方法依赖“按相似性分组而非预测已知类别”的任务定义。</span></div><p><strong>Clustering（聚类）</strong>把相似样本组织成组。组号是算法找到结构后的标记，不自动等于人类想要的语义标签。</p><p class="example worked-example"><strong>教学示例。</strong>把没有主题标签的文档按词语使用的相似程度分组，可以发现一些组集中谈运动、另一些组集中谈商业；这些名称是读者对组的解释，而不是聚类必然能恢复的正确答案。课堂提醒，任意随机数据并不必然含有有用结构，算法返回分组之后还要检验其意义。</p><h4>Dimensionality Reduction and Visualization（降维与可视化）</h4><div class="importance"><span class="rating">重要性：★★★★☆ · 4/5 重要方法</span><span>理由：把高维样本压缩到少量坐标，是理解之后低维表示和可视化方法的基础。</span></div><p><strong>Visualization（可视化）</strong>则可以把高维数据投影到二维或三维，让人观察关系；与之相连的 <strong>Dimensionality reduction（降维）</strong>要用更少坐标表示数据。投影通常会舍弃部分信息，所以图上靠近、分开或重叠的含义，要结合采用的方法理解。例如把 784 维数字图像映射成二维点，平面上的两个坐标是新表示，不再分别对应两个原像素；这是对课件数字投影图的教学解释。</p>
+<figure><a href="../../assets/notes/01/figure-03.png" title="查看原尺寸配图" class="image-link"><img src="../../assets/notes/01/figure-03.png" alt="原课件中的三组聚类和手写数字的二维投影" decoding="async" loading="lazy"></a><figcaption>左图用三个圈说明“发现群组”；右图把数字图像放入低维平面，便于观察局部邻近关系。数字显示出来是为了让读者理解图像内容，不等于算法训练时一定用到了这些标签。</figcaption></figure>
+
 </section>
 
 <section>
@@ -97,7 +97,7 @@
 <div class="example worked-example"><p><strong>课堂旋转例子的完整操作链。</strong>取一张未标语义类别的图像 → 随机选择一个角度，例如 90° → 生成旋转后的输入，把“90°”作为目标类别 → 模型输出四个角度得分 → 比较预测与目标并训练 → 保留学到的中间特征表示，供后续任务使用。</p><p>例如后续再训练一个数字分类器时，可以把前面网络产生的特征当成输入。这是期望学习可复用表示的动机，不是证明旋转任务必然对所有后续任务有帮助。</p></div>
 <p>这个例子还有条件：如果输入是完全旋转对称的图形，只看旋转后的结果可能无法判断用了哪个角度；数据或变换中的无关线索也可能使模型只学到捷径。这些是教学补充，用来说明自动生成答案并不自动保证有用特征。</p>
 <p>课堂提到自监督有时归入广义无监督学习，也承认分类习惯存在讨论。比记住归属更重要的是辨认信号来源：普通监督任务使用给定目标，自监督任务自己从数据构造目标。深度网络可以用于两者，也可以用于强化学习；模型家族与反馈来源应分开理解。</p>
-<p class="source">［课堂转录 A，41:27–43:59、52:07–53:12；旋转对称性与捷径边界为教学补充］</p>
+
 </section>
 
 <section>
@@ -106,7 +106,7 @@
 <p><strong>Reinforcement Learning（强化学习）</strong>处理这样的任务：系统观察当前 <strong>State（状态）</strong>，选择 <strong>Action（动作）</strong>，环境发生变化，并在某些时刻给出 <strong>Reward（奖励）</strong>或惩罚。目标是形成能获得更多奖励的行为方式。课件的老鼠—迷宫图把动作送向环境，并将观察和奖励反馈给行动者，构成一个循环。</p>
 <p class="example worked-example"><strong>教学示例。</strong>机器人在路口选择向左或向右。左边眼前更近，但可能通向死路；右边需要绕行，却能最终到达目标。它不能只把眼前一步看成独立分类题，因为这次行动改变了以后能看到的状态和能得到的奖励。奖励可能延迟出现，不能总把它理解成“这一步的标准答案”。</p>
 <p>监督学习通常提供“这个输入应对应哪个输出”；强化学习常提供“采取一串动作后结果有多好”。两者的反馈形式不同。课件没有在本周推导具体强化学习算法，本笔记也不补入 Q-learning 等完整方法。</p>
-<p class="source">［Intro 课件，PDF 第 19 页；机器人路口例子为教学示例］</p>
+
 </section>
 
 <section>
@@ -114,27 +114,27 @@
 <div class="importance"><span class="rating">重要性：★★★★☆ · 4/5 重要方法</span><span>理由：它提出评估模型所必需的泛化问题，避免只凭训练结果判断学习成功。</span></div>
 <p><strong>Learning Theory（学习理论）</strong>研究学习为什么有效，以及保证成立需要什么条件。课件列出三个问题：算法能表示哪类函数？需要多少数据？能否对未来测试误差给出界限？所谓“界限”不是预测下一张图一定对或错，而是在一定假设下限制整体表现可能有多差。</p>
 <h4>Generalization and Fitting（泛化与拟合表现）</h4><div class="importance"><span class="rating">重要性：★★★★★ · 5/5 核心基础</span><span>理由：能否从已见样本推广到未见样本，是判断学习是否成功的主标准。</span></div><p><strong>Generalization（泛化）</strong>指模型在未用于拟合的新数据上保持有用表现的能力。<strong>Training error（训练误差）</strong>来自学习时见过的数据，<strong>Test error（测试误差）</strong>来自用于评估的新数据。训练误差较低很容易由“记住训练例子”实现；真正关心的是这种改善能否转移到新样本。</p>
-<figure><a href="../../assets/notes/01/figure-04.png" title="查看原尺寸配图" class="image-link"><img src="../../assets/notes/01/figure-04.png" alt="训练误差和测试误差随训练轮数变化的课件曲线" decoding="async" loading="lazy"></a><figcaption>原图：Intro 课件第 20 页。横轴是 rounds（训练轮数，刻度非均匀线性间距），纵轴是 error（误差，图中未注明单位）。训练误差很早接近零，测试误差随后继续下降并仍高于它。这里不能把图误读成“测试误差在后期上升”，也不能从无单位的图读取精确百分比。</figcaption></figure>
-<p><strong>Overfitting（过拟合）</strong>是模型对训练资料中的特有细节适应过度，从而未能良好推广；<strong>Underfitting（欠拟合）</strong>是连任务中的主要关系也没有学好。</p><h4>Regularization（正则化）：限制对训练细节的追随</h4><div class="importance"><span class="rating">重要性：★★★★☆ · 4/5 重要方法</span><span>理由：它提醒我们优化训练误差时还要控制模型的自由度，而不能无条件追求完全拟合。</span></div><p><strong>Regularization（正则化）</strong>是在学习过程中加入限制或偏好，以减少对训练细节的过度依赖。课件第 14 页仅引入这个名字，具体正则化方法在本周范围内尚未展开。</p><p class="example worked-example"><strong>教学示例。</strong>如果一条极其曲折的曲线能穿过所有训练点，它也可能追随了测量噪声。对模型复杂程度加入限制，会让它在“穿过每个点”与“表达较稳定的整体关系”之间作取舍。代价可能是训练误差增加，而希望换取对新样本更可靠的表现；这种收益仍需独立验证，不能由限制本身保证。</p>
+<figure><a href="../../assets/notes/01/figure-04.png" title="查看原尺寸配图" class="image-link"><img src="../../assets/notes/01/figure-04.png" alt="训练误差和测试误差随训练轮数变化的课件曲线" decoding="async" loading="lazy"></a><figcaption>横轴是 rounds（训练轮数，刻度非均匀线性间距），纵轴是 error（误差，图中未注明单位）。训练误差很早接近零，测试误差随后继续下降并仍高于它。这里不能把图误读成“测试误差在后期上升”，也不能从无单位的图读取精确百分比。</figcaption></figure>
+<p><strong>Overfitting（过拟合）</strong>是模型对训练资料中的特有细节适应过度，从而未能良好推广；<strong>Underfitting（欠拟合）</strong>是连任务中的主要关系也没有学好。</p><h4>Regularization（正则化）：限制对训练细节的追随</h4><div class="importance"><span class="rating">重要性：★★★★☆ · 4/5 重要方法</span><span>理由：它提醒我们优化训练误差时还要控制模型的自由度，而不能无条件追求完全拟合。</span></div><p><strong>Regularization（正则化）</strong>是在学习过程中加入限制或偏好，以减少对训练细节的过度依赖。</p><p class="example worked-example"><strong>教学示例。</strong>如果一条极其曲折的曲线能穿过所有训练点，它也可能追随了测量噪声。对模型复杂程度加入限制，会让它在“穿过每个点”与“表达较稳定的整体关系”之间作取舍。代价可能是训练误差增加，而希望换取对新样本更可靠的表现；这种收益仍需独立验证，不能由限制本身保证。</p>
 <p class="note callout">判断过拟合需要比较训练和独立评价中的表现，并考虑任务、误差尺度和数据条件。单凭“训练很准”或“测试较差”一句话，不足以确定原因；评价集不同、任务困难或训练不充分都可能影响结果。</p>
-<p class="source">［Intro 课件，PDF 第 14、20 页；定义展开与判断边界为教学补充；课堂相关澄清见转录 A 49:53–51:41］</p>
+
 </section>
 
 <section>
 <h3 id="ml-deep">Deep Learning（深度学习）：多层网络作为可学习的表示</h3>
 <div class="importance"><span class="rating">重要性：★★★★☆ · 4/5 重要方法</span><span>理由：它连接本课的传统学习方法与之后的神经网络、CNN 和生成模型。</span></div>
 <p><strong>Deep Learning（深度学习）</strong>使用多层 <strong>Neural network（神经网络）</strong>来构造从输入到输出的计算。可以把一层理解为一次带有可调整数值的变换：前一层输出成为后一层输入，各层一起组成最终预测规则。这里“深”主要指层次结构，不是对系统理解能力的保证。</p>
-<p>课件第 21 页的示意图从图像开始，经过多个中间层得到输出，体现逐层表示。它把深度学习介绍为可用于监督或无监督学习的多层网络方法。因此它与“监督/无监督”的分类不在同一维度：前者描述使用怎样的模型，后者描述训练信号从哪里来。</p>
+<p>图从图像开始，经过多个中间层得到输出，体现逐层表示。深度学习可用于监督或无监督学习。因此它与“监督/无监督”的分类不在同一维度：前者描述使用怎样的模型，后者描述训练信号从哪里来。</p>
 <p>课件列出促成进展的三个因素：改善训练算法以控制过拟合；使用 <strong>Graphics Processing Unit（图形处理器，GPU）</strong>加速大量可并行运算；获得更大规模的数据。它们互相配合：有复杂网络但无法高效训练、有计算能力但数据不足，都可能限制效果。GPU 改变运算速度，不会替你决定任务是否定义正确。</p>
-<p class="source">［Intro 课件，PDF 第 21 页；层次、分类维度与算力边界为教学补充］</p>
+
 </section>
 
 <section>
 <h3 id="ml-applications">ML Applications（机器学习应用）：先识别输入、输出与反馈</h3>
 <div class="importance"><span class="rating">重要性：★★☆☆☆ · 2/5 局部拓展</span><span>理由：应用例子帮助把抽象任务迁移到现实，但本周不深入这些系统的内部算法。</span></div>
-<p>课件列举垃圾邮件过滤、语音识别、AlphaGo、机器翻译、图像搜索和快捷链接；人脸检测与识别；信用卡欺诈检测、投资组合优化；Netflix、Amazon 式推荐；Kinect 人体姿态识别；控制器、自动驾驶，以及 ChatGPT、Dall-E 式生成式 AI。这些是<strong>课件所列的应用背景</strong>，不代表已验证相关产品当前的具体实现。</p><p>课堂用自动驾驶的罕见场景提醒：常见数据上的平均表现好，并不保证稀有情况也可靠。这里保留“平均表现与特殊场景表现要分开检查”的原则，不复原转录中损坏的道路故事。［课堂转录 A，53:43–55:32］</p>
+<p>课件列举垃圾邮件过滤、语音识别、AlphaGo、机器翻译、图像搜索和快捷链接；人脸检测与识别；信用卡欺诈检测、投资组合优化；Netflix、Amazon 式推荐；Kinect 人体姿态识别；控制器、自动驾驶，以及 ChatGPT、Dall-E 式生成式 AI。这些是<strong>课件所列的应用背景</strong>，不代表已验证相关产品当前的具体实现。</p><p>课堂用自动驾驶的罕见场景提醒：常见数据上的平均表现好，并不保证稀有情况也可靠。这里保留“平均表现与特殊场景表现要分开检查”的原则，不复原转录中损坏的道路故事。</p>
 <p>理解这些例子时，可以把应用拆成一个局部任务：邮件过滤把文本映射到类别；语音识别把声音映射到文字；姿态识别从图像或深度输入估计身体部位及位置；推荐根据已有行为选择候选内容；控制系统需要考虑动作对未来的影响。<strong>Generative AI（生成式人工智能）</strong>则生成文本或图像等内容，而不只是从固定类别中选一个。完整产品可能包含多个任务，不能只凭产品名字判断它只用了哪一种学习范式。</p>
-<p class="source">［Intro 课件，PDF 第 22 页；输入输出拆解为教学补充］</p>
+
 </section>
 </section>
 
@@ -145,20 +145,20 @@
 <section>
 <h3 id="ml-features">Feature Extraction（特征提取）与 Model Training（模型训练）</h3>
 <div class="importance"><span class="rating">重要性：★★★★★ · 5/5 核心基础</span><span>理由：这是把原始数据变成算法可使用输入并得到预测规则的主流程。</span></div>
-<p>原始图片、声音或文档并不总能直接传给任何学习算法。<strong>Feature Extraction（特征提取）</strong>先把每个样本写成具有一致含义的数值描述。数字图像可以展平为像素向量，也可以采用其他事先定义的表示；采用哪种表示会影响模型容易学到哪些差异。</p><p>课堂特别区分固定处理与可学习处理：把像素重排，或把已有的花朵测量属性拼成向量，可以不学习新参数；若用自监督任务先训练一个特征提取网络，这个模块本身也要训练。不能把所有特征提取都当成固定操作。［课堂转录 B，00:00–01:43］</p>
+<p>原始图片、声音或文档并不总能直接传给任何学习算法。<strong>Feature Extraction（特征提取）</strong>先把每个样本写成具有一致含义的数值描述。数字图像可以展平为像素向量，也可以采用其他事先定义的表示；采用哪种表示会影响模型容易学到哪些差异。</p><p>课堂特别区分固定处理与可学习处理：把像素重排，或把已有的花朵测量属性拼成向量，可以不学习新参数；若用自监督任务先训练一个特征提取网络，这个模块本身也要训练。不能把所有特征提取都当成固定操作。</p>
 <p><strong>Model（模型）</strong>是用于计算输出的规则；<strong>Training（训练）</strong>是根据训练数据确定规则中可调整数值的过程。对于课件的分类示意图，训练得到一条把不同类别分开的边界。这个二维图用于解释“分开样本”的意义，不表示真实数字只有两个输入维度。</p>
 <p><strong>Prediction（预测）</strong>是将输入交给已经得到的模型并计算输出。训练与预测的目标不同：训练改变模型，预测使用模型。准备数据时还要保持样本顺序与标签对应，否则就相当于拿一张“3”的图像搭配“8”的答案学习。</p>
-<figure><a href="../../assets/notes/01/figure-05.png" title="查看原尺寸配图" class="image-link"><img src="../../assets/notes/01/figure-05.png" alt="训练数据经过特征提取和训练，验证数据用于预测和误差计算的课件流程图" decoding="async" loading="lazy"></a><figcaption>原图：Intro 课件第 23 页。按左到右读：Training Data（训练数据）经特征提取成为向量，训练模块得到分类器；Validation Data（验证数据）交给模型预测，然后计算 Error（错误率）。上方的 C=10 是示意性的超参数设定，21% 是该图的评价结果，均不是本笔记运行的实验。</figcaption></figure>
-<p class="source">［Intro 课件，PDF 第 23 页；样本标签对应与表示一致性为教学补充］</p>
+<figure><a href="../../assets/notes/01/figure-05.png" title="查看原尺寸配图" class="image-link"><img src="../../assets/notes/01/figure-05.png" alt="训练数据经过特征提取和训练，验证数据用于预测和误差计算的课件流程图" decoding="async" loading="lazy"></a><figcaption>按左到右读：Training Data（训练数据）经特征提取成为向量，训练模块得到分类器；Validation Data（验证数据）交给模型预测，然后计算 Error（错误率）。上方的 C=10 是示意性的超参数设定，21% 是该图的评价结果，均不是本笔记运行的实验。</figcaption></figure>
+
 </section>
 
 <section>
 <h3 id="ml-parameters">Parameters and Hyperparameters（参数与超参数）</h3>
 <div class="importance"><span class="rating">重要性：★★★★★ · 5/5 核心基础</span><span>理由：它决定哪些数值由训练拟合、哪些选择需要独立验证，是理解模型选择的关键。</span></div>
-<p><strong>Parameter（参数）</strong>是模型通过训练确定的数值，例如决定分界线位置的系数。<strong>Hyperparameter（超参数）</strong>是用于设定模型或训练方式的选择，例如课件图中的 C。给定一个 C，训练算法还需要在训练数据上确定模型参数；改变 C 后，通常要重新训练得到另一套参数。</p><p>课堂的网络例子更具体：网络有多少层、每层多宽、权重矩阵形状多大，属于本次模型设计的超参数；矩阵里每一个权重的具体数值则由训练更新，是参数。判断依据是它在本次训练中如何获得，而不是它能否改变。［课堂转录 B，01:47–02:19］</p>
+<p><strong>Parameter（参数）</strong>是模型通过训练确定的数值，例如决定分界线位置的系数。<strong>Hyperparameter（超参数）</strong>是用于设定模型或训练方式的选择，例如课件图中的 C。给定一个 C，训练算法还需要在训练数据上确定模型参数；改变 C 后，通常要重新训练得到另一套参数。</p><p>课堂的网络例子更具体：网络有多少层、每层多宽、权重矩阵形状多大，属于本次模型设计的超参数；矩阵里每一个权重的具体数值则由训练更新，是参数。判断依据是它在本次训练中如何获得，而不是它能否改变。</p>
 <p class="example worked-example"><strong>教学示例。</strong>把模型想成一条需要放到平面上的线：训练决定线的位置和方向；超参数则可能控制训练允许多大程度地容忍某些错误。这里只帮助区分两类数值的角色。课件尚未定义 C 属于哪个算法，不能现在就给 C 写出特定损失公式，或断言 C 越大模型一定越好。</p>
 <p>一个常见混淆是：模型参数由训练数据拟合，超参数通过比较候选方案的验证结果选择；两者都可能影响最终模型，却是在流程中的不同位置作决定。</p>
-<p class="source">［Intro 课件，PDF 第 23–25 页；参数/超参数的角色展开为教学补充］</p>
+
 </section>
 
 <section>
@@ -167,8 +167,8 @@
 <p><strong>Validation data（验证数据）</strong>用于在候选方案之间做选择。课件展示 C=0.1、1、10 三种设置；每种设置在相同训练资料上训练，再对验证数据预测并计算误差。流程图分别给出 25%、10%、21%，因此按“验证错误率最低”的标准选中 C=1 所对应的候选模型。</p>
 <div class="table-wrap"><table><thead><tr><th>候选超参数</th><th>验证错误率（课件示意）</th><th>如何解释</th></tr></thead><tbody><tr><td>C=0.1</td><td>25%</td><td>当前比较中错误率最高</td></tr><tr><td>C=1</td><td>10%</td><td>按本次验证标准选中</td></tr><tr><td>C=10</td><td>21%</td><td>大于 C=1 对应误差；C 不是越大越好</td></tr></tbody></table></div>
 <p>这个例子的关键不是记住“C=1”，而是理解<strong>先训练，再在验证资料上比较</strong>。换了数据、特征或算法，这些数值就可能变化。“最低验证误差”是选择依据，不是对任何未来数据都最佳的数学保证。</p>
-<figure><a href="../../assets/notes/01/figure-06.png" title="查看原尺寸配图" class="image-link"><img src="../../assets/notes/01/figure-06.png" alt="三种超参数训练出的模型用验证误差比较并选择10%的模型" decoding="async" loading="lazy"></a><figcaption>原图：Intro 课件第 24 页。追踪三条候选路径到右侧误差，再看绿色勾选。候选模型都经历完整训练，验证集承担选择依据的角色。图中误差只用于说明方法。</figcaption></figure>
-<p class="source">［Intro 课件，PDF 第 24 页］</p>
+<figure><a href="../../assets/notes/01/figure-06.png" title="查看原尺寸配图" class="image-link"><img src="../../assets/notes/01/figure-06.png" alt="三种超参数训练出的模型用验证误差比较并选择10%的模型" decoding="async" loading="lazy"></a><figcaption>追踪三条候选路径到右侧误差，再看绿色勾选。候选模型都经历完整训练，验证集承担选择依据的角色。图中误差只用于说明方法。</figcaption></figure>
+
 </section>
 
 <section>
@@ -178,18 +178,18 @@
 <p class="example worked-example"><strong>教学示例。</strong>训练集有 1000 个样本，每批 100 个，且每批更新一次、没有丢弃样本，则一轮含 10 批、10 次更新；5 个 Epoch 表示这些训练数据被完整遍历 5 次，共 50 次更新。数字仅用于说明计数关系，课堂没有规定这个批次大小。</p>
 <p>课堂讨论每隔一段训练在验证数据上检查模型：表现可能先改善，之后不再改善或变差，因此可以保留验证表现较好的模型状态，再用于测试。<strong>Early stopping（早停）</strong>是与这种思路相关的常用名称，这个英文名称为教学补充。不能把任意一次分数波动都当成过拟合证明；可靠做法需要考虑评价噪声和具体停止规则，而本周并未指定等待轮数等细节。</p>
 <p>所以模型选择不仅能比较 C，还能比较网络大小、层数或训练轮数。无论选什么，都应保持测试数据不参与这些选择；否则最终测试分数就不再对应一次独立检查。</p>
-<p class="source">［课堂转录 B，02:20–05:35、06:12–07:02；Batch 算例与 Early stopping 名称为教学补充］</p>
+
 </section>
 <section>
 <h3 id="ml-test">Training, Validation and Test（训练、验证与测试）：三种数据角色</h3>
 <div class="importance"><span class="rating">重要性：★★★★★ · 5/5 核心基础</span><span>理由：混淆这三种角色会直接破坏最终表现的可信度。</span></div>
-<p><strong>Training data（训练数据）</strong>用于拟合模型参数；验证数据用于比较超参数或其他候选方案；<strong>Test data（测试数据）</strong>用于对已经选定的方案作最终评价。可以把它们理解为“练习时学习”“准备时选方案”“定案后检查”的三个环节，但真实的数据划分还需要符合任务结构。</p><p>课堂用“从不同人和地区写出的所有数字构成的总体中抽样”建立直觉：如果训练、验证和测试都反映同一类来源，新样本评价才更有希望反映所学规律能否推广。它不是现实数据必然同分布的保证。数据的标签也可能错误、缺失或只能提供较粗的监督，这些条件都影响能从经验得出什么。［课堂转录 A，29:43–31:33、48:55–49:46］</p>
-<h4>Data Leakage（数据泄漏）：评价信息参与了模型选择</h4><div class="importance"><span class="rating">重要性：★★★★★ · 5/5 核心基础</span><span>理由：泄漏会让最终成绩失去独立评价的含义，直接影响结论是否可信。</span></div><p class="note callout"><strong>Data leakage（数据泄漏）。</strong>如果测试集的答案通过任何途径影响了模型或超参数选择，测试就失去了原本独立评价的作用。例如看了测试分数再反复调整 C，这批数据实际上承担了验证角色；同一张图片的重复副本分别出现在训练和测试中，也会让模型似乎在“新样本”上表现很好。课堂明确解释了测试数据不可参与选择；数据泄漏这个名称与重复图片的例子为教学补充。［课堂转录 B，02:20–05:35］</p>
+<p><strong>Training data（训练数据）</strong>用于拟合模型参数；验证数据用于比较超参数或其他候选方案；<strong>Test data（测试数据）</strong>用于对已经选定的方案作最终评价。可以把它们理解为“练习时学习”“准备时选方案”“定案后检查”的三个环节，但真实的数据划分还需要符合任务结构。</p><p>课堂用“从不同人和地区写出的所有数字构成的总体中抽样”建立直觉：如果训练、验证和测试都反映同一类来源，新样本评价才更有希望反映所学规律能否推广。它不是现实数据必然同分布的保证。数据的标签也可能错误、缺失或只能提供较粗的监督，这些条件都影响能从经验得出什么。</p>
+<h4>Data Leakage（数据泄漏）：评价信息参与了模型选择</h4><div class="importance"><span class="rating">重要性：★★★★★ · 5/5 核心基础</span><span>理由：泄漏会让最终成绩失去独立评价的含义，直接影响结论是否可信。</span></div><p class="note callout"><strong>Data leakage（数据泄漏）。</strong>如果测试集的答案通过任何途径影响了模型或超参数选择，测试就失去了原本独立评价的作用。例如看了测试分数再反复调整 C，这批数据实际上承担了验证角色；同一张图片的重复副本分别出现在训练和测试中，也会让模型似乎在“新样本”上表现很好。课堂明确解释了测试数据不可参与选择；数据泄漏这个名称与重复图片的例子为教学补充。</p>
 <p class="example worked-example"><strong>教学示例。</strong>有 1000 个独立样本，可以先划出 600 个训练、200 个验证、200 个测试。用前 600 个分别训练三个候选，按验证集选择一个，再报告测试集结果。如果选中模型在 200 个测试样本中错 24 个，则测试错误率为 24 ÷ 200 = 12%。这里的 60/20/20 仅是说明角色的例子，不是课件规定的比例，也不是所有数据都适用的划分方法。</p>
 <div class="worked-example" data-novice-bridge="ml-test"><p class="callout-title">Split by writer（按书写者划分）</p><p>教学补充｜同一个人写出的不同数字也可能互相透露笔迹。若目的是真正识别没见过的书写者，先按人分组，再把整组样本分到训练、验证或测试，而不是独立打散图片。比如甲有 4 张、乙有 3 张、丙有 3 张，三人分别进入训练、验证和测试，实际比例就是 4∶3∶3。样本少时可先满足身份隔离，再考虑比例；这不是通用的比例推荐。</p></div>
 <p class="memory-cue">记忆线索 · 评价要对准你打算推广到的「新对象」。</p>
 <div class="checkpoint"><p>理解检查 · 任务只要求识别同三人在下周书写的数字，怎样划分更贴近用法？</p><details class="answer"><summary>查看解析</summary><p>按时间留出下周，且不使用下周图像选择模型；这个任务不是预测新书写者。同一人的旧笔迹出现在训练集可以合理，但复制样本仍不可跨集合。</p></details></div>
-<p class="source">［Intro 课件，PDF 第 23–25 页；数据泄漏概念与 1000 样本例子为教学补充］</p>
+
 </section>
 
 <section>
@@ -197,8 +197,8 @@
 <div class="importance"><span class="rating">重要性：★★★★☆ · 4/5 重要方法</span><span>理由：区分模型开发与实际使用，才能理解训练成本和部署时的数据流。</span></div>
 <p><strong>Inference（推断）</strong>是模型确定后，对新输入计算输出。课件把它写作 Testing (Inference) Stage，强调训练阶段需要迭代和比较多种超参数，通常更慢；推断阶段使用已经估计好的模型，通常更快。“通常”不代表任何模型的推断都便宜，也不代表推断时可以省略训练所依赖的特征处理。</p>
 <p>还要区分“推断”和“计算测试分数”：推断只要有输入就能输出预测；计算错误率则还要有正确标签。如果给模型一张未知数字，它可以先输出“3”，但在知道正确答案前，我们并不知道这次预测是否正确。</p>
-<figure><a href="../../assets/notes/01/figure-07.png" title="查看原尺寸配图" class="image-link"><img src="../../assets/notes/01/figure-07.png" alt="训练与推断阶段的课件分区图" decoding="async" loading="lazy"></a><figcaption>原图：Intro 课件第 25 页。左框包含训练和验证选择，右框把最终模型用于新数据。右侧简化了特征提取步骤；实际使用时仍须让输入表示与训练时一致。</figcaption></figure>
-<p class="source">［Intro 课件，PDF 第 25 页；推断与评价及输入一致性辨析为教学补充］</p>
+<figure><a href="../../assets/notes/01/figure-07.png" title="查看原尺寸配图" class="image-link"><img src="../../assets/notes/01/figure-07.png" alt="训练与推断阶段的课件分区图" decoding="async" loading="lazy"></a><figcaption>左框包含训练和验证选择，右框把最终模型用于新数据。右侧简化了特征提取步骤；实际使用时仍须让输入表示与训练时一致。</figcaption></figure>
+
 </section>
 
 <section>
@@ -207,7 +207,7 @@
 <p><strong>Linear algebra（线性代数）</strong>让我们用向量和矩阵同时表达多个特征与样本，后文会具体讲矩阵乘法。课件还提到矩阵逆、特征向量和 SVD；它们是后续按需复习的工具，本周并未展开完整推导。</p>
 <p><strong>Probability and statistics（概率与统计）</strong>让我们描述可能结果及其不确定性；本周材料后半部分具体介绍随机变量、概率分布、联合和条件概率。期望在 Intro 中作为工具预告列出；贝叶斯定理会在本周的概率部分推导，但后续概率分类器尚未完整展开。</p>
 <p><strong>Optimization（优化）</strong>研究如何调整可选数值以改善目标，比如降低训练损失。知道库里有算法只是起点：仍需判断输入形状是否正确、模型实际优化什么、结果能否推广。Python 提供程序组织方式，NumPy 提供数组运算，Matplotlib 用图帮助检查数据和结果；scikit-learn 用于常见机器学习方法，PyTorch/Keras 用于深度学习。工具对应的是工作分工，不能代替问题定义。</p>
-<p class="source">［Intro 课件，PDF 第 6、26 页；工具间连接为教学补充］</p>
+
 </section>
 <aside class="check checkpoint"><h4>理解检查：模型已经在训练集上达到 100% 准确率，还要验证吗？</h4><p><strong>答案与理由：</strong>需要。训练准确率说明模型对见过的数据表现好；验证数据帮助选择对新数据更有效的方案。最终选择完成后还需要独立测试。如果为了提高测试分数反复调参，就已经把测试用于选择，原来的测试结论不再是同样独立的检查。</p></aside>
 </section>
@@ -215,7 +215,7 @@
 
 <section class="part">
 <h2 id="py-tutorial">Python Tutorial（Python 入门）：从一行代码到数据表</h2>
-<p class="lead">这一部分解决后续机器学习实验的“表达问题”：怎样把数据存进程序、按条件处理、封装重复操作，并从文件读入数据。学习顺序是基本对象与容器 → 条件和循环 → 函数与类 → 文件与表格。例子以 Python 3 为准；原课件中的旧版写法会在相邻位置说明。</p>
+<p class="lead">用 Python 3 表示数据并处理重复任务。先用对象和容器保存数据，再用条件、循环、函数和类组织代码，最后读写文件和表格。</p>
 
 <section>
 <h3 id="py-purpose">Python ecosystem（Python 生态）：为何用它做机器学习</h3>
@@ -224,8 +224,8 @@
 <p>Python 支持 Imperative programming（命令式编程，逐步改变程序状态）、Object-oriented programming（面向对象编程，把状态和行为放在对象中）及 Functional programming（函数式编程，把计算组织为函数组合）。本周主要使用前两种，并通过函数把重复计算集中起来。Dynamic typing（动态类型）让变量不必预先声明类型；Automatic memory management（自动内存管理）减少手工分配、释放内存的工作。它们降低操作负担，却不消除类型错误或资源管理问题。</p>
 <p>课件列出的工具可以按任务理解：NumPy、SciPy 提供科学计算，IPython 提供交互式运行环境；pandas 处理表格，matplotlib 绘图，scikit-learn 提供机器学习工具，Keras、TensorFlow、PyTorch 面向深度学习。Django 是网页开发框架，课件用 Model-view-controller（模型—视图—控制器）的分工介绍其结构，并列出模板、网页服务和 Object-relational mapper（对象关系映射器，把程序对象与数据库记录联系起来）。这些是应用背景，本周不要求会使用所有库。</p>
 <p>性能也要分清层次：Python 逐项执行大量普通代码时可能比编译后的 C 代码慢，但 Python 可以调用已经编译好的数值库。因此“用 Python 编写程序”不等于“每一步计算都由 Python 逐元素解释执行”。课件提到 Boost C++ 接口、Cython 与 PyPy，都是改善执行或连接底层代码的方向。</p>
-<p class="note callout"><strong>外部核查：</strong>课件把 Cython、PyPy 与“需要声明变量类型”连在一起，这个概括不准确。Cython 可以编译普通 Python 代码，增加 C 类型声明有助于特定代码的优化；PyPy 使用 Just-in-time compilation（即时编译），不要求使用者把普通 Python 变量全部声明类型。速度提升取决于工作负载，不能当成保证。参见 <a href="https://docs.cython.org/en/latest/src/tutorial/cython_tutorial.html">Cython 官方教程</a>、<a href="https://pypy.org/features.html">PyPy 官方特性说明</a>。课件的“1–2 天学会”也只宜理解为入门鼓励，不是学习时长标准。</p>
-<p class="source">［Python 课件，PDF 第 1–2 页］</p>
+<p class="note callout"><strong>Cython 与 PyPy：</strong>Cython 可以编译普通 Python 代码，增加 C 类型声明有助于特定代码的优化；PyPy 使用 Just-in-time compilation（即时编译），不要求使用者把普通 Python 变量全部声明类型。速度提升取决于工作负载，不能当成保证。课件的“1–2 天学会”也只宜理解为入门鼓励，不是学习时长标准。</p>
+
 </section>
 
 <section>
@@ -241,8 +241,8 @@ print(sys.executable)</code></pre>
 <p>课件还涉及 SVG 不显示时的 <code>Trust Notebook</code> 操作、把笔记本转换成网页或幻灯片、以及 RISE 演示插件。信任状态用于管理来自笔记本输出的活动内容；应确认文件来源后再信任，具体菜单随 Jupyter 版本变化。现代 nbconvert 的显式转换命令如下：</p>
 <pre><code>jupyter nbconvert --to html file.ipynb
 jupyter nbconvert --to slides file.ipynb --post serve</code></pre>
-<p class="note callout"><strong>版本说明：</strong>课件省略 <code>--to html</code> 的 HTML 转换命令是旧行为；nbconvert 6.0 起要求显式指定输出类型，见 <a href="https://nbconvert.readthedocs.io/en/latest/usage.html">nbconvert 官方用法</a>。课件有关 Mac 非英文 Locale（区域设置）引起 matplotlib 错误的终端设置建议，以及“系统内置 Python”“在命令前加 <code>/anaconda3/bin/</code>”的提示，均依赖当时环境。没有相同报错时不必调整区域设置，也不要照搬安装路径；本次未复现这些历史环境问题。</p>
-<p class="source">［Python 课件，PDF 第 2–4 页；解释器核对与内核状态为理解补充］</p>
+<p class="note callout"><strong>版本说明：</strong>课件省略 <code>--to html</code> 的 HTML 转换命令是旧行为；nbconvert 6.0 起要求显式指定输出类型，见 。课件有关 Mac 非英文 Locale（区域设置）引起 matplotlib 错误的终端设置建议，以及“系统内置 Python”“在命令前加 <code>/anaconda3/bin/</code>”的提示，均依赖当时环境。没有相同报错时不必调整区域设置，也不要照搬安装路径；本次未复现这些历史环境问题。</p>
+
 </section>
 
 <section>
@@ -266,7 +266,7 @@ y = [1, 2,
      3, 4]</code></pre>
 <p>这里 <code>x</code> 是 <code>6</code>，<code>y</code> 是含四个元素的列表。Identifier（标识符）是变量、函数、类等使用的名字。常规英文名字由字母、数字、下划线构成，不能以数字开头，也不能占用语言关键字。课件展示 <code>ClassName</code>、<code>varName</code> 等命名习惯；它们是约定而非语法要求，Python 标识符规则也不与 C 完全相同。</p>
 <p><strong>Variable（变量）</strong>可以理解为指向某个对象的名字：<code>a = 1</code> 先求出右侧对象，再把名字 <code>a</code> 绑定过去。不必先声明 <code>a</code> 的类型，但必须先赋值再读取，否则会发生未定义名字的异常。对象有类型，名字可在之后绑定到不同类型的对象。课件提到 Reference counting（引用计数）解释内存回收；它是 CPython 使用的机制之一，并非所有 Python 实现都采用同一回收机制，也不保证资源立刻释放。</p>
-<p class="source">［Python 课件，PDF 第 5–6 页；标识符边界与对象绑定为理解补充］</p>
+
 </section>
 
 <section>
@@ -281,7 +281,7 @@ y = [1, 2,
 it keeps the newline."""
 r'raw string\no escape chars'</code></pre>
 <p>相邻的两个字面量自动拼接成 <code>"concatenate two string literals"</code>；这条规则针对源码里的相邻字面量，两个已经命名的字符串要用后面介绍的 <code>+</code> 等方式拼接。课件把原始字符串显示为 <code>'raw string\\no escape chars'</code>，其中双反斜杠是对象的表示方式，实际文本相应位置仍只有一个反斜杠。判断文本真正怎样显示，应比较 <code>print()</code> 的输出，而不要把表示形式的转义再数成内容。</p>
-<p class="source">［Python 课件，PDF 第 6–7 页］</p>
+
 </section>
 
 <section>
@@ -291,8 +291,8 @@ r'raw string\no escape chars'</code></pre>
 <p><strong>Representation error（表示误差）</strong>是在存数时用可表示值近似目标值所产生的差异；<strong>Rounding error（舍入误差）</strong>也可能在运算结果再次落到有限表示集合时出现。直觉上，十进制有限位不能完整写出三分之一，同样地，二进制浮点数也不能精确写出许多常见十进制小数。</p>
 <div class="example worked-example"><p><strong>教学示例，本地实测：</strong></p><pre><code>print(0.1 + 0.2)         # 0.30000000000000004
 print(0.1 + 0.2 == 0.3)  # False</code></pre><p>这不是数学中的十分之一加五分之一不等于十分之三，而是参与运算的机器数已经是近似值，计算与舍入后未恰好等于右边存储的 <code>0.3</code>。将输出格式化成两位小数只能改变显示，不能倒过来证明内部数值精确相等。</p></div>
-<p>这类误差属于数值表示与计算层面；Generalization error（泛化误差）讨论模型面对未见数据的表现，是另一个问题。增加浮点精度不能自动解决泛化问题。上述小数机制可对照 <a href="https://docs.python.org/3/tutorial/floatingpoint.html">Python 官方浮点数教程</a>，该链接是为课堂直觉提供的外部补充。另须区分：Python 的普通 <code>int</code> 并非固定八位整数，不能把课堂的固定位宽示意直接套到所有 Python 整数上。</p>
-<p class="source">［课堂转录 A，46:43–49:46；Python 课件，PDF 第 6 页；小数示例与 Python 类型边界为教学补充］</p>
+<p>这类误差属于数值表示与计算层面；Generalization error（泛化误差）讨论模型面对未见数据的表现，是另一个问题。增加浮点精度不能自动解决泛化问题。上述小数机制可对照 ，该链接是为课堂直觉提供的外部补充。另须区分：Python 的普通 <code>int</code> 并非固定八位整数，不能把课堂的固定位宽示意直接套到所有 Python 整数上。</p>
+
 </section>
 
 <section>
@@ -316,7 +316,7 @@ print(list(b))  # [2, 5, 8, 11]</code></pre>
 <tr><td><code>a.sort()</code></td><td><code>[0, 2, 3, 4, 42]</code></td><td>原地排序</td></tr>
 </tbody></table></div></div>
 <p class="note callout"><strong>理解补充：</strong><code>append()</code>、<code>reverse()</code> 和 <code>sort()</code> 修改原列表并返回 <code>None</code>，所以不要用 <code>a = a.sort()</code> 期待得到排好序的列表；<code>pop()</code> 则返回被移除的元素。列表能混合类型，不表示这些元素一定能相互排序；例如普通整数与字符串不能默认按大小比较。</p>
-<p class="source">［Python 课件，PDF 第 7–8 页；代表性列表状态已在 Python 3.12 实测］</p>
+
 </section>
 
 <section>
@@ -334,7 +334,7 @@ print(list(b))  # [2, 5, 8, 11]</code></pre>
 <p>这些序列还有共同的长度、拼接、重复操作：<code>len("hello")</code> 是 <code>5</code>；<code>"he" + "llo"</code> 得到 <code>'hello'</code>；<code>"hello" * 3</code> 得到 <code>'hellohellohello'</code>。同样，列表的 <code>+</code> 拼接两个列表，<code>*</code> 重复元素序列，<strong>并不做数值上的逐元素加法或乘法</strong>。</p>
 <p>Tuple packing and unpacking（元组打包与解包）让一组值整体传递后再拆开：<code>point = (1, 2, 3)</code> 后执行 <code>x, y, z = point</code>，就依次得到 <code>x=1</code>、<code>y=2</code>、<code>z=3</code>。本例左右数量要匹配，顺序也要一致。</p>
 <p class="note callout"><strong>理解补充：</strong>元组“不可变”约束的是其中各个位置绑定的对象；若它装着一个可修改的列表，这个列表内部仍能改变。例如 <code>t = ([1],)</code> 后执行 <code>t[0].append(2)</code>，会得到 <code>([1, 2],)</code>。另外，单个索引越界会报错，普通切片越过边界则会按序列可用范围截取。</p>
-<p class="source">［Python 课件，PDF 第 8–9、12 页；不可变容器边界为本地实测的教学补充］</p>
+
 </section>
 
 <section>
@@ -355,7 +355,7 @@ print(list(b))  # [2, 5, 8, 11]</code></pre>
 <pre><code>"{:d} and {:f} and {:0.2f}".format(False, 3, 1.234)
 # '0 and 3.000000 and 1.23'</code></pre>
 <p><code>d</code> 按十进制整数显示；此处 <code>False</code> 可按整数值 <code>0</code> 显示。<code>f</code> 默认显示六位小数，所以整数 <code>3</code> 显示为 <code>3.000000</code>；<code>.2f</code> 指定两位小数，故 <code>1.234</code> 显示为 <code>1.23</code>。格式化改变展示文本，不改变原数值。课件中同一单元的多个方法调用只有最后一个自动显示，前面各结果由注释给出。</p>
-<p class="source">［Python 课件，PDF 第 9–10 页］</p>
+
 </section>
 
 <section>
@@ -371,7 +371,7 @@ print('name' in mydict)     # True</code></pre>
 <p>这里 <code>mydict[42]</code> 使用的 <code>42</code> 是键，不是“第 43 项”。<code>in</code> 检查的也是键，不会自动检查所有值。若读一个不存在的键会产生 <code>KeyError</code>；先检查存在性有助于区分“没有这个字段”和“字段值是什么”。</p>
 <p><code>mydict.keys()</code> 给出所有键，<code>values()</code> 给出所有值，<code>items()</code> 给出形如 <code>(key, value)</code> 的配对。接着上例，它们对应 <code>['name', 42, ('hello', 'world')]</code>、<code>['jon', 'sales', 6734]</code>，以及三个键值元组。需要按位置访问时可以用 <code>list(mydict.keys())</code> 转为列表。</p>
 <p class="note callout"><strong>准确性补充：</strong>课件称这些返回值是“iterator”。Python 3 中更准确地说它们是 Dictionary view（字典视图）：可以遍历，而且会反映底层字典后续变化；它们不是可直接索引的列表，也不是与 <code>zip()</code> 完全相同的一次性迭代器。字典键要求 Hashable（可哈希，即能提供用于查找且在使用期间保持一致的哈希与相等语义）；普通列表不能当键。元组也并非无条件可当键：包含列表的元组就不行。</p>
-<p class="source">［Python 课件，PDF 第 10–11 页；视图行为已本地实测，Python 3 变更参见 <a href="https://docs.python.org/3/whatsnew/3.0.html#views-and-iterators-instead-of-lists">Python 官方说明</a>］</p>
+
 </section>
 
 <section>
@@ -391,9 +391,9 @@ y.append(4)
 print(x)       # [1, 2, 3, 4]
 print(z)       # [1, 2, 3]</code></pre>
 <p>最初 <code>x</code>、<code>y</code> 指向同一个列表；<code>x[:]</code> 建立一个新的外层列表。新列表与原列表内容相等，但对象不同。通过 <code>y</code> 修改共享列表，<code>x</code> 也看见改变，而 <code>z</code> 的外层列表未变。课件的“same variable?”注释应理解为“引用同一对象”，不能理解成变量名称相同。</p>
-<figure><svg viewbox="0 0 620 170" role="img" aria-label="教学示意图：x 和 y 的箭头指向同一个列表，z 指向独立但内容相同的列表" style="width:100%;max-width:620px;height:auto"><defs><marker id="py-arrow" markerwidth="8" markerheight="8" refx="7" refy="4" orient="auto"><path d="M0,0 L8,4 L0,8" fill="#367d89"></path></marker></defs><rect x="165" y="24" width="200" height="55" rx="10" fill="#e7f3f3" stroke="#367d89"></rect><rect x="165" y="105" width="200" height="45" rx="10" fill="#f2eee5" stroke="#97743b"></rect><g font-size="18" fill="#20313b" font-family="sans-serif"><text x="40" y="36">x</text><text x="40" y="80">y</text><text x="40" y="135">z</text><text x="190" y="59">[1, 2, 3]</text><text x="190" y="133">[1, 2, 3]</text><text x="395" y="58">同一个对象</text><text x="395" y="135">新的外层列表</text></g><g stroke="#367d89" stroke-width="2" marker-end="url(#py-arrow)"><path d="M62 30 L160 43"></path><path d="M62 75 L160 62"></path><path d="M62 129 L160 129"></path></g></svg><figcaption>教学示意图，依据课件第 12 页自绘。先看两个箭头是否落到同一个框，再比较框里的值；这是 <code>is</code> 与 <code>==</code> 所回答的不同问题。图中为执行 <code>append</code> 之前的状态。</figcaption></figure>
+<figure><svg viewbox="0 0 620 170" role="img" aria-label="教学示意图：x 和 y 的箭头指向同一个列表，z 指向独立但内容相同的列表" style="width:100%;max-width:620px;height:auto"><defs><marker id="py-arrow" markerwidth="8" markerheight="8" refx="7" refy="4" orient="auto"><path d="M0,0 L8,4 L0,8" fill="#367d89"></path></marker></defs><rect x="165" y="24" width="200" height="55" rx="10" fill="#e7f3f3" stroke="#367d89"></rect><rect x="165" y="105" width="200" height="45" rx="10" fill="#f2eee5" stroke="#97743b"></rect><g font-size="18" fill="#20313b" font-family="sans-serif"><text x="40" y="36">x</text><text x="40" y="80">y</text><text x="40" y="135">z</text><text x="190" y="59">[1, 2, 3]</text><text x="190" y="133">[1, 2, 3]</text><text x="395" y="58">同一个对象</text><text x="395" y="135">新的外层列表</text></g><g stroke="#367d89" stroke-width="2" marker-end="url(#py-arrow)"><path d="M62 30 L160 43"></path><path d="M62 75 L160 62"></path><path d="M62 129 L160 129"></path></g></svg><figcaption>先看两个箭头是否落到同一个框，再比较框里的值；这是 <code>is</code> 与 <code>==</code> 所回答的不同问题。图中为执行 <code>append</code> 之前的状态。</figcaption></figure>
 <p class="note callout"><strong>理解补充：</strong>列表切片是 Shallow copy（浅复制），只复制外层容器；内部若还有列表，内层对象仍可能共享。课件示例内部都是整数，所以简单修改外层列表已足够展示独立性。比较数字或文本的值通常应使用 <code>==</code>。</p>
-<p class="source">［Python 课件，PDF 第 11–12 页；负数整除、相等与共享行为已本地实测］</p>
+
 </section>
 
 <section>
@@ -406,7 +406,7 @@ print(sA - sB)  # {1, 2}
 print(sA | sB)  # {1, 2, 4, 5, 6, 7}
 print(sA &amp; sB)  # {4, 5}</code></pre>
 <p><strong>Set difference（差集）</strong>保留属于 A 但不属于 B 的元素，所以 <code>4</code>、<code>5</code> 被去掉。<strong>Union（并集）</strong>只要在任一集合中出现就保留，重复成员只记一次。<strong>Intersection（交集）</strong>要求同时属于两边，故结果只有 <code>4</code>、<code>5</code>。空集合应写 <code>set()</code>，因为 <code>{}</code> 表示空字典。</p>
-<p class="source">［Python 课件，PDF 第 12–13 页；顺序与空集合为理解补充］</p>
+
 </section>
 
 <section>
@@ -431,7 +431,7 @@ else:
     print("baz")</code></pre>
 <p>当 <code>x=1</code>，外层条件已经失败，内部不会运行；当 <code>x=2</code>，两层条件都成立；当 <code>x=3</code>，先进入外层，再进入内层的 <code>else</code>。简单条件可以压成一行，如 <code>if x == 1: print("blah")</code>，但多层结构保留换行更容易追踪。</p>
 <p>判断也可以直接检查成员：<code>if 'name' in mydict:</code> 检查字典里是否有该键；<code>if 'str' in 'this is a long string':</code> 检查子串是否出现。本例中 <code>string</code> 的开头含有 <code>str</code>，所以条件成立。</p>
-<p class="source">［Python 课件，PDF 第 13–14 页］</p>
+
 </section>
 
 <section>
@@ -471,7 +471,7 @@ print(x)  # 10</code></pre>
         break
 else:
     print("none found")</code></pre><p>在 <code>i=6</code> 时输出 <code>found 6</code> 并退出，所以不输出 <code>none found</code>。如果改为 <code>[0, 1, 4]</code>，列表正常耗尽，才进入 <code>else</code>。这让“找到了而停止”和“全部查完仍未找到”自然分开。</p></div>
-<p class="source">［Python 课件，PDF 第 14–16 页；不等长 zip 与搜索例为教学补充］</p>
+
 </section>
 
 <section>
@@ -485,7 +485,7 @@ myList4 = [4 * item for item in myList]
 <pre><code>[4 * item * 4 for item in myList if item &gt; 2]
 # [64, 80, 80]</code></pre>
 <p>第二例先让 <code>item &gt; 2</code> 筛出 <code>4</code>、<code>5</code>、<code>5</code>，再分别计算 <code>4×4×4=64</code>、<code>4×5×4=80</code>、<code>4×5×4=80</code>。注意原课件这里写的确实是 <code>4 * item * 4</code>，所以总效果是乘十六；不能因为上一例乘四，就把答案误改成 <code>[16, 20, 20]</code>。复杂逻辑若塞进一行难以阅读，普通循环仍然适合。</p>
-<p class="source">［Python 课件，PDF 第 16 页；两种结果已本地核验］</p>
+
 </section>
 
 <section>
@@ -506,7 +506,7 @@ myList4 = [4 * item for item in myList]
 <tr><td><code>sum3(**{'b': 1, 'a': 5, 'c': 2})</code></td><td><code>**</code> 将字典拆成按名字传入的实参</td><td><code>8</code></td></tr>
 </tbody></table></div>
 <p>比如 <code>result = sum3(2, 3, 4)</code> 会先显示 <code>2+3+4=9</code>，再把返回值 <code>9</code> 绑定到 <code>result</code>；这解释了课件为何既有打印行，又有 <code>Out</code>。解包并不是忽略函数约束：列表项数、字典键名仍要与参数匹配，同一个参数也不能重复得到两个值。</p>
-<p class="source">［Python 课件，PDF 第 16–18 页］</p>
+
 </section>
 
 <section>
@@ -534,7 +534,7 @@ print(c.x)       # [0, 1, 2]
 print(MyList.num)  # 1</code></pre>
 <p><code>__init__</code> 在新实例创建后初始化它：<code>self.x = [b]</code> 建立该实例的列表，<code>MyList.num += 1</code> 记录又初始化了一次。接下来两次调用修改同一实例的 <code>x</code>；第一次 <code>appendx</code> 还新建属性 <code>app</code>。这里 <code>num</code> 是 Class variable（类变量），由类持有；<code>x</code>、<code>app</code> 是 Instance variable（实例变量），由具体实例持有。若新建另一个对象，它有另一份 <code>x</code>，而 <code>MyList.num</code> 会继续累计。</p>
 <p class="note callout"><strong>术语校正：</strong>课件把 <code>appendx</code> 注释成“class method”，但从 <code>self</code> 和调用方式看，它是 Instance method（实例方法）。Python 中严格意义的 Class method（类方法）是另一个概念，常用 <code>@classmethod</code> 定义并接收类本身，本课代码没有用它。课件把 <code>__init__</code> 简称构造函数，初学时可理解为初始化步骤，但它不负责完成全部对象创建过程。</p>
-<p class="source">［Python 课件，PDF 第 18 页；示例状态已本地实测］</p>
+
 </section>
 
 <section>
@@ -544,7 +544,7 @@ print(MyList.num)  # 1</code></pre>
 <p>给实例的普通属性赋值则通常创建或更新实例上的值，不直接改类属性。教学示例：若执行 <code>c.num = 99</code>，此后 <code>c.num</code> 读到 <code>99</code>，但 <code>MyList.num</code> 仍为原来的类值。相反，<code>MyList.num += 1</code> 明确修改类。也要区分“属性赋值”和“调用其中对象的方法”：<code>self.x.append(b)</code> 修改 <code>x</code> 所指列表，不是重新绑定 <code>x</code>。</p>
 <p><strong>Non-public naming convention（非公开成员命名约定）</strong>用单下划线如 <code>_variable</code> 表示供内部使用，但外部仍可访问。双前导下划线如 <code>__variable</code> 在类中会触发 Name mangling（名称改写），大致改成 <code>_ClassName__variable</code>，主要避免子类命名冲突；这不是访问权限隔离，也不是秘密保护机制。首尾都有双下划线的 <code>__special__</code> 名字通常保留给语言约定的特殊用途，与“更私有”无关。</p>
 <p class="note callout"><strong>边界：</strong>课件把“通过实例赋值总是产生实例变量”写成绝对规则。该规则适用于本课示例中的普通类与属性；完整 Python 对象模型还允许拦截和定制属性读写，本周无需展开那些高级机制。不要把这条入门简化当成所有类的统一执行细节。</p>
-<p class="source">［Python 课件，PDF 第 6、19 页；普通属性的适用范围为教学补充］</p>
+
 </section>
 
 <section>
@@ -565,16 +565,16 @@ print(MyList.num)  # 1</code></pre>
 <p>初始化时先建立历史列表 <code>allx</code>，再显式调用父类初始化，建立当前列表 <code>x</code> 并更新类计数。子类重写 <code>appendx</code> 后，一次调用先更新 <code>allx</code>，再调用父类方法更新 <code>x</code>。父类的初始化不会因为名字相同就自动替子类完成，代码中的显式调用有实际作用。</p>
 <div class="example worked-example"><p><strong>教学示例：</strong><code>d = MyListAll(0)</code> 后，两个列表都为 <code>[0]</code>；执行 <code>d.appendx(1)</code> 后都为 <code>[0, 1]</code>；再执行 <code>d.popx()</code>，返回 <code>1</code>，<code>d.x</code> 变为 <code>[0]</code>，而 <code>d.allx</code> 保留 <code>[0, 1]</code>。因此它记录“曾经添加过什么”，不是始终复制当前列表。</p></div>
 <p>课件还列出 Multiple inheritance（多重继承）的形式 <code>class ChildClass(Parent1, Parent2):</code>。多个父类可能有同名方法，调用由 Method resolution order（方法解析顺序）决定；<code>super(ChildClass, self).method(args)</code> 沿这个顺序寻找下一实现，在普通实例方法中常可简写为 <code>super().method(args)</code>。它不应被理解为“无条件调用括号里列出的第一个父类”。本周了解复用和查找方向即可，课件未进一步展开复杂继承设计。</p>
-<p class="source">［Python 课件，PDF 第 19 页；历史与当前列表的例子已本地核验］</p>
+
 </section>
 
 <section>
 <h3 id="py-special">Special methods and introspection（特殊方法与对象自省）</h3>
 <div class="importance"><span class="rating">重要性：★★★☆☆ · 3/5 理解支撑</span><span>理由：特殊方法解释对象如何与打印、比较等语言操作连接；自省信息有助于阅读和调试对象。</span></div>
 <p><strong>Special method（特殊方法）</strong>使用语言约定的双下划线名字，允许类定义某些内置操作的行为。课件列出 <code>__str__</code>、<code>__cmp__</code>、<code>__del__</code>：<code>__str__</code> 提供面向读者的字符串表示，<code>print(obj)</code> 会使用它；<code>__del__</code> 与对象终结过程有关，但不应依赖它在某个确定时间释放文件等资源，资源关闭用后文的 <code>with</code> 更明确。</p>
-<p class="note callout"><strong>Python 3 校正：</strong><code>__cmp__</code> 是旧版比较接口，Python 3 不再用它驱动比较；应按需要定义 <code>__eq__</code>（对应 <code>==</code>）、<code>__lt__</code>（对应 <code>&lt;</code>）等 Rich comparison methods（富比较方法）。本地验证显示只定义 <code>__cmp__</code> 的对象使用 <code>&lt;</code> 会产生 <code>TypeError</code>。参见 <a href="https://docs.python.org/3/whatsnew/3.0.html#ordering-comparisons">Python 3 比较变化</a>、<a href="https://docs.python.org/3/reference/datamodel.html#object.__lt__">Python 数据模型</a>。课件中方法体的 <code>...</code> 只是省略具体实现的占位符，不是一份完成的类。</p>
+<p class="note callout"><strong>Python 3 校正：</strong><code>__cmp__</code> 是旧版比较接口，Python 3 不再用它驱动比较；应按需要定义 <code>__eq__</code>（对应 <code>==</code>）、<code>__lt__</code>（对应 <code>&lt;</code>）等 Rich comparison methods（富比较方法）。只定义 <code>__cmp__</code> 的对象使用 <code>&lt;</code> 会产生 <code>TypeError</code>。方法体里的 <code>...</code> 只是省略具体实现的占位符，不是一份完成的类。</p>
 <p><strong>Introspection（自省）</strong>表示程序查看对象自身的信息。对前面已追加两个元素的 <code>c</code>，<code>c.__dict__</code> 是 <code>{'x': [0, 1, 2], 'app': 1}</code>，显示该实例保存的属性；它没有包含类上的 <code>num</code>。<code>c.__doc__</code> 得到类的文档字符串；<code>c.__module__</code> 表示定义类的模块，课件在交互主环境运行，所以显示 <code>__main__</code>。<code>MyList.__name__</code> 是 <code>'MyList'</code>，<code>MyList.__bases__</code> 给出基类元组，本例是 <code>(&lt;class 'object'&gt;,)</code>。这些输出告诉你对象从哪里来、保存了什么，而不是新的训练或计算结果。</p>
-<p class="source">［Python 课件，PDF 第 20 页］</p>
+
 </section>
 
 <section>
@@ -596,7 +596,7 @@ print(contents)</code></pre>
 print(repr(first))  # 'blah\n'
 print(rest)        # ['line1\n', 'line2\n', 'line3\n']</code></pre>
 <p>再次 <code>open()</code> 会从头开始；如果先调用 <code>read()</code> 读到末尾，再继续读取通常得到空内容。课件也展示不使用 <code>with</code> 的形式，此时必须手动 <code>f.close()</code>。较大的文件可以直接 <code>for line in f:</code> 逐行处理，不必一次把全文装入内存。每个 <code>line</code> 往往自带换行，<code>print(line)</code> 又追加换行，所以课件输出行间出现空白；若要保持原行距可以写 <code>print(line, end="")</code>。</p>
-<p class="source">［Python 课件，PDF 第 20–21 页；UTF-8 与读取位置说明为教学补充；文本内容与读取顺序已用内存文件核验］</p>
+
 </section>
 
 <section>
@@ -612,9 +612,9 @@ with open("alist.pickle", "rb") as file:
     mylist2 = pickle.load(file)
 print(mylist2.x)  # [0]</code></pre>
 <p><code>wb</code>、<code>rb</code> 中的 <code>b</code> 表示 Binary mode（二进制模式）。<code>dump(object, file)</code> 保存，<code>load(file)</code> 读取并返回恢复的对象。课件打印 <code>mylist2</code> 时出现类似 <code>&lt;__main__.MyList object at ...&gt;</code> 的默认表示，其中地址随运行改变，不能把那串地址当作固定结果。访问 <code>mylist2.x</code> 才能检查恢复的列表状态。</p>
-<p class="note callout"><strong>外部核查与适用条件：</strong>课件把 pickle 描述成“字符串表示”，这里应准确理解为字节流。并非所有对象都可以直接保存；恢复自定义实例通常仍需要可找到相应的类定义，pickle 不会把完整类源码自动打包进去。<strong>只对可信来源的 pickle 数据调用 <code>load()</code></strong>，因为反序列化可能执行任意代码；这是格式本身的重要使用边界。见 <a href="https://docs.python.org/3/library/pickle.html">Python pickle 官方文档</a>。</p>
-<p class="note callout"><strong>旧版信息：</strong>课件另外提出 <code>cPickle</code> 和“快 1000 倍”。Python 3 已把旧 <code>cPickle</code> 的加速实现纳入 <code>pickle</code> 的使用方式；无需另行按旧教程导入 <code>cPickle</code>，而固定倍率也没有本课基准实验支持。参见 <a href="https://docs.python.org/3/whatsnew/3.0.html#library-changes">Python 3 库变更说明</a>。</p>
-<p class="source">［Python 课件，PDF 第 21–22 页；本地仅序列化并恢复本次生成的可信内存对象］</p>
+<p class="note callout"><strong>外部核查与适用条件：</strong>课件把 pickle 描述成“字符串表示”，这里应准确理解为字节流。并非所有对象都可以直接保存；恢复自定义实例通常仍需要可找到相应的类定义，pickle 不会把完整类源码自动打包进去。<strong>只对可信来源的 pickle 数据调用 <code>load()</code></strong>，因为反序列化可能执行任意代码；这是格式本身的重要使用边界。见 。</p>
+<p class="note callout"><strong>旧版信息：</strong>课件另外提出 <code>cPickle</code> 和“快 1000 倍”。Python 3 已把旧 <code>cPickle</code> 的加速实现纳入 <code>pickle</code> 的使用方式；无需另行按旧教程导入 <code>cPickle</code>，而固定倍率也没有本课基准实验支持。</p>
+
 </section>
 
 <section>
@@ -632,7 +632,7 @@ else:
 finally:
     print("Bye!")</code></pre>
 <p>不存在文件时，输出与课件一致；文件存在且恢复成功时，输出 <code>No exception!</code>、<code>Bye!</code>；如果是其他异常，它不会被错误解释成找不到文件，在执行 <code>finally</code> 后仍继续向外传播。<code>with</code> 保证文件对象退出使用范围时关闭，避免原例在 <code>pickle.load()</code> 失败后跳过 <code>file.close()</code>。上述是正常 Python 异常控制流的说明，不把 <code>finally</code> 理解为进程被强制终止时也必定执行的保证。</p>
-<p class="source">［Python 课件，PDF 第 22 页；二进制模式、限定异常类型与关闭行为为明确标注的校正］</p>
+
 </section>
 
 <section>
@@ -640,7 +640,7 @@ finally:
 <div class="importance"><span class="rating">重要性：★★★★☆ · 4/5 重要方法</span><span>理由：它把前面零散的值与条件组织为表格数据操作，是机器学习数据准备的直接入口。</span></div>
 <p><strong>pandas（表格数据处理库）</strong>用于 Data wrangling（数据整理）与分析。<strong>DataFrame（数据表）</strong>是有行标签和列名的二维表格，可以把每行看成一条记录、每列看成一个字段；不同列不必具有相同类型。课件用 <code>import pandas as pd</code> 为库设置短别名，再通过 <code>pd.read_csv('mycsv.csv')</code> 读入 CSV（逗号分隔值文件）。</p>
 <div class="table-wrap"><table><thead><tr><th>行索引</th><th>Name（姓名）</th><th>Location（所在地）</th><th>Age（年龄）</th></tr></thead><tbody><tr><td>0</td><td>John</td><td>New York</td><td>24</td></tr><tr><td>1</td><td>Anna</td><td>Paris</td><td>13</td></tr><tr><td>2</td><td>Peter</td><td>Berlin</td><td>53</td></tr><tr><td>3</td><td>Linda</td><td>London</td><td>33</td></tr></tbody></table></div>
-<p>这是课件第 23 页展示的全部四行数据。<code>Name</code>、<code>Location</code> 放文本，<code>Age</code> 放数值。最左侧的 <code>0–3</code> 是行索引，区别于三个有名称的数据列。选出一列可写 <code>df['Name']</code>；结果为 Series（带索引的一维数据列），包含四个名字并保留对应行索引。</p>
+<p>表中有四行数据。<code>Name</code>、<code>Location</code> 放文本，<code>Age</code> 放数值。最左侧的 <code>0–3</code> 是行索引，区别于三个有名称的数据列。选出一列可写 <code>df['Name']</code>；结果为 Series（带索引的一维数据列），包含四个名字并保留对应行索引。</p>
 <pre><code>import pandas as pd
 df = pd.read_csv("mycsv.csv")
 names = df['Name']
@@ -654,7 +654,7 @@ average_age = df['Age'].mean()</code></pre>
     'Location': ['New York', 'Paris', 'Berlin', 'London'],
     'Age': [24, 13, 53, 33],
 })</code></pre></div>
-<p class="source">［Python 课件，PDF 第 22–24 页；按课件表格重建的数据在 pandas 2.2.3 中实测］</p>
+
 </section>
 
 <div class="check checkpoint"><p><strong>理解检查：</strong>列表 <code>x = [1, 2]</code> 后执行 <code>y = x</code>，再执行 <code>y.append(3)</code>，<code>x</code> 变成什么？如果要按年龄筛人，为什么先做 <code>df['Age'] &gt; 30</code> 还不算得到了筛选后的表？</p><p><strong>答案与理由：</strong><code>x</code> 变为 <code>[1, 2, 3]</code>，因为两个名字指向同一对象。年龄比较只得到每行是否符合条件的真假值；还需要把这组真假值用于 <code>df[mask]</code>，才能取出完整记录。前者区分对象共享与复制，后者区分判断条件与应用条件。</p></div>
@@ -663,7 +663,7 @@ average_age = df['Age'].mean()</code></pre>
 
 <section class="part">
 <h2 id="np-chapter">NumPy（数值数组）：把一批数据作为整体来计算</h2>
-<p>前面的 Python 基础让我们能操作一个值、一条记录和一个列表。机器学习经常需要同时处理几千条样本、每条样本的许多特征。接下来学习的主线是：先确定数据的形状，再选取需要的部分，最后用数组运算表达数学关系。阅读代码时，始终同时问“数值是什么”和“结果的形状是什么”。课堂也提醒要逐步跟踪 shape、索引位置的含义与数值范围，不能只看程序能否运行。［课堂转录 B，25:28–27:35］本篇统一使用 <code>import numpy as np</code>，因此课件中的 <code>array</code>、<code>arange</code> 等写为 <code>np.array</code>、<code>np.arange</code>，便于看清函数来自哪里。</p>
+<p>前面的 Python 基础让我们能操作一个值、一条记录和一个列表。机器学习经常需要同时处理几千条样本、每条样本的许多特征。接下来学习的主线是：先确定数据的形状，再选取需要的部分，最后用数组运算表达数学关系。阅读代码时，始终同时问“数值是什么”和“结果的形状是什么”。课堂也提醒要逐步跟踪 shape、索引位置的含义与数值范围，不能只看程序能否运行。本篇统一使用 <code>import numpy as np</code>，因此课件中的 <code>array</code>、<code>arange</code> 等写为 <code>np.array</code>、<code>np.arange</code>，便于看清函数来自哪里。</p>
 <section>
 <h3 id="np-array">ndarray（多维数组）与 Shape（形状）</h3>
 <div class="importance"><span class="rating">重要性：★★★★★ · 5/5 核心基础</span><span>理由：索引、广播与矩阵乘法都依赖对数组维数和形状的正确理解。</span></div>
@@ -679,8 +679,8 @@ print(b.shape, b.ndim, b.size, b.dtype)</code></pre>
  [10 11 12 13 14]]
 (3, 5) 2 15 int64</pre>
 <p><strong>Shape（形状）</strong> <code>(3, 5)</code> 表示 3 行、5 列；<strong>Axis（轴）</strong>是数组中一个可变化的索引方向，本例的 axis 0 是行方向，axis 1 是列方向。<code>ndim=2</code> 表示有两个轴，<code>size=15</code> 是总元素数，即 3×5。<code>int64</code> 是课件及本次数值核验中的输出，实际默认整数类型需以环境显示为准。这里的“二维”描述数组轴数，和“每个样本有多少个特征”不是同一个问题：一个装有 100 个样本、每个 20 个特征的数组，形状为 <code>(100,20)</code>，仍是二维数组。</p>
-<p class="note callout">术语校正：课件将 <code>ndarray</code> 写为“aliased to array”。准确地说，<code>np.array(...)</code> 是创建数组的函数，其结果通常是 <code>ndarray</code> 对象，二者并非同一个类名的两个写法。［外部核实：<a href="https://numpy.org/doc/stable/reference/generated/numpy.array.html">NumPy 的 array 文档</a>］</p>
-<p class="source">［NumPy 课件，PDF 第 1–2 页］</p>
+<p class="note callout">区别数组与创建函数：<code>np.array(...)</code> 是创建数组的函数，其结果通常是 <code>ndarray</code> 对象，二者并非同一个类名的两个写法。</p>
+
 </section>
 <section>
 <h3 id="np-creation">Array creation（数组创建）：由数据、形状或数值网格出发</h3>
@@ -692,9 +692,9 @@ print(b.shape, b.ndim, b.size, b.dtype)</code></pre>
 <tr><td><code>np.full((3,4), 8.8)</code></td><td>3×4，每项为 8.8</td><td>指定任意固定初值</td></tr>
 <tr><td><code>np.empty((2,3))</code></td><td>2×3，数值尚未初始化</td><td>后续确定会写入每一个位置时才使用</td></tr>
 </tbody></table></div>
-<p class="note callout">课件把 <code>empty</code> 的内容称为“random”。这里应理解为<strong>未初始化、不可依赖的旧内存内容</strong>，不是从某个概率分布抽出的随机样本；课件中恰好出现先前数组的值，也不是可保证的输出。读取前必须先赋值。［外部核实：<a href="https://numpy.org/doc/stable/reference/generated/numpy.empty.html">NumPy 的 empty 文档</a>］</p>
+<p class="note callout"><code>np.empty()</code> 的内容是<strong>未初始化、不可依赖的旧内存内容</strong>，不是从某个概率分布抽出的随机样本。读取前必须先赋值。</p>
 <p>当需要一排取样位置时，先决定要控制“间隔”还是“个数”。<code>np.arange(0,5,0.5)</code> 每次加 0.5，得到 0、0.5、…、4.5，右端点 5 不包括在内；<code>np.linspace(0,1,10)</code> 指定总共 10 个点，默认包含 0 和 1，所以 9 个间隔各为 1/9。<strong>Logarithmic spacing（对数间距）</strong>用 <code>np.logspace(-3,3,13)</code>：先在 −3 到 3 之间均匀选择 13 个指数，再取 10 的这些次方，结果从 0.001 到 1000，相邻数的比约为 3.162，而不是相邻差相等。它能在几个数量级上取样，例如比较很小与很大的参数值。</p>
-<p class="source">［NumPy 课件，PDF 第 2–3 页］</p>
+
 </section>
 <section>
 <h3 id="np-index">Indexing and slicing（索引与切片）：定位一个值或一块数据</h3>
@@ -708,7 +708,7 @@ a[:, 1]        # [2, 5, 8]：取全部行的第 1 列
 a[0:2, 1:3]   # [[2, 3], [5, 6]]</code></pre>
 <p>逗号把不同轴的选择分开，冒号 <code>:</code> 表示该轴全部保留。最后一个例子先保留行 0、1，再保留列 1、2，交叉区域形成 2×2 子数组。一个整数索引会消掉相应的轴：<code>a[:,1]</code> 的形状是 <code>(3,)</code>，而 <code>a[:,1:2]</code> 是 <code>(3,1)</code>。数值看起来相同，形状却会影响广播和矩阵运算，这一点值得主动打印 <code>.shape</code> 检查。</p>
 <p><code>for r in a</code> 遍历的是第一个轴，因此二维数组每次给出一整行；它不会自动把所有单个元素逐一取出。一维数组只有一个轴，循环时才会逐次得到一个数。</p>
-<p class="source">［NumPy 课件，PDF 第 3–4 页；保持列轴的切片比较为教学补充］</p>
+
 </section>
 <section>
 <h3 id="np-mask">Boolean mask（布尔掩码）：按条件保留元素</h3>
@@ -718,7 +718,7 @@ a[0:2, 1:3]   # [[2, 3], [5, 6]]</code></pre>
 m = a &gt; 2             # [True, False, False, True]
 selected = a[m]       # [3, 4]</code></pre>
 <p>这里的 <code>a &gt; 2</code> 对每个元素分别判断，结果不是一个单独的真假值。掩码必须与它筛选的相应数组维度匹配；不能只看 True 的数量就认为能用。还要区分选择方式与内存关系：普通切片通常是共享数据的视图，而布尔索引取出的新数组是副本，后文会进一步说明。</p>
-<p class="source">［NumPy 课件，PDF 第 4、8 页；布尔索引的副本行为由 <a href="https://numpy.org/doc/stable/user/basics.copies.html">NumPy 官方文档</a>核实］</p>
+
 </section>
 <section>
 <h3 id="np-tensor">Tensor（张量）：把二维索引推广到多个轴</h3>
@@ -731,7 +731,7 @@ selected = a[m]       # [3, 4]</code></pre>
 <tr><td><code>b[:,:,1]</code></td><td>取每张表、每一行的第 2 列</td><td><code>[[1,5],[9,13],[17,21]]</code>，形状 (3,2)</td></tr>
 </tbody></table></div>
 <p>判断结果形状时，把被整数固定的轴删掉，剩下的轴按原先顺序排列。<code>for s in b</code> 同样只沿第一个轴迭代，每轮得到一张 2×4 的表。课件的“last index is iterated first”描述默认展开时索引的快慢顺序；“for 遍历第一轴”描述每轮取出的对象，两句话并不冲突。</p>
-<p class="source">［NumPy 课件，PDF 第 4–6 页］</p>
+
 </section>
 <section>
 <h3 id="np-shape">Shape manipulation（形状变换）：展平、重排与转置</h3>
@@ -739,14 +739,14 @@ selected = a[m]       # [3, 4]</code></pre>
 <p>设 <code>a=np.array([[1,2,3],[4,5,6]])</code>，形状为 (2,3)。<strong>Ravel（展平）</strong> <code>a.ravel()</code> 按默认顺序得到 <code>[1,2,3,4,5,6]</code>。<strong>Reshape（重塑形状）</strong> <code>a.reshape(3,2)</code> 把这六个数依次填入三行两列，得到 <code>[[1,2],[3,4],[5,6]]</code>。元素总数必须不变：六个数不能无补充规则地重塑为 4×2。</p>
 <p><strong>Transpose（转置）</strong> <code>a.transpose()</code> 或 <code>a.T</code> 则交换行列，得到 <code>[[1,4],[2,5],[3,6]]</code>。注意它与 <code>reshape(3,2)</code> 虽然形状相同，数的位置不同：转置保留“原来的行变成列”的对应关系，重塑只是按展开顺序重新分组。</p>
 <p>课件中的 <code>a.resize(3,2)</code> 直接修改 <code>a</code> 本身，而 <code>a.reshape(3,2)</code> 返回结果，本例不会自动把变量 <code>a</code> 改成新形状。<code>resize</code> 是原地操作，不能把它当作总能安全使用的 <code>reshape</code> 替代品；本课演示只改变形状、保持元素总数。返回新数组对象也不等于复制了底层数据：<code>reshape</code> 和 <code>ravel</code> 能共享数据时会尽量共享，具体内存关系要与后面的视图区分一起看。</p>
-<p class="source">［NumPy 课件，PDF 第 6 页；共享行为参照 <a href="https://numpy.org/doc/stable/user/basics.copies.html">NumPy 的 copies and views 文档</a>］</p>
+
 </section>
 <section>
 <h3 id="np-concat">Concatenation and stacking（拼接与堆叠）：沿哪个方向合并</h3>
 <div class="importance"><span class="rating">重要性：★★★☆☆ · 3/5 理解支撑</span><span>理由：合并样本或特征时，正确的拼接方向能够保留数据表的含义。</span></div>
 <p>对 <code>a=[1,2,3]</code>、<code>b=[4,5,6]</code> 对应的一维数组，<code>np.concatenate((a,b))</code> 接成 <code>[1,2,3,4,5,6]</code>。<code>np.r_[a,b]</code> 在本例也得到同一条一维数组；课件称它“作为行向量拼接”，但输出形状仍是 <code>(6,)</code>，不是显式二维的 <code>(1,6)</code>。<code>np.c_[a,b]</code> 则将两者作为两列，得到 <code>[[1,4],[2,5],[3,6]]</code>，形状为 <code>(3,2)</code>。</p>
 <p>再设 A、B 都是 2×2 数组，A 全为 1，B 全为 2。<code>np.vstack((A,B))</code> 纵向叠放，结果形状 (4,2)，前两行是 1，后两行是 2；<code>np.hstack((A,B))</code> 横向连接，结果形状 (2,4)，每一行为 <code>[1,1,2,2]</code>。纵向拼接要求列数等未拼接方向匹配，横向拼接要求行数匹配。教学示例：若每行代表一名学生、每列代表一门课，增加学生通常增加行，增加同一批学生的成绩科目通常增加列；形状能拼接还不够，行所对应的学生顺序也必须一致。</p>
-<p class="source">［NumPy 课件，PDF 第 6–7 页；学生成绩解释为教学示例］</p>
+
 </section>
 <section>
 <h3 id="np-elementwise">Elementwise operation（逐元素运算）与 Hadamard product（逐元素乘积）</h3>
@@ -756,8 +756,8 @@ selected = a[m]       # [3, 4]</code></pre>
 B = np.array([[2, 0], [3, 4]])
 A * B      # [[2, 0], [0, 4]]：相同位置相乘
 A @ B      # [[5, 4], [3, 4]]：矩阵乘法，后文展开</code></pre>
-<p>这里的 <code>A*B</code> 称为 <strong>Hadamard product（逐元素乘积）</strong>，左下角是 0×3=0；它不把一行和一列相乘后相加。上面的两个结果形状同为 (2,2)，数值与含义却不同，正好说明课堂强调的“相同 shape 不能保证运算意义相同”。［课堂转录 B，25:28–27:35］复合赋值 <code>+=</code>、<code>-=</code>、<code>*=</code> 尝试就地修改现有数组。教学边界：整数数组可用 <code>a*=2</code>，但 <code>a*=0.5</code> 可能因不能把浮点结果按该规则写回整数类型而报错；需要浮点数时应先建立浮点数组。内存共享时，原地修改也会影响看着同一数据的其他变量。</p>
-<p class="source">［NumPy 课件，PDF 第 7–8 页；两种乘法对照及类型边界为教学补充并经本地 NumPy 核验］</p>
+<p>这里的 <code>A*B</code> 称为 <strong>Hadamard product（逐元素乘积）</strong>，左下角是 0×3=0；它不把一行和一列相乘后相加。上面的两个结果形状同为 (2,2)，数值与含义却不同，正好说明课堂强调的“相同 shape 不能保证运算意义相同”。复合赋值 <code>+=</code>、<code>-=</code>、<code>*=</code> 尝试就地修改现有数组。教学边界：整数数组可用 <code>a*=2</code>，但 <code>a*=0.5</code> 可能因不能把浮点结果按该规则写回整数类型而报错；需要浮点数时应先建立浮点数组。内存共享时，原地修改也会影响看着同一数据的其他变量。</p>
+
 </section>
 <section>
 <h3 id="np-reduction">Reduction along an axis（沿轴归约）：把哪个方向合并掉</h3>
@@ -767,7 +767,7 @@ A @ B      # [[5, 4], [3, 4]]：矩阵乘法，后文展开</code></pre>
 a.sum(axis=0)   # [1+4, 2+5, 3+6] = [5, 7, 9]
 a.sum(axis=1)   # [1+2+3, 4+5+6]  = [6, 15]</code></pre>
 <p>最稳妥的理解是：<strong>axis 指出被消去的那个轴</strong>。<code>axis=0</code> 合并不同的行，保留每一列，所以 (2,3) 变为 (3,)；<code>axis=1</code> 合并每行内不同的列，保留每一行，所以变为 (2,)。不要把“axis 0 是行轴”误记成“axis 0 得到每行总和”。教学示例：100 行学生、20 列特征的矩阵，<code>mean(axis=0)</code> 产生 20 个特征均值；<code>mean(axis=1)</code> 产生 100 个学生各自行内的平均值，后者只有各列单位与含义适合相加时才有解释意义。</p>
-<p class="source">［NumPy 课件，PDF 第 8–9 页；学生数据解释为教学示例］</p>
+
 </section>
 <section>
 <h3 id="np-routines">Numerical routines（数值函数）：按结果含义选择工具</h3>
@@ -775,8 +775,8 @@ a.sum(axis=1)   # [1+2+3, 4+5+6]  = [6, 15]</code></pre>
 <p>课件列出一批函数，重点是认识它们回答的问题，而非一次记住全部参数。<code>min/max</code> 返回最小或最大<strong>值</strong>，<code>argmin/argmax</code> 返回相应<strong>位置</strong>。例如 <code>[3,7,2]</code> 的最大值是 7，而其最大值索引是 1。<code>mean</code> 是总和除以个数的算术平均；<code>average</code> 还可指定权重；<code>median</code> 取排序后的中间位置，偶数个值取中间两项平均。<code>std</code> 衡量离均值的分散程度，<code>cov</code> 描述变量如何一起变化；后者返回什么形状与变量放在行还是列有关，不能在不读参数含义时直接使用。</p>
 <p><code>ceil</code> 向上取整，<code>floor</code> 向下取整，例如 −1.2 分别变为 −1 与 −2。<code>sum/prod</code> 给出总和与总乘积；<code>cumsum/cumprod</code> 保存到当前位置为止的累积结果：<code>[1,2,3]</code> 的累积和为 <code>[1,3,6]</code>，累积积为 <code>[1,2,6]</code>。<code>diff</code> 计算相邻差，结果 <code>[2-1,3-2]=[1,1]</code>，长度会少一项。</p>
 <p>线性代数函数中，<code>transpose</code> 交换二维矩阵的行列，<code>trace</code> 对主对角线求和，<code>dot</code> 的行为随输入维数而变，本课的矩阵乘法优先写成直观的 <code>@</code>。<code>np.linalg.inv</code> 计算可逆方阵的逆矩阵，即乘回原矩阵可得到单位矩阵的矩阵；不是对每个元素取倒数，也不是所有方阵都有逆。本课只列出这些工具，未展开逆矩阵求法与协方差推导。</p>
-<p class="note callout">分类校正：课件把整份列表统称为 Universal functions（通用函数）。严格意义的 ufunc 是 NumPy 中支持数组化核心运算的一类对象，例如 <code>np.sin</code>、<code>np.add</code>；上述 <code>mean</code>、<code>cov</code> 等不能因为是 NumPy 函数就都叫 ufunc。这里统一称“数值函数”。［外部核实：<a href="https://numpy.org/doc/stable/user/basics.ufuncs.html">NumPy 的 ufunc 说明</a>］</p>
-<p class="source">［NumPy 课件，PDF 第 9 页；函数含义的短例为教学补充］</p>
+<p class="note callout">Universal function（通用函数，ufunc）是 NumPy 中支持数组化核心运算的一类对象，例如 <code>np.sin</code>、<code>np.add</code>；上述 <code>mean</code>、<code>cov</code> 等不能因为是 NumPy 函数就都叫 ufunc。这里统一称“数值函数”。</p>
+
 </section>
 <section>
 <h3 id="np-broadcast">Broadcasting（广播）：从右对齐，扩展长度为 1 的轴</h3>
@@ -795,7 +795,7 @@ b + c  # [[2, 3, 4], [3, 4, 5]]</code></pre>
  [4, 5, 6]]</pre>
 <p>教学反例：<code>(2,3)+(2,)</code> 不成立，因为最右侧的 3 与 2 不匹配。若两个数各对应一行，应该显式改为 <code>(2,1)</code>；若各对应一列，则数量本来就不够。不能为了让代码运行而随意 <code>reshape</code>，必须先确定希望哪个数作用于哪组数据。</p>
 <p class="example worked-example"><strong>理解检查：</strong>形状 (4,3) 的样本矩阵减去形状 (3,) 的向量，会对每个样本减去三个相同的特征基准吗？<br><strong>答案：</strong>会。(3,) 从右对齐为 (1,3)，沿四行重复使用，所以结果仍为 (4,3)。若减去的是每行一个基准，则需要 (4,1)。</p>
-<p class="source">［NumPy 课件，PDF 第 9–10 页；反例与理解检查为教学补充］</p>
+
 </section>
 <section>
 <h3 id="np-memory">Assignment, view and copy（赋值、视图与副本）：对象不同不等于数据独立</h3>
@@ -813,8 +813,8 @@ print(a)  # [1, -2, 30, 4]
 print(c)  # [[1, -2], [30, 4]]
 print(d)  # [1, 2, 3, 4]</code></pre>
 <p>这里改变 <code>c.shape</code> 没有把 <code>a.shape</code> 一起变成 (2,2)，因为两个对象各自持有形状信息；但是 <code>c[1,0]</code> 与 <code>a[2]</code> 指向同一块数据，所以数值修改共享。课件用 <code>c.base is a</code> 为 True 展示这个例子的共享关系。一般情形可能经过多层视图，不能把 <code>.base is a</code> 是否为 True 当作判断一切共享关系的万能条件。</p>
-<p>普通切片属于视图；布尔索引等高级索引会创建副本。重塑形状有时可返回视图，有时需要复制。你需要独立保留一份普通数值数据时，可以明确调用 <code>.copy()</code>，再修改这份副本。本块代码是对课件三种关系的连贯教学示例，已在本地运行核验。</p>
-<p class="source">［NumPy 课件，PDF 第 15–16 页；索引与重塑的行为由 <a href="https://numpy.org/doc/stable/user/basics.copies.html">NumPy 官方文档</a>核实］</p>
+<p>普通切片属于视图；布尔索引等高级索引会创建副本。重塑形状有时可返回视图，有时需要复制。你需要独立保留一份普通数值数据时，可以明确调用 <code>.copy()</code>，再修改这份副本。</p>
+
 </section>
 </section>
 
@@ -827,7 +827,7 @@ print(d)  # [1, 2, 3, 4]</code></pre>
 <p><strong>Column vector（列向量）</strong>把 d 个实数纵向排成一列，记为 <strong>x</strong>∈ℝ<sup>d</sup>。<strong>Matrix（矩阵）</strong>把数排成 m 行、n 列，记为 <strong>A</strong>∈ℝ<sup>m×n</sup>，其中 a<sub>i,j</sub> 表示第 i 行、第 j 列的元素。矩阵也可看作 n 个长度为 m 的列向量拼起来，即 A=[a<sub>1</sub> ⋯ a<sub>n</sub>]，此处粗体意义的 a<sub>j</sub> 是整个第 j 列，不能与单个元素 a<sub>i,j</sub> 混淆。</p>
 <div class="equation math-display"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><mi mathvariant="bold">x</mi><mo>=</mo><mo>[</mo><mtable><mtr><mtd><msub><mi>x</mi><mn>1</mn></msub></mtd></mtr><mtr><mtd><mo>⋮</mo></mtd></mtr><mtr><mtd><msub><mi>x</mi><mi>d</mi></msub></mtd></mtr></mtable><mo>]</mo><mo>,</mo><mspace width="1em"></mspace><mi mathvariant="bold">A</mi><mo>=</mo><mo>[</mo><mtable><mtr><mtd><msub><mi>a</mi><mrow><mn>1</mn><mo>,</mo><mn>1</mn></mrow></msub></mtd><mtd><mo>⋯</mo></mtd><mtd><msub><mi>a</mi><mrow><mn>1</mn><mo>,</mo><mi>n</mi></mrow></msub></mtd></mtr><mtr><mtd><mo>⋮</mo></mtd><mtd><mo>⋱</mo></mtd><mtd><mo>⋮</mo></mtd></mtr><mtr><mtd><msub><mi>a</mi><mrow><mi>m</mi><mo>,</mo><mn>1</mn></mrow></msub></mtd><mtd><mo>⋯</mo></mtd><mtd><msub><mi>a</mi><mrow><mi>m</mi><mo>,</mo><mi>n</mi></mrow></msub></mtd></mtr></mtable><mo>]</mo></mrow></math></div>
 <p>矩阵转置 A<sup>T</sup> 把 m×n 变成 n×m；列向量 x 转置后成为行向量 x<sup>T</sup>=[x<sub>1</sub> ⋯ x<sub>d</sub>]。代码里显式列向量可写 <code>x=np.array([1,2,3]).reshape(3,1)</code>，转置后形状为 (1,3)。教学边界：<code>np.array([1,2,3])</code> 本身是 (3,) 的一维数组，其 <code>.T</code> 仍是 (3,)，不会自动变成 (1,3)。需要严格保留行列方向时，显式使用二维形状。</p>
-<p class="source">［NumPy 课件，PDF 第 10–11 页；一维数组转置对照为教学补充］</p>
+
 </section>
 <section>
 <h3 id="la-inner">Inner product（内积）：对应分量相乘后求和</h3>
@@ -836,7 +836,7 @@ print(d)  # [1, 2, 3, 4]</code></pre>
 <div class="equation math-display"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><msup><mi mathvariant="bold">x</mi><mi>T</mi></msup><mi mathvariant="bold">y</mi><mo>=</mo><munderover><mo>∑</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mi>d</mi></munderover><msub><mi>x</mi><mi>i</mi></msub><msub><mi>y</mi><mi>i</mi></msub></mrow></math></div>
 <p>课件取 x=[1,2,3]、y=[2,1,1]，三项贡献分别是 1×2=2、2×1=2、3×1=3，相加得到 7；<code>np.inner(x,y)</code> 输出 7。若把 y 看作每个特征的权重，内积就是各个特征按权重贡献的总分。必须先保证对应分量含义一致，而不是仅仅长度相同。</p>
 <p>课件说它衡量相似度。这个理解有条件：方向相近的向量往往给出较大内积，但长度变大也能让内积变大。例如把 y 乘 100，方向没变，内积却变为 700。因此<strong>原始内积同时受方向与长度影响</strong>，不能无条件地把较大的内积解释成“模式更相似”。这一限定是对课件短句的教学说明。</p>
-<p class="source">［NumPy 课件，PDF 第 11 页］</p>
+
 </section>
 <section>
 <h3 id="la-norm">Euclidean norm（欧几里得范数）：向量的长度</h3>
@@ -844,7 +844,7 @@ print(d)  # [1, 2, 3, 4]</code></pre>
 <p><strong>Euclidean norm（欧几里得范数）</strong>把二维平面中的勾股定理推广到 d 个分量。先平方以免正负相互抵消，再相加，最后开平方恢复原来的量纲：</p>
 <div class="equation math-display"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><mo>‖</mo><mi mathvariant="bold">x</mi><mo>‖</mo><mo>=</mo><msqrt><msup><mi mathvariant="bold">x</mi><mi>T</mi></msup><mi mathvariant="bold">x</mi></msqrt><mo>=</mo><msqrt><munderover><mo>∑</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mi>d</mi></munderover><msubsup><mi>x</mi><mi>i</mi><mn>2</mn></msubsup></msqrt></mrow></math></div>
 <p>x=[1,2,3] 的平方和为 1+4+9=14，长度为 √14≈3.741657；<code>np.linalg.norm(x)</code> 给出这个数。长度总不为负，只有全部分量为零时才为零。课件这里的范数默认指这种二范数；其他类型的范数并未在当前材料中展开。</p>
-<p class="source">［NumPy 课件，PDF 第 11–12 页］</p>
+
 </section>
 <section>
 <h3 id="la-distance">Euclidean distance（欧几里得距离）：差向量的长度</h3>
@@ -852,7 +852,7 @@ print(d)  # [1, 2, 3, 4]</code></pre>
 <p>比较 x 与 y，不先比较它们各自离原点多远，而是先求位移 x−y，再求该位移的长度：</p>
 <div class="equation math-display"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><mo>‖</mo><mi mathvariant="bold">x</mi><mo>−</mo><mi mathvariant="bold">y</mi><mo>‖</mo><mo>=</mo><msqrt><munderover><mo>∑</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mi>d</mi></munderover><msup><mrow><mo stretchy="false">(</mo><msub><mi>x</mi><mi>i</mi></msub><mo>−</mo><msub><mi>y</mi><mi>i</mi></msub><mo stretchy="false">)</mo></mrow><mn>2</mn></msup></msqrt></mrow></math></div>
 <p>沿用课件的 x=[1,2,3]、y=[2,1,1]，先得到差向量 [−1,1,2]，平方和为 1+1+4=6，距离 √6≈2.449490。代码是 <code>np.linalg.norm(x-y)</code>，不是 <code>np.linalg.norm(x)-np.linalg.norm(y)</code>。教学边界：若分量单位或尺度差异很大，例如“米”与“收入金额”直接放在一起，数值大的特征会主导距离；数学上仍能算出结果，但要先考虑这样的距离是否表达了任务需要的接近程度。</p>
-<p class="source">［NumPy 课件，PDF 第 12 页；单位与尺度限定为教学补充］</p>
+
 </section>
 <section>
 <h3 id="la-outer">Outer product（外积）：保留所有两两分量组合</h3>
@@ -860,7 +860,7 @@ print(d)  # [1, 2, 3, 4]</code></pre>
 <p><strong>Outer product（外积）</strong> x y<sup>T</sup> 与内积的顺序不同。列向量 x 乘行向量 y<sup>T</sup>，产生一个矩阵，每个位置 (i,j) 都保存 x<sub>i</sub>y<sub>j</sub>。若 x 有 m 项、y 有 n 项，结果是 m×n；课件示例两者都长 3：</p>
 <div class="equation math-display"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><mi mathvariant="bold">x</mi><msup><mi mathvariant="bold">y</mi><mi>T</mi></msup><mo>=</mo><mo>[</mo><mtable><mtr><mtd><mn>1</mn><mo>×</mo><mn>2</mn></mtd><mtd><mn>1</mn><mo>×</mo><mn>1</mn></mtd><mtd><mn>1</mn><mo>×</mo><mn>1</mn></mtd></mtr><mtr><mtd><mn>2</mn><mo>×</mo><mn>2</mn></mtd><mtd><mn>2</mn><mo>×</mo><mn>1</mn></mtd><mtd><mn>2</mn><mo>×</mo><mn>1</mn></mtd></mtr><mtr><mtd><mn>3</mn><mo>×</mo><mn>2</mn></mtd><mtd><mn>3</mn><mo>×</mo><mn>1</mn></mtd><mtd><mn>3</mn><mo>×</mo><mn>1</mn></mtd></mtr></mtable><mo>]</mo><mo>=</mo><mo>[</mo><mtable><mtr><mtd><mn>2</mn></mtd><mtd><mn>1</mn></mtd><mtd><mn>1</mn></mtd></mtr><mtr><mtd><mn>4</mn></mtd><mtd><mn>2</mn></mtd><mtd><mn>2</mn></mtd></mtr><mtr><mtd><mn>6</mn></mtd><mtd><mn>3</mn></mtd><mtd><mn>3</mn></mtd></mtr></mtable><mo>]</mo></mrow></math></div>
 <p>代码为 <code>np.outer(x,y)</code>。从列的角度看，第一列是 2x，第二列是 x，第三列也是 x，因此外积可写成 [y<sub>1</sub>x ⋯ y<sub>n</sub>x]。内积只把对应分量的乘积相加，输出一个数；外积保留所有分量组合，输出矩阵；逐元素乘积则仍然保留对应位置，三者不能互换。</p>
-<p class="source">［NumPy 课件，PDF 第 12 页］</p>
+
 </section>
 <section>
 <h3 id="la-matmul">Matrix multiplication（矩阵乘法）：左矩阵的一行与右矩阵的一列做内积</h3>
@@ -874,8 +874,8 @@ B = np.array([[-1, 1],
               [ 1, 0]])        # (3, 2)
 A @ B                           # [[2, 3], [-2, 3]]</code></pre>
 <p>四项分别为：c<sub>1,1</sub>=1×(−1)+2×0+3×1=2；c<sub>1,2</sub>=1×1+2×1+3×0=3；c<sub>2,1</sub>=2×(−1)+1×0+0×1=−2；c<sub>2,2</sub>=2×1+1×1+0×0=3。这样，每个输出位置都能追踪到一行一列的内积。AB 与 BA 通常不相等，甚至不一定都能定义；即使本例 BA 也能算，它是 3×3，已不可能与 2×2 的 AB 相同。</p>
-<p class="note callout">原式校正：PDF 第 12 页写了正确的维度条件，却把随后示意矩阵的末行末列下标仍写为 m、n；应按 A 的 m×d、B 的 d×n 读取。第 13 页求和号下标为 k，但被加项误写成 a<sub>i,d</sub>b<sub>d,j</sub>，本笔记改为 a<sub>i,k</sub>b<sub>k,j</sub>，否则求和项不会随 k 改变，无法得到课件代码的结果。</p>
-<p class="source">［NumPy 课件，PDF 第 12–13 页；全部数值乘积已独立核验］</p>
+<p class="note callout">按 A 的 m×d 和 B 的 d×n 对齐。计算结果的第 i 行第 j 列时，把 A 第 i 行和 B 第 j 列逐项相乘，再加起来。第 k 项是 a<sub>i,k</sub>b<sub>k,j</sub>；k 从 1 到 d。</p>
+
 </section>
 <section>
 <h3 id="la-matvec">Matrix–vector multiplication（矩阵与向量相乘）：加权组合与逐列打分</h3>
@@ -886,7 +886,7 @@ A @ B                           # [[2, 3], [-2, 3]]</code></pre>
 <p>若 A∈ℝ<sup>d×m</sup>、x∈ℝ<sup>d</sup>，A<sup>T</sup>x 的每一项则是 A 的一个列向量与 x 的内积，因此得到 m 个“逐列打分”的结果：</p>
 <div class="equation math-display"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><msup><mi mathvariant="bold">A</mi><mi>T</mi></msup><mi mathvariant="bold">x</mi><mo>=</mo><mo>[</mo><mtable><mtr><mtd><msubsup><mi mathvariant="bold">a</mi><mn>1</mn><mi>T</mi></msubsup><mi mathvariant="bold">x</mi></mtd></mtr><mtr><mtd><mo>⋮</mo></mtd></mtr><mtr><mtd><msubsup><mi mathvariant="bold">a</mi><mi>m</mi><mi>T</mi></msubsup><mi mathvariant="bold">x</mi></mtd></mtr></mtable><mo>]</mo></mrow></math></div>
 <p>用相同数值，<code>A.T@x</code> 是 [1×(−1)+3×1,2×(−1)+5×1]=[2,3]，与 <code>A@x=[1,2]</code> 不同。注意两种一般公式中的 A 形状分别为 m×d 与 d×m；本例恰为方阵，容易掩盖这种条件差异。PDF 第 13 页 A<sup>T</sup>x 图示把最后一列写为 a<sub>d</sub>，但此处 A 有 m 列，应读为 a<sub>m</sub>。</p>
-<p class="source">［NumPy 课件，PDF 第 13–14 页］</p>
+
 </section>
 <section>
 <h3 id="la-matmat">Three views of matrix products（矩阵乘积的三种视角）</h3>
@@ -900,9 +900,9 @@ A @ B       # [[-1, 3], [-2, 3]]
 A.T @ B     # [[-1, 3], [-2, 3]]
 A @ B.T     # [[ 1, 2], [-1, 1]]</code></pre>
 <p>本例前两项相同，原因是 A 恰好满足 A<sup>T</sup>=A，而不是转置永远不影响乘法。为看清第三式，第一对列的外积是 <code>[[−1,0],[−2,0]]</code>，第二对是 <code>[[2,2],[1,1]]</code>，逐项相加才得到 <code>[[1,2],[−1,1]]</code>。它不是把 A、B 相同位置乘一下，而是对每一对列生成完整矩阵后再求和。</p>
-<p class="note callout">排版修复：PDF 第 14–15 页 AB<sup>T</sup> 的推导出现未渲染的数学源码。本笔记按仍可读的“对应列外积求和”表述恢复上述公式，并以课件 In[71] 的数值结果验证；没有把破损的公式截图作为最终公式。</p>
+<p class="note callout">排版修复：示例 AB<sup>T</sup> 的推导出现未渲染的数学源码。本笔记按仍可读的“对应列外积求和”表述恢复上述公式，并以课件 In[71] 的数值结果验证；没有把破损的公式截图作为最终公式。</p>
 <p class="example worked-example"><strong>理解检查：</strong>A 为 5×3、B 为 7×3，哪个式子可以直接表示“对应列外积之和”？<br><strong>答案：</strong>AB<sup>T</sup>，结果 5×7。三对列分别长 5 与 7，每个外积都为 5×7。A<sup>T</sup>B 在这里内侧维度 5 与 7 不匹配。</p>
-<p class="source">［NumPy 课件，PDF 第 14–15 页］</p>
+
 </section>
 </section>
 
@@ -924,8 +924,8 @@ plt.xlabel('x label')
 plt.title('my title')
 plt.show()</code></pre>
 <p>第一步在 0 到 2π 之间取 16 个点，含两个端点；第二步对每个 x 求 sin(x)，所以 x 与 y 有相同长度。<code>plot</code> 把对应的 (x,y) 画出来，后面的调用分别添加参考网格、说明轴含义的标签、标题，最后显示。课件的 Notebook 在这套内嵌配置下按单元格显示图；学习时应将其理解为该环境的工作方式，不是所有 Matplotlib 运行环境都会自动按“每个单元格一张图”组织。</p>
-<figure><a href="../../assets/notes/01/figure-08.png" title="查看原尺寸配图" class="image-link"><img src="../../assets/notes/01/figure-08.png" alt="课件正弦曲线，横轴从零到约6.28，16个蓝色圆点以实线连接，纵轴从负1到1。" decoding="async" loading="lazy"></a><figcaption>原图：NumPy 课件 PDF 第 17 页，截取完整绘图区域。先看横轴的取样位置，再看蓝色圆点是实际算出的 16 个值；连接线只是连接相邻样本点，因此呈折线，不能把它误认为已经计算了每一个中间位置。正峰值略低于 1，是因为这些点未恰好落在 π/2。</figcaption></figure>
-<p class="source">［NumPy 课件，PDF 第 16–17 页；数值取样已核验，当前笔记制作环境未安装 Matplotlib，因此绘图输出采用可见的课件原图］</p>
+<figure><a href="../../assets/notes/01/figure-08.png" title="查看原尺寸配图" class="image-link"><img src="../../assets/notes/01/figure-08.png" alt="课件正弦曲线，横轴从零到约6.28，16个蓝色圆点以实线连接，纵轴从负1到1。" decoding="async" loading="lazy"></a><figcaption>先看横轴的取样位置，再看蓝色圆点是实际算出的 16 个值；连接线只是连接相邻样本点，因此呈折线，不能把它误认为已经计算了每一个中间位置。正峰值略低于 1，是因为这些点未恰好落在 π/2。</figcaption></figure>
+
 </section>
 <section>
 <h3 id="np-style">Format string（格式字符串）：颜色、点标记与线型</h3>
@@ -938,7 +938,7 @@ plt.show()</code></pre>
 <tr><td>线型</td><td><code>-</code> 实线，<code>--</code> 虚线，<code>-.</code> 点划线，<code>:</code> 点线</td></tr>
 </tbody></table></div>
 <p>例如 <code>'rx--'</code> 表示红色叉形标记与虚线。标记让读者看出哪些位置实际有观测或采样，连线表达这些位置之间的连接。教学建议：实际实验中将课件的通用 <code>x label</code> 换成变量名称与单位，例如 <code>Time (s)</code>；有多个系列时，还需要能辨认系列含义的图例。漂亮的颜色不能替代变量和单位说明。课堂进一步要求能向非 CS 或 AI 背景的受众解释问题与结果：标题要明确，字体大小和图的比例需便于阅读，颜色应对应可说明的含义，并减少无助于理解的视觉噪声。［课堂转录 B，27:49–30:29］</p>
-<p class="source">［NumPy 课件，PDF 第 17–18 页；标签建议为教学补充］</p>
+
 </section>
 </section>
 
@@ -950,7 +950,7 @@ plt.show()</code></pre>
 <div class="importance"><span class="rating">重要性：★★★★★ · 5/5 核心基础</span><span>理由：分布、条件概率与贝叶斯法则都以随机变量及其取值为表达对象。</span></div>
 <p><strong>Random variable（随机变量）</strong> X 表示一个结果尚不确定的量，它可能取的值组成集合 𝒳。例如用 X 表示一次抛硬币的结果，可约定正面为 1、反面为 0，则 𝒳={0,1}；用 X 表示一分钟内的电话数，则可能取 0、1、2 等非负整数。大写 X 指变量本身，小写 x 指某个具体取值，例如 X=1。</p>
 <p><strong>Probability distribution（概率分布）</strong>描述可能取值如何分配概率。课件把它与结果出现的频率联系起来：在相同条件下大量重复实验，各结果的相对频率能够帮助理解这些概率，但某一次实验只会给出一个结果。概率 0.7 不是“每 10 次必定有 7 次”，也不是把尚未观察的单次结果确定下来。</p>
-<p class="source">［NumPy 课件，PDF 第 18 页；频率与单次结果的区别为教学解释］</p>
+
 </section>
 <section>
 <h3 id="prob-pmf">Probability mass function（概率质量函数，PMF）：离散取值的概率</h3>
@@ -958,7 +958,7 @@ plt.show()</code></pre>
 <p><strong>Discrete random variable（离散随机变量）</strong>的可能值可以逐个列举。它的 <strong>Probability mass function（概率质量函数，PMF）</strong>是 p(X=x)，即“X 恰好取 x”的概率，课件简写为 p(x)。每个概率介于 0 与 1，遍历所有可能结果后总和为 1：</p>
 <div class="equation math-display"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><mn>0</mn><mo>≤</mo><mi>p</mi><mo stretchy="false">(</mo><mi>x</mi><mo stretchy="false">)</mo><mo>≤</mo><mn>1</mn><mo>,</mo><mspace width="1em"></mspace><munder><mo>∑</mo><mrow><mi>x</mi><mo>∈</mo><mi>𝒳</mi></mrow></munder><mi>p</mi><mo stretchy="false">(</mo><mi>x</mi><mo stretchy="false">)</mo><mo>=</mo><mn>1</mn></mrow></math></div>
 <p>总和为 1 称为 <strong>Normalization（归一化）</strong>，含义是全部可能性已经分配了完整的概率。教学示例：若 X 只可能是 0、1、2，对应概率为 0.2、0.5、0.3，则 X≥1 的概率是 0.5+0.3=0.8，因为 1 与 2 是互不重叠的结果。若总和只有 0.9，就不能直接称它为该全部取值集合上的完整 PMF。</p>
-<p class="source">［NumPy 课件，PDF 第 18–19 页］</p>
+
 </section>
 <section>
 <h3 id="prob-bernoulli">Bernoulli distribution（伯努利分布）：一次二元结果</h3>
@@ -967,7 +967,7 @@ plt.show()</code></pre>
 <div class="equation math-display"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><mi>p</mi><mo stretchy="false">(</mo><mi>x</mi><mo stretchy="false">)</mo><mo>=</mo><msup><mi>π</mi><mi>x</mi></msup><msup><mrow><mo stretchy="false">(</mo><mn>1</mn><mo>−</mo><mi>π</mi><mo stretchy="false">)</mo></mrow><mrow><mn>1</mn><mo>−</mo><mi>x</mi></mrow></msup><mo>,</mo><mspace width=".6em"></mspace><mi>x</mi><mo>∈</mo><mo>{</mo><mn>0</mn><mo>,</mo><mn>1</mn><mo>}</mo></mrow></math></div>
 <p>代 x=1，两个因子是 π 与 1，结果为 π；代 x=0，两个因子是 1 与 1−π，结果为 1−π。教学示例 π=0.7 时，出现 1 与 0 的概率分别是 0.7、0.3，总和确实为 1。π 在这里是参数名称，并非圆周率。参数为 0 或 1 时，直接按前面两条概率定义读取即可，避免把边界处的形式幂写法当作需要单独争论的 0⁰ 运算。</p>
 <p>一次 Bernoulli 变量只记录一次二元结果；它不直接描述多次实验中成功的总次数。资料以抛硬币作例子，但“1”也可表示是否点击、是否通过等二元事件，前提是你明确了编码和对应概率。</p>
-<p class="source">［NumPy 课件，PDF 第 19 页；π=0.7 为教学示例］</p>
+
 </section>
 <section>
 <h3 id="prob-poisson">Poisson distribution（泊松分布）：固定区间内的到达次数</h3>
@@ -975,9 +975,9 @@ plt.show()</code></pre>
 <p><strong>Poisson distribution（泊松分布）</strong>在本课用来描述固定时间区间内的到达次数，例如一定时间内收到多少通电话。可能值为 0、1、2、…，参数 λ&gt;0，PMF 为：</p>
 <div class="equation math-display"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><mi>p</mi><mo stretchy="false">(</mo><mi>x</mi><mo stretchy="false">)</mo><mo>=</mo><mfrac><mrow><msup><mi>e</mi><mrow><mo>−</mo><mi>λ</mi></mrow></msup><msup><mi>λ</mi><mi>x</mi></msup></mrow><mrow><mi>x</mi><mo>!</mo></mrow></mfrac><mo>,</mo><mspace width=".6em"></mspace><mi>x</mi><mo>∈</mo><mo>{</mo><mn>0</mn><mo>,</mo><mn>1</mn><mo>,</mo><mn>2</mn><mo>,</mo><mo>…</mo><mo>}</mo></mrow></math></div>
 <p>x! 是 <strong>Factorial（阶乘）</strong>，即从 1 乘到 x，约定 0!=1；e 是自然指数的底。课件称 λ 为平均到达率。用于这个固定区间的计数 PMF 时，应把 λ 理解为<strong>该区间内的平均次数</strong>；若已知每单位时间的速率，需要先结合区间长度确定参数。教学示例：一分钟平均 2 通电话，令 λ=2，则恰好 3 通的概率为 e<sup>−2</sup>×2<sup>3</sup>/3!=0.135335×8/6≈0.180447；零通的概率为 e<sup>−2</sup>≈0.135335。平均为 2 不代表每分钟一定有两通。</p>
-<figure><a href="../../assets/notes/01/figure-09.svg" title="查看原尺寸配图" class="image-link"><img src="../../assets/notes/01/figure-09.svg" alt="依据泊松公式绘制的lambda等于2的概率柱形图，次数为0至10，在1与2处概率最高约0.271。" decoding="async" loading="lazy"></a><figcaption>教学示意图：依据课件 PMF，自设 λ=2 绘制。横轴 Arrival count（到达次数）只取整数，纵轴 Probability（概率）是每个整数的质量；1 与 2 的柱子同高，不能据此断言任何一分钟必然出现这两种结果。图仅画到 10，公式的支持集仍延伸到全部非负整数。</figcaption></figure>
-<p class="note callout">来源缺口：PDF 第 19 页 Poisson 公式下方的原图未成功保存在 PDF 中，只显示“No description has been provided for this image”。上图不是原图复原。材料没有给出从到达过程推导 Poisson 分布的完整假设与证明，所以不能因某数据是计数就断言一定服从此分布。</p>
-<p class="source">［NumPy 课件，PDF 第 19 页；数值与示意图为已核验的教学补充］</p>
+<figure><a href="../../assets/notes/01/figure-09.svg" title="查看原尺寸配图" class="image-link"><img src="../../assets/notes/01/figure-09.svg" alt="依据泊松公式绘制的lambda等于2的概率柱形图，次数为0至10，在1与2处概率最高约0.271。" decoding="async" loading="lazy"></a><figcaption>横轴 Arrival count（到达次数）只取整数，纵轴 Probability（概率）是每个整数的质量；1 与 2 的柱子同高，不能据此断言任何一分钟必然出现这两种结果。图仅画到 10，公式的支持集仍延伸到全部非负整数。</figcaption></figure>
+<p class="note callout">示例 Poisson 公式下方的原图未成功保存在 PDF 中，只显示“No description has been provided for this image”。上图不是原图复原。材料没有给出从到达过程推导 Poisson 分布的完整假设与证明，所以不能因某数据是计数就断言一定服从此分布。</p>
+
 </section>
 <section>
 <h3 id="prob-pdf">Probability density function（概率密度函数，PDF）：概率是面积</h3>
@@ -988,7 +988,7 @@ plt.show()</code></pre>
 <p>积分可以先直观理解为：把区间切成很多很窄的小条，每条用“密度高度×小条宽度”近似面积，再把面积相加。单独一个点没有宽度，所以对于具有密度的连续分布，P(X=x)=0；这不妨碍每次观测得到一个具体数。恰好某个无限精度实数与落在一个非零宽度区间，是不同事件。</p>
 <p class="example worked-example"><strong>教学示例：</strong>若 0≤x≤0.5 时密度为 2，其余位置为 0，总面积是 2×0.5=1，因此是合法 PDF，尽管高度 2 大于 1。落在 [0.1,0.2] 内的概率是 2×(0.2−0.1)=0.2。这个例子直接表明，PMF 的每项必须≤1，PDF 的高度则没有这个上界。</p>
 <p class="note callout">课件把 p(x) 简称为“likelihood of x”。本节为避免误解，明确称它为<strong>密度值</strong>。它不是连续变量恰好等于 x 的概率；严格的 Likelihood（似然）还涉及把参数作为所比较的对象，本次资料未展开这一主题。</p>
-<p class="source">［NumPy 课件，PDF 第 19 页；区间面积与单点辨析为教学补充］</p>
+
 </section>
 <section>
 <h3 id="prob-gaussian">Gaussian distribution（高斯分布）及其位置与离散程度</h3>
@@ -998,8 +998,8 @@ plt.show()</code></pre>
 <p>先看指数中的 (x−μ)²：距离中心越远，平方差越大，负指数让密度降低；位于 μ 两侧相同距离的点密度相同，因此曲线对称。增大 σ 时，同样的偏离被更大的分母缩小，曲线变宽；前面的归一化系数随 σ 增大而降低，使总面积仍保持 1。这里 π 是圆周率，与 Bernoulli 参数 π 的用法不同。</p>
 <p>教学示例 μ=0、σ=1 时，x=0 处指数为 0，e<sup>0</sup>=1，所以 p(0)=1/√(2π)≈0.398942。它是<strong>曲线高度</strong>，不是“X=0 的概率约为 40%”。若要求 −1≤X≤1 的概率，应积分对应面积，不能只代入中心点。</p>
 <figure><a href="../../assets/notes/01/figure-10.svg" title="查看原尺寸配图" class="image-link"><img src="../../assets/notes/01/figure-10.svg" alt="自绘两条中心为0的高斯密度曲线，标准差0.5的橙色曲线更窄更高，标准差1的青色曲线更宽更低，后者负1到1之间区域被着色。" decoding="async" loading="lazy"></a><figcaption>教学示意图：根据课件密度公式绘制，均值均设为 0，标准差分别为 1 与 0.5。横轴 Value（取值），纵轴 Density（密度）；先比较中心位置相同，再比较宽度与峰高。阴影仅表示 σ=1 曲线在 [−1,1] 的区间概率面积；不是两条曲线间的面积。</figcaption></figure>
-<p class="note callout">PDF 第 20 页顶部原本应承接高斯示例的图片，但源 PDF 只保留缺图提示。因此上图是依据公式制作的教学图，原图的参数、图例和形状无法核实。</p>
-<p class="source">［NumPy 课件，PDF 第 19–20 页；公式释义、取值例及示意图为教学补充］</p>
+<p class="note callout">示例顶部原本应承接高斯示例的图片，但源 PDF 只保留缺图提示。因此上图是依据公式制作的教学图，原图的参数、图例和形状无法核实。</p>
+
 </section>
 <section>
 <h3 id="prob-joint">Joint probability（联合概率）：同时描述两个变量</h3>
@@ -1007,7 +1007,7 @@ plt.show()</code></pre>
 <p><strong>Joint probability（联合概率）</strong>描述两个条件同时满足的概率：p(X=x,Y=y)，简写 p(x,y)。课件给出 X、Y 都取 0 或 1 的联合概率表。每个格子是一个成对结果，不是整行或整列的概率：</p>
 <div class="table-wrap"><table><thead><tr><th>p(x,y)</th><th>Y=0</th><th>Y=1</th></tr></thead><tbody><tr><th>X=0</th><td>0.08</td><td>0.12</td></tr><tr><th>X=1</th><td>0.32</td><td>0.48</td></tr></tbody></table></div>
 <p>例如 0.32 表示“X=1 且 Y=0”。四种成对结果互不重叠且穷尽可能，因此 0.08+0.12+0.32+0.48=1。教学解释：若把它当作重复观测的概率模型，约 32% 的长期观测会处在 (1,0) 这个格子，但表本身没有告诉我们 X、Y 分别代表现实中的什么变量，也没有提供因果方向，不能自行给数字附加因果故事。</p>
-<p class="source">［NumPy 课件，PDF 第 20 页］</p>
+
 </section>
 <section>
 <h3 id="prob-marginal">Marginal probability（边缘概率）：忽略另一变量的具体取值</h3>
@@ -1017,7 +1017,7 @@ plt.show()</code></pre>
 <div class="equation math-display"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><mi>p</mi><mo stretchy="false">(</mo><mi>x</mi><mo stretchy="false">)</mo><mo>=</mo><mo>∫</mo><mi>p</mi><mo stretchy="false">(</mo><mi>x</mi><mo>,</mo><mi>y</mi><mo stretchy="false">)</mo><mi mathvariant="normal">d</mi><mi>y</mi><mspace width="1em"></mspace><mtext>（连续，遍历 y 的支持范围）</mtext></mrow></math></div>
 <div class="table-wrap"><table><thead><tr><th>p(x,y)</th><th>Y=0</th><th>Y=1</th><th>p(x)：行求和</th></tr></thead><tbody><tr><th>X=0</th><td>0.08</td><td>0.12</td><td>0.20</td></tr><tr><th>X=1</th><td>0.32</td><td>0.48</td><td>0.80</td></tr><tr><th>p(y)：列求和</th><td>0.40</td><td>0.60</td><td>1.00</td></tr></tbody></table></div>
 <p>上表的 p(X=0)=0.08+0.12=0.20，p(X=1)=0.32+0.48=0.80；p(Y=0)=0.08+0.32=0.40，p(Y=1)=0.12+0.48=0.60。行、列边缘各自都形成总和为 1 的分布。边缘化是“把所有 Y 都包括”，不是“已知 Y 是某个值”；后者需要条件概率。</p>
-<p class="source">［NumPy 课件，PDF 第 20 页］</p>
+
 </section>
 <section>
 <h3 id="prob-conditional">Conditional probability（条件概率）：在已知条件内重新分配概率</h3>
@@ -1027,7 +1027,7 @@ plt.show()</code></pre>
 <p>在课件表中，已知 Y=0 就只看第一列，该列总质量为 0.4。其中 X=0 的质量为 0.08，X=1 为 0.32，所以 p(X=0|Y=0)=0.08/0.4=0.2，p(X=1|Y=0)=0.32/0.4=0.8。两者相加为 1，因为现在它们描述的是<strong>同一个给定 Y=0 条件下，X 的完整分布</strong>。</p>
 <p>分母为零时不能用这条比值公式。在连续情形，p(x|y) 通常是条件密度，分子、分母也按相应密度理解，不能套用“单点事件概率都是零”后直接做 0/0。教学观察：课件数字恰好使条件分布 [0.2,0.8] 与 X 的边缘分布一致；这只是该表的特点，一般获得 Y 的信息后，X 的分布可能改变。</p>
 <p>方向也不能颠倒：同一张表中 p(X=0|Y=0)=0.2，而 p(Y=0|X=0)=0.08/0.20=0.4。一个是在 Y=0 的列内重新分配，另一个是在 X=0 的行内重新分配，参考的总体不同。</p>
-<p class="source">［NumPy 课件，PDF 第 20–21 页；零分母、密度情形与反向计算为教学补充］</p>
+
 </section>
 <section>
 <h3 id="prob-bayes">Bayes' rule（贝叶斯法则）：从一个条件方向反推另一个方向</h3>
@@ -1044,20 +1044,20 @@ plt.show()</code></pre>
 <p>所以约为 30.77%。它高于原来的 10%，表明信号确实提供支持；但仍远低于 80%，因为另一类别原本数量更多，也会产生不少信号。这说明反转条件方向必须同时考虑原有类别比例和所有产生信号的途径。</p></div>
 <p>为连接后续课程，可以把 p(y) 称为 <strong>Prior probability（先验概率）</strong>，即看见当前 x 之前的类别分布；把 p(y|x) 称为 <strong>Posterior probability（后验概率）</strong>，即纳入当前 x 后的分布；p(x) 是对所有类别求和后的归一化量。这些名称是对同一法则的教学补充，不是新的推导假设。课件最后明确说明下一周将用它构建分类器；当前材料尚未给出分类器的完整训练步骤。</p>
 <p class="example worked-example"><strong>理解检查：</strong>若只比较固定 x 下哪个类别的 p(y|x) 更大，分母 p(x) 是否每个类别都不同？<br><strong>答案：</strong>不是。x 固定后，分母是对所有可能类别汇总得到的同一个数，因此比较大小可以比较分子 p(x|y)p(y)；但需要得到总和为 1 的实际类别概率时，仍须归一化。</p>
-<p class="source">［NumPy 课件，PDF 第 21 页；离散形式、命名及完整数值例为教学补充］</p>
+
 </section>
 <section>
 <h3 id="np-resources">Further reading（延伸阅读）：课件提供的后续入口</h3>
 <div class="importance"><span class="rating">重要性：★☆☆☆☆ · 1/5 背景补充</span><span>理由：这些资源便于继续查语法与工具用法，但不替代本周资料限定的知识范围。</span></div>
-<p>课件末页列出的资源包括 <a href="https://docs.python.org/3/tutorial/">Python 官方教程</a>、<a href="https://docs.scipy.org/doc/numpy-dev/user/quickstart.html">NumPy 快速入门（课件原链接）</a>、书籍 <cite>Machine Learning in Action</cite> 的附录 A 与第 1 章、<a href="http://scikit-learn.org/stable/tutorial/">scikit-learn 教程</a>、<a href="http://matplotlib.org/users/pyplot_tutorial.html">Matplotlib 的 pyplot 教程</a>和 <a href="https://pandas.pydata.org/pandas-docs/stable/tutorials.html">pandas 教程</a>。这些是课件所给阅读入口，未将链接内的完整内容额外并入本周讲授范围；旧链接可能由站点重定向，链接有效性未逐个重新检查。</p>
-<p class="source">［NumPy 课件，PDF 第 21 页］</p>
+<p>课件末页列出的资源包括 、书籍 <cite>Machine Learning in Action</cite> 的附录 A 与第 1 章和 。这些是课件所给阅读入口，未将链接内的完整内容额外并入本周讲授范围；旧链接可能由站点重定向，链接有效性未逐个重新检查。</p>
+
 </section>
 </section>
 
 
 <section class="part">
 <h2 id="course-guide">Course Guide（课程安排与学习资源）</h2>
-<p class="lead">本节记录所给 2026/27 Semester A 课件中的课程信息，方便学习时查回。它不代替 Canvas 的后续公告；原材料内部不一致的日期已保留在末尾“待核实事项”。</p>
+<p class="lead">本节介绍 2026/27 学年 A 学期的上课安排、作业、项目与工具。考试规格和提交日期以 Canvas 最新公告为准。</p>
 
 <section>
 <h3 id="course-goals">Course Intended Learning Outcomes（课程预期学习成果）</h3>
@@ -1066,7 +1066,7 @@ plt.show()</code></pre>
 <p>教学活动依次扩大问题规模：每周约 2 小时 Lecture（讲授）建立直觉、算法和小型/真实例子；约 1 小时 Tutorial（辅导课）用小问题理解并实现方法；两份 Assignment（作业）在更大数据上应用、比较并解释结果；Course project（课程项目）尝试解决现实问题。个人作业涉及深度学习如何解决问题、网络如何更新；项目允许计算机视觉、自然语言处理方向，并鼓励经批准的自选问题。</p>
 <p>与相关课程相比，课件把 CS5489 放在算法、实现、实验设计及结果分析一侧；CS5487、CS6487 更侧重设计原则、推导和理论；CS5491 还覆盖知识表示、不确定性推理、强化学习和搜索。该图描述的是课程侧重点，不表示学习应用时完全不需要原理。</p>
 <p>课件关于旁听的说明强调：作业本身也是学习活动，项目可以结合个人研究问题；课堂座位优先留给已注册或计划注册的学生。第 27 页的漫画用“把数据倒入一堆线性代数”来调侃黑箱式调试；第 35 页对比公众想象与实际调用库，第 36 页以鹦鹉模仿类比 ML。它们是背景趣味材料，不能作为“所有 ML 都不理解任何内容”的理论证据。</p>
-<p class="source">［Intro 课件，PDF 第 4、7–10、27–28、35–36 页］</p>
+
 </section>
 
 <section>
@@ -1075,16 +1075,16 @@ plt.show()</code></pre>
 <p>TA 和 Office hours（答疑时间）在 Canvas 公布；学生应定期查看 Canvas Announcement 与学校邮箱，并在 Discussion 提问。</p>
 <div class="table-wrap"><table><thead><tr><th>周二时段</th><th>Lecture（LT-2）</th><th>Tutorial（B7701）</th></tr></thead><tbody><tr><td>日间</td><td>12:00–13:50</td><td>14:00–14:50 或 15:00–15:50</td></tr><tr><td>晚间</td><td>19:00–20:50</td><td>18:00–18:50 或 21:00–21:50</td></tr></tbody></table></div>
 <p>第 1 周没有 Tutorial，课件要求每周填写 Tutorial Participation Survey（辅导课参与调查）。转录说明两个辅导时段提供相同内容，练习通常跟在对应讲授内容之后安排；关于换时段参加普通课堂与考试的安排须区分，考试应按注册时段及正式座位安排参加。</p>
-<p class="source">［Intro 课件，PDF 第 2–3 页；转录 A 00:00–04:38；开场有较多识别错误，未据此改写系统注册规则］</p>
+
 </section>
 
 <section>
 <h3 id="course-assessment">Assessment（考核）：权重与必须注意的条件</h3>
 <div class="importance"><span class="rating">重要性：★★★★☆ · 4/5 重要方法</span><span>理由：独立的通过条件和个人/小组提交边界会直接影响正确完成本课要求。</span></div>
 <div class="table-wrap"><table><thead><tr><th>项目</th><th>权重</th><th>课件给出的安排</th></tr></thead><tbody><tr><td>Tutorial exercises（练习）</td><td>10%</td><td>第 5 页写：对应讲授后两周的周二截止；转录存在不同表述，待核实</td></tr><tr><td>Assignments（两份个人作业）</td><td>合计 20%</td><td>第 5、9 周的周五截止</td></tr><tr><td>Midterm（期中考）</td><td>10%</td><td>第 7 周；进度表列 Lec 2–5</td></tr><tr><td>Course project（课程项目）</td><td>30%</td><td>2–3 人一组，可跨时段；第 3 周分组；proposal、report、presentation；最终截止周数冲突见下文</td></tr><tr><td>Final exam（期末考）</td><td>30%</td><td>按学校与课程正式安排</td></tr></tbody></table></div>
-<p>前四项合计 70%。课件还给出独立条件：<strong>期末考与课程项目各自必须至少取得其满分的 30%，才满足该页列出的通过门槛。</strong>这不是说两项各贡献总评 30 分，也不能只靠其他高分绕过该条件。个人作业需自行完成；项目是小组合作。代码/报告主要以 Jupyter notebook（.ipynb）提交，项目必要时可附 Python script（脚本）。项目提案用于让教学团队判断方向并提供指导和资源。课件第 7 页把提案要求列在自选项目之下；课堂也要求自选题写清计划，并表示采用给定题目时可选交提案，提案本身不评分。第 29 页把第 8 周提案截止标为 Optional；不能因此推断任何自选项目都可以省略提案。项目报告、代码与展示仍属于项目考核。［课堂转录 B，12:03–14:15］</p>
-<p class="note callout">课堂口头补充提到考试使用英语，并讨论手写 cheat sheet（辅助笔记纸）；尺寸、单面或双面以及各考试的具体适用规格尚未确定，缩小打印不等同于手写。该信息只记录课堂表述，不能据此自行确定允许携带的纸张规格或材料。口头问答还说期末内容偏向后半部分，但仍涉及前半部分；这不是逐讲排除范围。考试可能要求写代码或找错修复，“可能”不等于保证题型。教程截止日和项目最终截止日均应回查 Canvas，详见来源核对表。</p>
-<p class="source">［Intro 课件，PDF 第 4–7、29 页；课堂转录 A，07:59–08:22、10:01–12:55、14:01–14:25；B，11:26–11:45、12:03–14:15］</p>
+<p>前四项合计 70%。课件还给出独立条件：<strong>期末考与课程项目各自必须至少取得其满分的 30%，才满足该页列出的通过门槛。</strong>这不是说两项各贡献总评 30 分，也不能只靠其他高分绕过该条件。个人作业需自行完成；项目是小组合作。代码/报告主要以 Jupyter notebook（.ipynb）提交，项目必要时可附 Python script（脚本）。项目提案用于让教学团队判断方向并提供指导和资源。自选题须写清计划；选给定题目时，提案可选交。提案不计分。第 8 周是提案节点，自选题请按 Canvas 要求提交。项目报告、代码与展示仍属于项目考核。</p>
+<p class="note callout">考试使用英语。期末偏重后半部分，但前半部分也要复习；练习写代码和纠错。若允许带辅助笔记纸，请按 Canvas 公布的手写、尺寸和单双面要求准备。教程和项目截止日期以 Canvas 为准。</p>
+
 </section>
 
 <section>
@@ -1106,68 +1106,25 @@ plt.show()</code></pre>
 <tr><td>13 · Nov 24</td><td>VLM（视觉语言模型）</td><td>项目展示；周五项目截止，与第 5 页 Week 14 不同</td></tr>
 </tbody></table></div>
 <p>这里仅整理后续主题的先后关系：先监督学习，再深度学习，接着无监督方法与更高级的深度模型。上述后续算法未因列入此表而算作 Week1 的已讲知识。进度表标题为 2026A，但列头保留“Lecture Topic (2025)”，参考书缩写还出现 MR/MG 不一致，均保留为版本核对事项。完整阅读页码可从下列原图查看。</p>
-<figure><a href="../../assets/notes/01/figure-11.png" title="查看原尺寸配图" class="image-link"><img src="../../assets/notes/01/figure-11.png" alt="2026A课程进度表原页，包含主题、参考阅读章节和作业安排" decoding="async" loading="lazy"></a><figcaption>原图：Intro 课件第 29 页。查看 Reference（参考阅读）列可找到教材页/章；它是后续阅读索引，不是要求在本周笔记中提前讲完这些章节。</figcaption></figure>
-<p class="source">［Intro 课件，PDF 第 29 页；本表照录材料安排，未连接 Canvas 核实后续变动］</p>
+<figure><a href="../../assets/notes/01/figure-11.png" title="查看原尺寸配图" class="image-link"><img src="../../assets/notes/01/figure-11.png" alt="2026A课程进度表原页，包含主题、参考阅读章节和作业安排" decoding="async" loading="lazy"></a><figcaption>查看 Reference（参考阅读）列可找到教材页/章；它是后续阅读索引，不是要求在本周笔记中提前讲完这些章节。</figcaption></figure>
+
 </section>
 
 <section>
 <h3 id="course-resources">Learning and Computing Resources（学习与计算资源）</h3>
 <div class="importance"><span class="rating">重要性：★★☆☆☆ · 2/5 局部拓展</span><span>理由：帮助找到实现和理论资料，并理解课程提供的计算环境分工。</span></div>
 <p>课件列出的主要参考书是 Müller 与 Guido 的 <cite>Introduction to Machine Learning with Python</cite>（2017，MG），Harrington 的 <cite>Machine Learning in Action</cite>（2012，H），Bishop 的 <cite>Pattern Recognition and Machine Learning</cite>（2006，B），以及 Goodfellow、Bengio、Courville 的 <cite>Deep Learning</cite>（2016，GBC）。前两本与编程应用联系较直接，后两本提供模型与深度学习理论背景；这里是对课件阅读资源的导航，不要求读者现在通读所有书。</p>
-<p>另外列出 Rajaraman 与 Ullman 的 <cite>Mining of Massive Datasets</cite>，Daumé III 的 <cite>A Course in Machine Learning</cite>，Duda、Hart、Stork 的 <cite>Pattern Classification</cite> 第 2 版（2001），以及 Hastie、Tibshirani、Friedman 的 <cite>The Elements of Statistical Learning</cite> 第 2 版（2009）。第 30 页还列出 Batch Norm、SGD、ResNet Ensembles 三篇后续论文入口；本周未展开论文内容。所有网址与书目见原 PDF 第 30–31 页，笔记没有把这些外部文献当作已读的课堂材料。</p>
-<p>计算方面，课件第 32 页安排用学校 Google 账号访问 Google Colab，在浏览器中使用 notebook，适合不依赖 GPU 的课程练习，并说明 GPU 不保证可用。第 33 页另列第三方云，组队后发放账号，并写明提供保证的 GPU 资源。具体账号、用法和额度需看 Canvas 后续说明；课堂当时还说第三方平台尚待确定，具体以 Canvas 公布为准。［课堂转录 B，15:17–17:06］两页描述的是不同资源渠道，不能把“Colab 不保证 GPU”与“课程第三方云保证 GPU”当成同一服务的矛盾。</p>
-<p class="source">［Intro 课件，PDF 第 30–33 页］</p>
+<p>另外列出 Rajaraman 与 Ullman 的 <cite>Mining of Massive Datasets</cite>，Daumé III 的 <cite>A Course in Machine Learning</cite>，Duda、Hart、Stork 的 <cite>Pattern Classification</cite> 第 2 版（2001），以及 Hastie、Tibshirani、Friedman 的 <cite>The Elements of Statistical Learning</cite> 第 2 版（2009）。第 30 页还列出 Batch Norm、SGD、ResNet Ensembles 三篇后续论文入口；本周未展开论文内容。所有网址与书目见原 示例，笔记没有把这些外部文献当作已读的课堂材料。</p>
+<p>计算方面，可以用学校 Google 账号访问 Google Colab，在浏览器中使用 notebook，适合不依赖 GPU 的课程练习。Colab 不保证分配 GPU。课程也提供第三方云，组队后发放账号，并写明提供保证的 GPU 资源。具体账号、用法和额度需看 Canvas 后续说明；课堂当时还说第三方平台尚待确定，具体以 Canvas 公布为准。两页描述的是不同资源渠道，不能把“Colab 不保证 GPU”与“课程第三方云保证 GPU”当成同一服务的矛盾。</p>
+
 </section>
 
 <section>
 <h3 id="course-honesty">Academic Honesty（学术诚信）：讨论方法与独立提交</h3>
 <div class="importance"><span class="rating">重要性：★★★★☆ · 4/5 重要方法</span><span>理由：正确完成课程不仅是计算结果正确，也包括个人作业的独立性与提交责任。</span></div>
 <p>课件要求完成学校的学术诚信在线教程并声明理解规则。对于个人作业，可以与同学讨论怎样解决问题，但必须自己写程序和解答；不要把自己的代码作为“参考副本”交给别人。课件明确表示提供者和抄袭者都可能被追究，教师有责任报告疑似学术不端，处罚可能从警告到课程不及格。</p>
-<p>把讨论落实到学习上的区别是：你可以听懂“为什么矩阵内维要相等”，随后独立写出和解释自己的实现；不能直接把别人的完整实现改几个变量名后作为自己的工作。小组项目的合作范围与个人作业不同，具体仍按该项任务要求。课堂另补充：在作业语境中可以使用 AI/agent 辅助写代码，但必须理解运作、分析输出、表达清楚要求并迭代；该许可不扩展到考试。它应与课件关于个人独立完成、不可互传代码的要求一起理解，不能推成“生成结果可无条件直接提交”，也不能遗漏口头补充而写成“课堂全面禁止 AI”。具体提交要求仍应回查对应任务说明。［课堂转录 B，17:55–18:14、19:30–21:26］</p>
-<p class="source">［Intro 课件，PDF 第 34 页；矩阵讨论例子为教学补充］</p>
-</section>
-</section>
-
-
-<section class="part">
-<h2 id="source-records">Source Coverage（来源覆盖与核对说明）</h2>
-<p>以下页号均为 PDF 文件的实际页序，从 1 开始，便于用浏览器或 PDF 阅读器查回。三份 PDF 共 81 页均已读取；公式、原图和提取异常页已结合页面图像核查。Python/NumPy 课件页眉保留 2025 年导出日期，Intro 标为 2026/27 Semester A，版本差异在相关代码旁说明。</p>
-<div class="table-wrap"><table class="coverage-table"><thead><tr><th>资料范围</th><th>实质内容</th><th>笔记去向与处理</th></tr></thead><tbody>
-<tr><td><a href="../../materials/#lecture-1" data-original="Lecture1/Week1_lecture_intro.pdf" data-locator="page=1" title="Week1_lecture_intro.pdf">Intro PDF 1–10 页</a></td><td>课程信息、活动、考核、目标</td><td><a href="#course-guide">课程安排</a>；封面与重复导航合并，日期矛盾保留</td></tr>
-<tr><td><a href="../../materials/#lecture-1" data-original="Lecture1/Week1_lecture_intro.pdf" data-locator="page=11" title="Week1_lecture_intro.pdf">Intro PDF 11–22 页</a></td><td>ML定义、T/E/P、AI、学习类型、学习理论、深度学习、应用</td><td><a href="#ml-foundations">机器学习基础</a>；原图逐项解释，转录独有内容融入</td></tr>
-<tr><td><a href="../../materials/#lecture-1" data-original="Lecture1/Week1_lecture_intro.pdf" data-locator="page=23" title="Week1_lecture_intro.pdf">Intro PDF 23–26 页</a></td><td>特征、训练、验证、模型选择、推断、数学工具</td><td><a href="#ml-workflow">机器学习流程</a>；三组 C 与验证误差为原图示意</td></tr>
-<tr><td><a href="../../materials/#lecture-1" data-original="Lecture1/Week1_lecture_intro.pdf" data-locator="page=27" title="Week1_lecture_intro.pdf">Intro PDF 27–36 页</a></td><td>漫画、课程比较、进度表、书目、计算资源、诚信</td><td><a href="#course-guide">课程指南</a>；末页漫画作为背景解释，未当作科学论证</td></tr>
-<tr><td><a href="../../materials/#lecture-1" data-original="Lecture1/Week1_lecture1a.pdf" data-locator="page=1" title="Week1_lecture1a.pdf">Python PDF 1–7 页</a></td><td>环境、语法、标识符、类型、列表</td><td><a href="#py-tutorial">Python 入门</a>；历史环境提示与当前可复现示例区分</td></tr>
-<tr><td><a href="../../materials/#lecture-1" data-original="Lecture1/Week1_lecture1a.pdf" data-locator="page=8" title="Week1_lecture1a.pdf">Python PDF 8–16 页</a></td><td>容器、索引、操作符、真假判断、条件、循环、推导式</td><td>Python 对应知识块；保留相同值与相同对象的区别</td></tr>
-<tr><td><a href="../../materials/#lecture-1" data-original="Lecture1/Week1_lecture1a.pdf" data-locator="page=17" title="Week1_lecture1a.pdf">Python PDF 17–24 页</a></td><td>函数、类、属性、文件、pickle、异常、pandas</td><td>Python 后半部分；旧版比较与序列化写法明确校正，原表数据核算</td></tr>
-<tr><td><a href="../../materials/#lecture-1" data-original="Lecture1/Week1_lecture1b.pdf" data-locator="page=1" title="Week1_lecture1b.pdf">NumPy PDF 1–10 页</a></td><td>ndarray、创建、索引、张量、形状、拼接、运算、轴、广播</td><td>NumPy 数组部分；各步用形状及数值核验</td></tr>
-<tr><td><a href="../../materials/#lecture-1" data-original="Lecture1/Week1_lecture1b.pdf" data-locator="page=10" title="Week1_lecture1b.pdf">NumPy PDF 10–16 页</a></td><td>向量、内外积、范数、距离、矩阵乘法、转置、view/copy</td><td>线性代数与共享存储部分；公式重新排版并说明原页错误</td></tr>
-<tr><td><a href="../../materials/#lecture-1" data-original="Lecture1/Week1_lecture1b.pdf" data-locator="page=17" title="Week1_lecture1b.pdf">NumPy PDF 17–18 页</a></td><td>Matplotlib与线型、颜色、标记</td><td>可视化部分；保留原正弦图并加入课堂表达原则</td></tr>
-<tr><td><a href="../../materials/#lecture-1" data-original="Lecture1/Week1_lecture1b.pdf" data-locator="page=18" title="Week1_lecture1b.pdf">NumPy PDF 18–21 页</a></td><td>随机变量、PMF/PDF、Bernoulli、Poisson、Gaussian、联合/边缘/条件概率、Bayes</td><td>概率部分；联合概率原表与贝叶斯推导完整展开，源文件缺图另标</td></tr>
-<tr><td><a href="../../materials/#lecture-1" data-original="Lecture1/Week1_Intro_transcript.txt" title="Week1_Intro_transcript.txt">转录 A 00:00–20:15</a></td><td>课程安排、英语作答、辅助笔记纸、实践与效率</td><td>课程指南与错误分析；明显误转数值不用作新规则</td></tr>
-<tr><td>转录 A 20:16–35:59</td><td>10类数字数据流、loss/metric、混淆矩阵、同分布直觉、知识图谱</td><td>机器学习基础与流程；推导和自拟数值单独标注</td></tr>
-<tr><td>转录 A 36:04–56:28</td><td>学习类型、自监督旋转、延迟奖励、有限精度、泛化诊断、罕见场景；末尾休息</td><td>相应主题及 Python 数值块；休息和口头填充不作知识块</td></tr>
-<tr><td>转录 B 00:00–08:38</td><td>可学习特征、参数/超参数、验证停止、测试隔离、Epoch、统计错误分析</td><td>机器学习流程；企业传闻未用作事实证据</td></tr>
-<tr><td>转录 B 08:47–22:17</td><td>课程路线、项目要求、资源与AI辅助边界</td><td>课程指南；区分自选项目、给定题目及考试</td></tr>
-<tr><td>转录 B 22:26–31:17</td><td>演示切换、Python/NumPy浏览、shape与运算区别、图形表达、概率复习</td><td>Python、NumPy、绘图与概率；缺失的现场屏幕不冒称已复原</td></tr>
-</tbody></table></div>
-<p>转录共有 2601 行，含 867 个带时间戳的英语段落及其中文自动翻译。A 段为原文件第 1–1653 行（00:00–56:28），B 段为第 1654–2601 行（00:00–31:17）；A/B 是本笔记添加的定位标记。B 段时间重新开始，不能直接当作同一段录音的前半部分，也未擅自加上休息时长。中文自动译文继承英文识别错误，不能当成第二份独立证据。</p>
-
-<section>
-<h3 id="open-issues">Material Gaps and Corrections（材料缺口与更正）</h3>
-<div class="importance"><span class="rating">重要性：★★★★☆ · 4/5 重要方法</span><span>理由：识别来源的限制，才能避免把排版错误、模糊口述或冲突安排学成确定事实。</span></div>
-<div class="table-wrap"><table><thead><tr><th>位置</th><th>问题</th><th>本笔记如何处理</th></tr></thead><tbody>
-<tr><td>Intro 5 页 vs 29 页</td><td>最终项目写 Week 14；进度表写 Week 13 展示与周五截止</td><td>并列保留，须向 Canvas/教师核实，未自行选一个日期</td></tr>
-<tr><td>Intro 5 页；转录 A 07:59–08:22、B 11:26–11:45</td><td>教程截止写“讲授后两周”，口述解释“练习发布后两周”，且练习延后发布</td><td>没有据此推算具体日历截止，保留待核实</td></tr>
-<tr><td>Intro 7、29 页；转录 B 12:03–12:54</td><td>提案 required 与 Optional 乍看不同</td><td>原图层级显示 required 属自选项目子项；结合口述解释为自选题需写、给定题目可选，口述说提案本身不评分</td></tr>
-<tr><td>转录 A 11:22–12:55</td><td>cheat sheet 须手写，但尺寸、面数及各考试具体规格未定</td><td>未写成“已确定 A4 双面”，需等正式考试说明</td></tr>
-<tr><td>Python 1–4、19–22 页</td><td>旧环境路径、旧比较协议、字典视图、pickle文本/字节描述等</td><td>相邻正文说明历史写法与 Python 3 的修正；必要处给官方核查链接，未复现的环境错误明说</td></tr>
-<tr><td>Python 23–24 页</td><td>mycsv.csv 未随文件夹提供</td><td>PDF 的四行表格可读，按原值重建并核验；不声称读取过原CSV</td></tr>
-<tr><td>NumPy 2、9、12–15、19 页</td><td>empty被写成随机、ufunc分类过宽、矩阵求和下标不一致、ABᵀ裸公式、密度措辞易混淆</td><td>按代码行为和数学定义纠正，保留来源位置，不照搬已损坏表达</td></tr>
-<tr><td>NumPy 19–20 页</td><td>Poisson及Gaussian后的图片在原PDF中已缺失，仅有占位文字</td><td>分布定义和公式仍可读；用有明确参数的教学图辅助，未把自绘图冒充遗失原图</td></tr>
-<tr><td>转录多处；特别 B 22:26–25:16</td><td>音近误转、否定/数值损坏，部分“看这里”没有可见代码或屏幕</td><td>仅在课件和连续语境充分时恢复；不补造企业故事、演示操作、账号、优惠或精确考试范围</td></tr>
-</tbody></table></div>
-<p>本笔记的评级衡量当前资料中理解与应用的价值，不表示考试概率。凡“教学补充”“教学示例”“教学示意图”均用于补足理解链条，不冒充教师原话或原实验。未提供 Week2 内容的讲解；这里的概率推导以 Week1 第 1b 份课件末页为止。</p>
-</section>
+<p>把讨论落实到学习上的区别是：你可以听懂“为什么矩阵内维要相等”，随后独立写出和解释自己的实现；不能直接把别人的完整实现改几个变量名后作为自己的工作。小组项目的合作范围与个人作业不同，具体仍按该项任务要求。课堂另补充：在作业语境中可以使用 AI/agent 辅助写代码，但必须理解运作、分析输出、表达清楚要求并迭代；该许可不扩展到考试。它应与课件关于个人独立完成、不可互传代码的要求一起理解，不能推成“生成结果可无条件直接提交”，也不能遗漏口头补充而写成“课堂全面禁止 AI”。具体提交要求仍应回查对应任务说明。</p>
 
 </section>
+</section>
+<aside class="chapter-bridge"><span id="open-issues"></span><span id="source-records"></span><p><a href="../../references/#lecture-01">Lecture 01 参考资料</a></p></aside>
