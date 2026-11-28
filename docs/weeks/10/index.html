@@ -219,6 +219,9 @@
 
 <div class="importance"><span class="rating">★★★★★ · 5/5 核心基础</span>理由：要生成新数据并约束编码空间，必须同时理解重建项与 KL 项。</div>
 
+<div class="worked-example" data-novice-bridge="elbo"><p class="callout-title">Reconstruction and KL Trade-off（同一张图上比较两个代价）</p><p>教学补充｜用负 ELBO 的记账方式：总损失 = 平均重建负对数似然 + KL。假设对一个样本编码器 A 的两项为 3.0 和 0.2，总损失 3.2；编码器 B 为 2.4 和 1.1，总损失 3.5。B 重建较好，但编码分布离先验更远，抵消了重建收益。这里只是两个虚构候选的同尺度演算，并非模型训练结果。</p></div>
+<p class="memory-cue">记忆线索 · 重建不是唯一目标；还要问预设的潜变量分布好不好采样。</p>
+<div class="checkpoint"><p>理解检查 · 若只比较重建，选择会变吗？</p><details class="answer" id="w10-part-14"><summary>查看解析</summary><p>会。B 的 2.4 小于 A 的 3.0；这相当于不计潜变量分布的代价，不能再称为同一个标准 VAE 目标。</p></details></div>
 <p class="source">资料定位：<a href="/Machine_Learning-learning-notes-and-files-CityUHK-cs5489/files/lecture-10/Lecture10b.html#Variational-AutoEncoder-%28VAE%29">Lecture10b.html，单元 22–26</a></p>
 
 <p>普通 AE 只要求训练图的编码可解码。若随手抽一个数字向量，可能落在解码器从没访问的区域。VAE 指定先验 p(z)=N(0,I)，从中抽 z，再按解码分布 pθ(x|z) 生成图。给定训练图 x，真实后验 pθ(z|x) 难算，编码器输出对角高斯 qφ(z|x) 的中心和各维尺度来近似它。同一张图会在附近采到多个 z，促使解码器在邻域内都能重建。</p>
@@ -233,11 +236,11 @@
 
 <p>右式第一个 L（作分母）是每张图的抽样数。重建项要求样本能说明当前图，KL 阻止每张图的编码走得过远或缩成任意小的孤点。单维教学示例：μ=1、σ=1 时 KL=½；移回 μ=0 且尺度不变则 KL=0，但解码器仍须能分开不同图。重建时可用编码均值，生成新图时则先从先验抽样，不需要输入图。</p>
 
-<details class="prerequisite" id="w10-part-14"><summary>基础补充 · 期望与对数</summary><p>期望是按概率加权的平均。log 把乘积变成和，两个密度的比值取 log 后便能写成两项之差。对连续变量求概率时，要对一段区域积分。</p></details>
+<details class="prerequisite" id="w10-part-15"><summary>基础补充 · 期望与对数</summary><p>期望是按概率加权的平均。log 把乘积变成和，两个密度的比值取 log 后便能写成两项之差。对连续变量求概率时，要对一段区域积分。</p></details>
 
 <p class="memory-cue">记忆线索 · 重建项问“这张图画得回来吗”，KL 项问“编码是否仍落在约定的抽样分布附近”。</p>
 
-<div class="checkpoint"><p>理解检查 · 所有图片都编码成标准正态，哪个损失最满意？代价是什么？</p><details class="answer" id="w10-part-15"><summary>查看解析</summary><p>KL 全部为零，但 z 和输入无关。除非所有图一样，解码器失去区分不同图的线索，重建项受损。</p></details></div>
+<div class="checkpoint"><p>理解检查 · 所有图片都编码成标准正态，哪个损失最满意？代价是什么？</p><details class="answer" id="w10-part-16"><summary>查看解析</summary><p>KL 全部为零，但 z 和输入无关。除非所有图一样，解码器失去区分不同图的线索，重建项受损。</p></details></div>
 
 <h3 id="vae-lab">Dense and convolutional VAE（稠密和卷积 VAE 实验）</h3>
 
@@ -257,7 +260,7 @@
 
 <p class="memory-cue">记忆线索 · 先定头输出的是标准差、对数标准差还是对数方差，再核对采样与 KL 是否使用同一尺度。</p>
 
-<div class="checkpoint"><p>理解检查 · 若网络输出 v=ln 4，采样时应把标准噪声乘几？</p><details class="answer" id="w10-part-16"><summary>查看解析</summary><p>乘 exp(v/2)=2，使真实抽样方差为 4。乘 exp(v)=4 会把方差变成 16。</p></details></div>
+<div class="checkpoint"><p>理解检查 · 若网络输出 v=ln 4，采样时应把标准噪声乘几？</p><details class="answer" id="w10-part-17"><summary>查看解析</summary><p>乘 exp(v/2)=2，使真实抽样方差为 4。乘 exp(v)=4 会把方差变成 16。</p></details></div>
 
 <p class="chapter-bridge">VAE 通过可解释的概率下界训练；下一章只拿两批样本，训练一个判断来源的观察者。</p>
 <h2 id="adversarial">Learning from a discriminator（从真假判别信号学习）</h2>
@@ -280,7 +283,7 @@
 
 <p class="memory-cue">记忆线索 · D 学会分辨样本，G 借 D 对输入的导数改善自己。</p>
 
-<div class="checkpoint"><p>理解检查 · 若更新 G 时也把 D(G(z)) 完全断开梯度，会发生什么？</p><details class="answer" id="w10-part-17"><summary>查看解析</summary><p>损失依然能显示一个数，但 G 收不到怎样移动假样本的导数，无法依此更新。</p></details></div>
+<div class="checkpoint"><p>理解检查 · 若更新 G 时也把 D(G(z)) 完全断开梯度，会发生什么？</p><details class="answer" id="w10-part-18"><summary>查看解析</summary><p>损失依然能显示一个数，但 G 收不到怎样移动假样本的导数，无法依此更新。</p></details></div>
 
 <h3 id="equilibrium">Optimal discriminator and equilibrium（最优判别器与平衡）</h3>
 
@@ -296,7 +299,7 @@
 
 <p class="memory-cue">记忆线索 · 数据分布由哪里出现、出现多少决定，并不唯一决定输入噪声到输出的函数。</p>
 
-<div class="checkpoint"><p>理解检查 · D 的验证准确率 50% 就能证明分布相同吗？</p><details class="answer" id="w10-part-18"><summary>查看解析</summary><p>不能。容量小、未训练好或评估样本不足也可能得到这个数。结论针对等先验下的最优 D。</p></details></div>
+<div class="checkpoint"><p>理解检查 · D 的验证准确率 50% 就能证明分布相同吗？</p><details class="answer" id="w10-part-19"><summary>查看解析</summary><p>不能。容量小、未训练好或评估样本不足也可能得到这个数。结论针对等先验下的最优 D。</p></details></div>
 
 <h3 id="gan-lab">One-dimensional GAN and mode collapse（一维实验与模式坍塌）</h3>
 
@@ -316,7 +319,7 @@
 
 <p class="memory-cue">记忆线索 · 看样本落在哪些峰，也要看每峰聚集了多少。</p>
 
-<div class="checkpoint"><p>理解检查 · 只抽一张生成图给人辨真假，能排除模式坍塌吗？</p><details class="answer" id="w10-part-19"><summary>查看解析</summary><p>不能。只输出一种逼真的笔迹也可能骗过单图判断，需要一批样本及覆盖真实变化的检查。</p></details></div>
+<div class="checkpoint"><p>理解检查 · 只抽一张生成图给人辨真假，能排除模式坍塌吗？</p><details class="answer" id="w10-part-20"><summary>查看解析</summary><p>不能。只输出一种逼真的笔迹也可能骗过单图判断，需要一批样本及覆盖真实变化的检查。</p></details></div>
 
 <h3 id="applications">DCGAN, CycleGAN and face synthesis（对抗生成的图像应用）</h3>
 
@@ -334,7 +337,7 @@
 
 <p class="memory-cue">记忆线索 · 判断图像生成任务，先说明输入是噪声还是已有图片。</p>
 
-<div class="checkpoint"><p>理解检查 · “生成好看的人脸”足以验证风格转换保留身份吗？</p><details class="answer" id="w10-part-20"><summary>查看解析</summary><p>不足，还要与具体输入比较。无条件人脸合成没有那张输入作对照。</p></details></div>
+<div class="checkpoint"><p>理解检查 · “生成好看的人脸”足以验证风格转换保留身份吗？</p><details class="answer" id="w10-part-21"><summary>查看解析</summary><p>不足，还要与具体输入比较。无条件人脸合成没有那张输入作对照。</p></details></div>
 
 <p class="chapter-bridge">一次 GAN 生成只需沿 G 向前计算。扩散模型改成反复修正一个不断变化的带噪状态。</p>
 <h2 id="diffusion">Forward and reverse diffusion（从前向加噪到反向生成）</h2>
@@ -361,7 +364,7 @@
 
 <p class="memory-cue">记忆线索 · 各步保留的信号比例相乘；总噪声方差随之补到 1。</p>
 
-<div class="checkpoint"><p>理解检查 · 固定同一 ε 画五个时刻，能称为采到一条逐步加独立噪声的链吗？</p><details class="answer" id="w10-part-21"><summary>查看解析</summary><p>各幅的条件边缘分布正确，但它们刻意共享同一 ε。逐步马尔可夫链要求每一步使用新的独立噪声，联合分布不同。</p></details></div>
+<div class="checkpoint"><p>理解检查 · 固定同一 ε 画五个时刻，能称为采到一条逐步加独立噪声的链吗？</p><details class="answer" id="w10-part-22"><summary>查看解析</summary><p>各幅的条件边缘分布正确，但它们刻意共享同一 ε。逐步马尔可夫链要求每一步使用新的独立噪声，联合分布不同。</p></details></div>
 
 <h3 id="reverse">Reverse diffusion and noise prediction（反向扩散与噪声预测）</h3>
 
@@ -387,7 +390,7 @@
 
 <p class="memory-cue">记忆线索 · 训练给模型看带噪图和时间，拿已知噪声作答案；生成时只剩预测及调度规则。</p>
 
-<div class="checkpoint"><p>理解检查 · 反向生成能复原某张事先指定的训练图吗？</p><details class="answer" id="w10-part-22"><summary>查看解析</summary><p>从独立噪声无条件开始没有指定那张图的证据。目标是生成符合数据分布的样本；编辑任务则有额外源图条件。</p></details></div>
+<div class="checkpoint"><p>理解检查 · 反向生成能复原某张事先指定的训练图吗？</p><details class="answer" id="w10-part-23"><summary>查看解析</summary><p>从独立噪声无条件开始没有指定那张图的证据。目标是生成符合数据分布的样本；编辑任务则有额外源图条件。</p></details></div>
 
 <p class="chapter-bridge">现在用同一次真实生成留下的张量逐个对应公式，再看文字、位置框和编辑遮罩分别改变什么。</p>
 <h2 id="diffusion-lab">Inspect the denoising trajectory（读懂一次真实去噪轨迹）</h2>
@@ -412,7 +415,7 @@
 
 <p class="memory-cue">记忆线索 · 带噪输入、预测成分、当前干净估计、更新后状态，是同一步的四个不同量。</p>
 
-<div class="checkpoint"><p>理解检查 · 将 CIFAR 种子固定，改为 10、30、60 步，应记录哪些量才能解释差别？</p><details class="answer" id="w10-part-23"><summary>查看解析</summary><p>保持权重、修订号、设备和调度器设置一致，分别列真实选取的时间、干净估计、最终图及采样耗时。不同步数会改变时间网格，不能把各自第十步直接当同一噪声水平。</p></details></div>
+<div class="checkpoint"><p>理解检查 · 将 CIFAR 种子固定，改为 10、30、60 步，应记录哪些量才能解释差别？</p><details class="answer" id="w10-part-24"><summary>查看解析</summary><p>保持权重、修订号、设备和调度器设置一致，分别列真实选取的时间、干净估计、最终图及采样耗时。不同步数会改变时间网格，不能把各自第十步直接当同一噪声水平。</p></details></div>
 
 <h3 id="condition">Text-to-image and CFG（文本生成与无分类器引导）</h3>
 
@@ -432,7 +435,7 @@
 
 <p class="memory-cue">记忆线索 · 种子固定随机起点，提示和引导系数改变每一步的方向。</p>
 
-<div class="checkpoint"><p>理解检查 · 更换提示又更换种子，能把物体位置变化归给提示吗？</p><details class="answer" id="w10-part-24"><summary>查看解析</summary><p>不能分离两种变化。要比较提示影响，保持模型、种子、尺寸、步数和其余生成设置一致。</p></details></div>
+<div class="checkpoint"><p>理解检查 · 更换提示又更换种子，能把物体位置变化归给提示吗？</p><details class="answer" id="w10-part-25"><summary>查看解析</summary><p>不能分离两种变化。要比较提示影响，保持模型、种子、尺寸、步数和其余生成设置一致。</p></details></div>
 
 <h3 id="grounding">GLIGEN layout and inpainting（布局条件与局部重绘）</h3>
 
@@ -454,7 +457,7 @@
 
 <p class="memory-cue">记忆线索 · 布局框描述物体应在哪里；编辑遮罩规定哪些位置让模型重画。</p>
 
-<div class="checkpoint"><p>理解检查 · 要检验较大 strength 是否更改源图，要锁定哪些条件并比较哪些输出？</p><details class="answer" id="w10-part-25"><summary>查看解析</summary><p>固定源图、掩码、种子、提示、名义步数和模型，比较 0.35、0.65、0.95。记录实际执行步数，同时查看白区变化、原始输出和最终合成，避免将后处理保留效果归给扩散。</p></details></div>
+<div class="checkpoint"><p>理解检查 · 要检验较大 strength 是否更改源图，要锁定哪些条件并比较哪些输出？</p><details class="answer" id="w10-part-26"><summary>查看解析</summary><p>固定源图、掩码、种子、提示、名义步数和模型，比较 0.35、0.65、0.95。记录实际执行步数，同时查看白区变化、原始输出和最终合成，避免将后处理保留效果归给扩散。</p></details></div>
 
 <h3 id="timing">Experiment records and timing（实验记录与耗时解释）</h3>
 
@@ -466,7 +469,7 @@
 
 <p>保存函数可导出 PNG、预览、GIF、元数据和可选张量；课件末尾 SAVE_RESULT=False，因此能确认的是展示过的图与记录。采样不依赖是否把每步都解码成图，开启额外 VAE 预览会消耗时间。做报告时可写清楚一次运行的次序：抽取真实 ε → 得到初态 → 预测噪声 → 估计干净样本 → 调度更新 → 最终图。</p>
 
-<div class="checkpoint"><p>理解检查 · 仅把预览帧数从 4 调到更多，为什么不宜用总运行时间断言采样器变慢？</p><details class="answer" id="w10-part-26"><summary>查看解析</summary><p>额外时间可能全花在 VAE 解码与转移。比较采样器应单独对齐设备、模型和步数并比较 generation_seconds。</p></details></div>
+<div class="checkpoint"><p>理解检查 · 仅把预览帧数从 4 调到更多，为什么不宜用总运行时间断言采样器变慢？</p><details class="answer" id="w10-part-27"><summary>查看解析</summary><p>额外时间可能全花在 VAE 解码与转移。比较采样器应单独对齐设备、模型和步数并比较 generation_seconds。</p></details></div>
 
 <h3 id="coverage">Source coverage and limitations（来源覆盖与资料限制）</h3>
 

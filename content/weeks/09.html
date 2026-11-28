@@ -278,6 +278,9 @@ hist = [bincount(a.ravel(), minlength=100) for a in word.reshape(400,15,15)]</co
 
 <p class="chapter-bridge">下一章选择图像作为实验对象。那里把坐标加入颜色特征，实际改变了“近”的含义，分组也随之改变。</p>
 
+<div class="worked-example" data-novice-bridge="graph-laplacian"><p class="callout-title">Construct the graph before solving（先检查图，再解特征向量）</p><p>教学补充｜给四个点的横坐标 0、1、4、5，令任意两点距离不超过 r 就连边。r=1 时只有 0–1、4–5，两组已由图断开；r=3 时 1–4 桥接，整图连通。连通本身不表示只能分一组，但图上的桥现在是分两组必须考虑的代价。这个阈值图用于说明图构建，不是课件中 RBF 权值的替代定义。</p></div>
+<p class="memory-cue">记忆线索 · 「数据看着像两团」不能代替「图真的把哪几条边连在一起」。</p>
+<div class="checkpoint"><p>理解检查 · 若 r=0.5，谱分组仍可唯一读出原来两组吗？</p><details class="answer"><summary>查看解析</summary><p>这时没有边，四点全孤立。图本身没提供应把哪两个点拼在一起的信息；先修正图构造再谈优化。</p></details></div>
 <p class="source">依据　<a href="../../materials/#lecture-9" data-original="Lecture9/Lecture9b.html" data-locator="Spectral-Clustering">Lecture9b.html</a>，单元 41–62</p>
 <h2 id="image-lab">Image Segmentation using Clustering（将图像分成区域）</h2>
 <p class="chapter-guide">同一种颜色可能分布在天与地。用采样窗口、位置和人工标注检查：什么样的相似性才符合这张图的分区？</p>

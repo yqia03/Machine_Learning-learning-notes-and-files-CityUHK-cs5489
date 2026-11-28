@@ -93,6 +93,9 @@
 
 <div class="checkpoint"><p>批内同一特征的值全为 7，γ=2、β=3 时训练输出是什么？</p><details class="answer" id="w07-part-7"><summary>查看解析</summary><p>每个值减均值为零，方差为零但 ε 保证分母非零。标准化后都是 0，最后均为 3。</p></details></div>
 
+<div class="worked-example" data-novice-bridge="batchnorm"><p class="callout-title">Batch Statistics at Inference（为何推断不重新看同批样本）</p><p>教学补充｜忽略极小的 ε 并先取缩放 1、偏置 0。若先按训练统计「均值 4、标准差 2」归一化，观测 6 总是变成 1。若推断时重新算当批统计，配 [2,6] 时 6 得 +1，配 [6,10] 时它却得 −1。普通使用场景下，同一张图不应仅因为同批另一张图变了就换预测，因此推断通常复用训练积累的统计量。</p></div>
+<p class="memory-cue">记忆线索 · 部署检查不是只跑得动，还要核对训练与评估模式。</p>
+<div class="checkpoint"><p>理解检查 · 在框架中关闭梯度是否等于切换到推断模式？</p><details class="answer" id="w07-part-8"><summary>查看解析</summary><p>不等于。少算梯度与改变 BN/Dropout 行为是不同开关；用框架的评估模式切换层行为。</p></details></div>
 <p class="source">来源（按原文件顺序，单元从 1 起计）　<a href="/Machine_Learning-learning-notes-and-files-CityUHK-cs5489/files/lecture-07/Lecture7a.html">Lecture7a.html</a>，单元 20–32；<a href="https://github.com/yqia03/Machine_Learning-learning-notes-and-files-CityUHK-cs5489/blob/main/materials/lecture-07/transcript.md">lecture transcript.md</a>，原文行 1005–1433</p>
 
 <p class="chapter-bridge">现在能把梯度传回来，还需要决定每次向这个方向走多少。</p>
@@ -110,7 +113,7 @@
 
 <p class="memory-cue">抽一个批次得到的是全体坡度的一次估计。</p>
 
-<div class="checkpoint"><p>两个样本梯度一正一负、大小相同，如果每步都把二者一起平均，会不会像单样本步那样左右晃动？</p><details class="answer" id="w07-part-8"><summary>查看解析</summary><p>在该点平均为零，这一来源的抽样波动消失。</p></details></div>
+<div class="checkpoint"><p>两个样本梯度一正一负、大小相同，如果每步都把二者一起平均，会不会像单样本步那样左右晃动？</p><details class="answer" id="w07-part-9"><summary>查看解析</summary><p>在该点平均为零，这一来源的抽样波动消失。</p></details></div>
 
 <p class="source">来源（按原文件顺序，单元从 1 起计）　<a href="/Machine_Learning-learning-notes-and-files-CityUHK-cs5489/files/lecture-07/Lecture7a.html">Lecture7a.html</a>，单元 34–35</p>
 
@@ -128,7 +131,7 @@
 
 <p class="memory-cue">设学习率时把“每批”或“每轮”一起写下，数值才有意义。</p>
 
-<div class="checkpoint"><p>希望一轮后 0.02 变为 0.019，却在 108 个批次后每批都乘 0.95，结果会怎样？</p><details class="answer" id="w07-part-9"><summary>查看解析</summary><p>会得到 0.02×0.95¹⁰⁸，远小于 0.019。应每轮乘一次 0.95，或把乘数换成它的 108 次方根并逐批更新。</p></details></div>
+<div class="checkpoint"><p>希望一轮后 0.02 变为 0.019，却在 108 个批次后每批都乘 0.95，结果会怎样？</p><details class="answer" id="w07-part-10"><summary>查看解析</summary><p>会得到 0.02×0.95¹⁰⁸，远小于 0.019。应每轮乘一次 0.95，或把乘数换成它的 108 次方根并逐批更新。</p></details></div>
 
 <p class="source">来源（按原文件顺序，单元从 1 起计）　<a href="/Machine_Learning-learning-notes-and-files-CityUHK-cs5489/files/lecture-07/Lecture7a.html">Lecture7a.html</a>，单元 35–50；<a href="https://github.com/yqia03/Machine_Learning-learning-notes-and-files-CityUHK-cs5489/blob/main/materials/lecture-07/transcript.md">lecture transcript.md</a>，原文行 1839–1980</p>
 
@@ -144,7 +147,7 @@
 
 <p class="memory-cue">在相同方向上，先前的速度会累加到这一步。</p>
 
-<div class="checkpoint"><p>若 α=0，速度还会记住早先小批的方向吗？</p><details class="answer" id="w07-part-10"><summary>查看解析</summary><p>不会，更新退化为本步的负梯度乘学习率。</p></details></div>
+<div class="checkpoint"><p>若 α=0，速度还会记住早先小批的方向吗？</p><details class="answer" id="w07-part-11"><summary>查看解析</summary><p>不会，更新退化为本步的负梯度乘学习率。</p></details></div>
 
 <p class="source">来源（按原文件顺序，单元从 1 起计）　<a href="/Machine_Learning-learning-notes-and-files-CityUHK-cs5489/files/lecture-07/Lecture7a.html">Lecture7a.html</a>，单元 51–52；<a href="https://github.com/yqia03/Machine_Learning-learning-notes-and-files-CityUHK-cs5489/blob/main/materials/lecture-07/transcript.md">lecture transcript.md</a>，原文行 2122–2409</p>
 
@@ -158,7 +161,7 @@
 
 <p class="memory-cue">普通动量在脚下量坡度，前瞻动量在惯性将到的位置量坡度。</p>
 
-<div class="checkpoint"><p>当旧速度为零时，在相同小批和同一点开始，两种方法这一步有何不同？</p><details class="answer" id="w07-part-11"><summary>查看解析</summary><p>前瞻点就是当前点，两者得到同一梯度与更新。差异要等到已有速度时才显现。</p></details></div>
+<div class="checkpoint"><p>当旧速度为零时，在相同小批和同一点开始，两种方法这一步有何不同？</p><details class="answer" id="w07-part-12"><summary>查看解析</summary><p>前瞻点就是当前点，两者得到同一梯度与更新。差异要等到已有速度时才显现。</p></details></div>
 
 <p class="source">来源（按原文件顺序，单元从 1 起计）　<a href="/Machine_Learning-learning-notes-and-files-CityUHK-cs5489/files/lecture-07/Lecture7a.html">Lecture7a.html</a>，单元 53</p>
 
@@ -174,7 +177,7 @@
 
 <p class="memory-cue">大步使随机偏移走得更远，小步让已经找到的区域更容易细调。</p>
 
-<div class="checkpoint"><p>若每个样本在某点的梯度完全相同，更小的批次能在该点额外产生多少抽样噪声？</p><details class="answer" id="w07-part-12"><summary>查看解析</summary><p>没有。无论抽到哪一个都是同一梯度，噪声探索这一解释在该点没有来源。</p></details></div>
+<div class="checkpoint"><p>若每个样本在某点的梯度完全相同，更小的批次能在该点额外产生多少抽样噪声？</p><details class="answer" id="w07-part-13"><summary>查看解析</summary><p>没有。无论抽到哪一个都是同一梯度，噪声探索这一解释在该点没有来源。</p></details></div>
 
 <p class="source">来源（按原文件顺序，单元从 1 起计）　<a href="/Machine_Learning-learning-notes-and-files-CityUHK-cs5489/files/lecture-07/Lecture7a.html">Lecture7a.html</a>，单元 54–58</p>
 
@@ -190,7 +193,7 @@
 
 <p class="memory-cue">AdaGrad 为过去的每一次平方梯度保留全额记录。</p>
 
-<div class="checkpoint"><p>一个坐标的梯度始终为 2，第 4 步的有效移动量是多少？</p><details class="answer" id="w07-part-13"><summary>查看解析</summary><p>r₄=16，忽略 δ，移动大小 2η/4=η/2。</p></details></div>
+<div class="checkpoint"><p>一个坐标的梯度始终为 2，第 4 步的有效移动量是多少？</p><details class="answer" id="w07-part-14"><summary>查看解析</summary><p>r₄=16，忽略 δ，移动大小 2η/4=η/2。</p></details></div>
 
 <p class="source">来源（按原文件顺序，单元从 1 起计）　<a href="/Machine_Learning-learning-notes-and-files-CityUHK-cs5489/files/lecture-07/Lecture7a.html">Lecture7a.html</a>，单元 60</p>
 
@@ -206,7 +209,7 @@
 
 <p class="memory-cue">历史乘遗忘系数，最近的梯度才决定当前尺度。</p>
 
-<div class="checkpoint"><p>刚出现一个大梯度，之后连续三步梯度为零，ρ=0.5，原累计影响剩多少？</p><details class="answer" id="w07-part-14"><summary>查看解析</summary><p>剩原来的 0.5³=1/8。因为后面三次都只把旧量乘 0.5。</p></details></div>
+<div class="checkpoint"><p>刚出现一个大梯度，之后连续三步梯度为零，ρ=0.5，原累计影响剩多少？</p><details class="answer" id="w07-part-15"><summary>查看解析</summary><p>剩原来的 0.5³=1/8。因为后面三次都只把旧量乘 0.5。</p></details></div>
 
 <p class="source">来源（按原文件顺序，单元从 1 起计）　<a href="/Machine_Learning-learning-notes-and-files-CityUHK-cs5489/files/lecture-07/Lecture7a.html">Lecture7a.html</a>，单元 60</p>
 
@@ -224,7 +227,7 @@
 
 <p class="memory-cue">方向看带符号梯度，尺度看梯度平方；前者可以相消，后者不会。</p>
 
-<div class="checkpoint"><p>梯度连续正负交替且绝对值都为 2，Adam 的哪一个量会出现正负抵消？</p><details class="answer" id="w07-part-15"><summary>查看解析</summary><p>一阶矩会部分抵消。二阶矩每次看到的都是 4，只反映幅度；这也是把两个估计分开保存的原因。</p></details></div>
+<div class="checkpoint"><p>梯度连续正负交替且绝对值都为 2，Adam 的哪一个量会出现正负抵消？</p><details class="answer" id="w07-part-16"><summary>查看解析</summary><p>一阶矩会部分抵消。二阶矩每次看到的都是 4，只反映幅度；这也是把两个估计分开保存的原因。</p></details></div>
 
 <p class="source">来源（按原文件顺序，单元从 1 起计）　<a href="/Machine_Learning-learning-notes-and-files-CityUHK-cs5489/files/lecture-07/Lecture7a.html">Lecture7a.html</a>，单元 61–65</p>
 
@@ -241,7 +244,7 @@
 
 <p class="memory-cue">真类能否进候选名单与能否排第一，是两种评测要求。</p>
 
-<div class="checkpoint"><p>真类排第 3 名，top-1、top-5 各记几次错误？</p><details class="answer" id="w07-part-16"><summary>查看解析</summary><p>分别记一次、零次；比较架构必须先对齐指标。</p></details></div>
+<div class="checkpoint"><p>真类排第 3 名，top-1、top-5 各记几次错误？</p><details class="answer" id="w07-part-17"><summary>查看解析</summary><p>分别记一次、零次；比较架构必须先对齐指标。</p></details></div>
 
 <p class="source">来源（按原文件顺序，单元从 1 起计）　<a href="/Machine_Learning-learning-notes-and-files-CityUHK-cs5489/files/lecture-07/Lecture7b.html">Lecture7b.html</a>，单元 7–9</p>
 
@@ -271,7 +274,7 @@
 
 <p class="memory-cue">步幅一时每叠一层 3×3，边长再多覆盖两格。</p>
 
-<div class="checkpoint"><p>三个相同通道数的 3×3 核串联，对比一个 7×7 核，覆盖及权重数怎样？</p><details class="answer" id="w07-part-17"><summary>查看解析</summary><p>覆盖边长 1+2+2+2=7。每层忽略偏置共 27C²，单层为 49C²；多层还可插入更多非线性。</p></details></div>
+<div class="checkpoint"><p>三个相同通道数的 3×3 核串联，对比一个 7×7 核，覆盖及权重数怎样？</p><details class="answer" id="w07-part-18"><summary>查看解析</summary><p>覆盖边长 1+2+2+2=7。每层忽略偏置共 27C²，单层为 49C²；多层还可插入更多非线性。</p></details></div>
 
 <p class="source">来源（按原文件顺序，单元从 1 起计）　<a href="/Machine_Learning-learning-notes-and-files-CityUHK-cs5489/files/lecture-07/Lecture7b.html">Lecture7b.html</a>，单元 12–13</p>
 
@@ -283,7 +286,7 @@
 
 <p class="memory-cue">并行看不同尺度，先对齐空间再拼通道。</p>
 
-<div class="checkpoint"><p>四支输出空间大小为 16×16、16×16、14×14、16×16，能直接拼通道吗？</p><details class="answer" id="w07-part-18"><summary>查看解析</summary><p>不能。行列必须一一对齐，应先检查卷积填充、步幅等设置。</p></details></div>
+<div class="checkpoint"><p>四支输出空间大小为 16×16、16×16、14×14、16×16，能直接拼通道吗？</p><details class="answer" id="w07-part-19"><summary>查看解析</summary><p>不能。行列必须一一对齐，应先检查卷积填充、步幅等设置。</p></details></div>
 
 <p class="source">来源（按原文件顺序，单元从 1 起计）　<a href="/Machine_Learning-learning-notes-and-files-CityUHK-cs5489/files/lecture-07/Lecture7b.html">Lecture7b.html</a>，单元 14–15</p>
 
@@ -299,7 +302,7 @@
 
 <p class="memory-cue">中间层旁边的分类头给它一条更短的监督通路。</p>
 
-<div class="checkpoint"><p>推断时去掉这条旁支会切断主任务吗？</p><details class="answer" id="w07-part-19"><summary>查看解析</summary><p>只要主输出沿独立主路径计算，去掉训练旁支即可。浅层在训练中已得到它的梯度。</p></details></div>
+<div class="checkpoint"><p>推断时去掉这条旁支会切断主任务吗？</p><details class="answer" id="w07-part-20"><summary>查看解析</summary><p>只要主输出沿独立主路径计算，去掉训练旁支即可。浅层在训练中已得到它的梯度。</p></details></div>
 
 <p class="source">来源（按原文件顺序，单元从 1 起计）　<a href="/Machine_Learning-learning-notes-and-files-CityUHK-cs5489/files/lecture-07/Lecture7b.html">Lecture7b.html</a>，单元 15–17；<a href="https://github.com/yqia03/Machine_Learning-learning-notes-and-files-CityUHK-cs5489/blob/main/materials/lecture-07/transcript.md">lecture transcript.md</a>，原文行 3255–3390（浅层监督通路）</p>
 
@@ -313,7 +316,7 @@
 
 <p class="memory-cue">在不同任务的路径汇合处才加各自的梯度。</p>
 
-<div class="checkpoint"><p>坐标损失权重设为零，能继续通过这项监督训练共同骨干吗？</p><details class="answer" id="w07-part-20"><summary>查看解析</summary><p>不能。其梯度贡献整项乘零，骨干此时只接收其他任务的监督。</p></details></div>
+<div class="checkpoint"><p>坐标损失权重设为零，能继续通过这项监督训练共同骨干吗？</p><details class="answer" id="w07-part-21"><summary>查看解析</summary><p>不能。其梯度贡献整项乘零，骨干此时只接收其他任务的监督。</p></details></div>
 
 <p class="source">来源（按原文件顺序，单元从 1 起计）　<a href="/Machine_Learning-learning-notes-and-files-CityUHK-cs5489/files/lecture-07/Lecture7b.html">Lecture7b.html</a>，单元 18–19</p>
 
@@ -329,7 +332,7 @@
 
 <p class="memory-cue">跳接先把旧表示送到出口，训练只需学要修正的部分。</p>
 
-<div class="checkpoint"><p>在相同形状的恒等捷径块中，F(x) 恰好为零时输出是多少？</p><details class="answer" id="w07-part-21"><summary>查看解析</summary><p>输出仍是 x，输入不经变换即可通过。</p></details></div>
+<div class="checkpoint"><p>在相同形状的恒等捷径块中，F(x) 恰好为零时输出是多少？</p><details class="answer" id="w07-part-22"><summary>查看解析</summary><p>输出仍是 x，输入不经变换即可通过。</p></details></div>
 
 <p class="source">来源（按原文件顺序，单元从 1 起计）　<a href="/Machine_Learning-learning-notes-and-files-CityUHK-cs5489/files/lecture-07/Lecture7b.html">Lecture7b.html</a>，单元 20–30</p>
 
@@ -345,7 +348,7 @@
 
 <p class="memory-cue">每个二选一路口都让可走的结构路径数翻倍，但许多路径共用参数。</p>
 
-<div class="checkpoint"><p>四个保持形状的残差块中，恰经过一条残差分支有几条路径？</p><details class="answer" id="w07-part-22"><summary>查看解析</summary><p>四条，选其中一个块走残差，其余三个选直通。并非四个各自拟合的模型。</p></details></div>
+<div class="checkpoint"><p>四个保持形状的残差块中，恰经过一条残差分支有几条路径？</p><details class="answer" id="w07-part-23"><summary>查看解析</summary><p>四条，选其中一个块走残差，其余三个选直通。并非四个各自拟合的模型。</p></details></div>
 
 <p class="source">来源（按原文件顺序，单元从 1 起计）　<a href="/Machine_Learning-learning-notes-and-files-CityUHK-cs5489/files/lecture-07/Lecture7b.html">Lecture7b.html</a>，单元 25–30</p>
 
@@ -357,7 +360,7 @@
 
 <p class="memory-cue">拼接后的通道数是旧通道数加上每层新增数。</p>
 
-<div class="checkpoint"><p>两支各 32 通道，做残差加法和按 DenseNet 拼接分别得几通道？</p><details class="answer" id="w07-part-23"><summary>查看解析</summary><p>加法得 32，拼接得 64；下一层输入尺寸也随之变化。</p></details></div>
+<div class="checkpoint"><p>两支各 32 通道，做残差加法和按 DenseNet 拼接分别得几通道？</p><details class="answer" id="w07-part-24"><summary>查看解析</summary><p>加法得 32，拼接得 64；下一层输入尺寸也随之变化。</p></details></div>
 
 <p class="source">来源（按原文件顺序，单元从 1 起计）　<a href="/Machine_Learning-learning-notes-and-files-CityUHK-cs5489/files/lecture-07/Lecture7b.html">Lecture7b.html</a>，单元 31</p>
 
@@ -375,7 +378,7 @@
 
 <p class="memory-cue">DenseNet 把以前的通道留下，SE 根据本图的内容再调各通道音量。</p>
 
-<div class="checkpoint"><p>若同一通道左上角应放大、右下角应压低，一个 SE 门值够吗？</p><details class="answer" id="w07-part-24"><summary>查看解析</summary><p>单个门值作用于该通道所有位置，无法分别调这两个位置。空间注意力或按位置混合信息的机制更贴近这个要求。</p></details></div>
+<div class="checkpoint"><p>若同一通道左上角应放大、右下角应压低，一个 SE 门值够吗？</p><details class="answer" id="w07-part-25"><summary>查看解析</summary><p>单个门值作用于该通道所有位置，无法分别调这两个位置。空间注意力或按位置混合信息的机制更贴近这个要求。</p></details></div>
 
 <p class="source">来源（按原文件顺序，单元从 1 起计）　<a href="/Machine_Learning-learning-notes-and-files-CityUHK-cs5489/files/lecture-07/Lecture7b.html">Lecture7b.html</a>，单元 32–35</p>
 
@@ -396,7 +399,7 @@
 
 <div class="math-display"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>A</mi><mo>=</mo><msub><mrow><mi mathvariant="normal">s</mi><mi mathvariant="normal">o</mi><mi mathvariant="normal">f</mi><mi mathvariant="normal">t</mi><mi mathvariant="normal">m</mi><mi mathvariant="normal">a</mi><mi mathvariant="normal">x</mi></mrow><mrow><mi mathvariant="normal">c</mi><mi mathvariant="normal">o</mi><mi mathvariant="normal">l</mi><mi mathvariant="normal">u</mi><mi mathvariant="normal">m</mi><mi mathvariant="normal">n</mi></mrow></msub><mspace width="-0.167em"></mspace><mrow><mo stretchy="true" form="prefix">(</mo><mfrac><mrow><msup><mi>K</mi><mi>⊤</mi></msup><mi>Q</mi></mrow><msqrt><msub><mi>d</mi><mi>k</mi></msub></msqrt></mfrac><mo stretchy="true" form="postfix">)</mo></mrow><mo>,</mo><mspace width="2.0em"></mspace><msub><mi>o</mi><mi>j</mi></msub><mo>=</mo><munder><mo>∑</mo><mi>i</mi></munder><msub><mi>A</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><msub><mi>v</mi><mi>i</mi></msub><mo>,</mo><mspace width="2.0em"></mspace><mi>O</mi><mo>=</mo><mi>V</mi><mi>A</mi></mrow></semantics></math></div>
 
-<details class="prerequisite" id="w07-part-25"><summary>基础补充 · 为什么除以根号维数？</summary><p>点积把 dₖ 对坐标的乘积相加。如果坐标近似独立、中心为零、方差数量级接近一，和的方差会随维数增长；除以 √dₖ 让分数的典型幅度更稳，减少 softmax 过早集中在单一位置。这是尺度动机，不要求任意训练特征都精确独立。</p></details>
+<details class="prerequisite" id="w07-part-26"><summary>基础补充 · 为什么除以根号维数？</summary><p>点积把 dₖ 对坐标的乘积相加。如果坐标近似独立、中心为零、方差数量级接近一，和的方差会随维数增长；除以 √dₖ 让分数的典型幅度更稳，减少 softmax 过早集中在单一位置。这是尺度动机，不要求任意训练特征都精确独立。</p></details>
 
 <div class="worked-example"><p class="callout-title">推演与示范</p><p>教学示例：取 dₖ=1，两个键为 0、1，某个查询为 ln 3。打分为 0、ln 3，指数变成 1、3，归一化为 1/4、3/4。若两个值为 4、12，输出就是 1/4×4+3/4×12=10。键决定混合比例，值决定实际传给查询者的内容。两个查询可得到不同混合结果。</p></div>
 
@@ -404,7 +407,7 @@
 
 <p class="memory-cue">每个查询先和键比，再按比出来的比例取值；看课件列约定时，一列服务一个查询。</p>
 
-<div class="checkpoint"><p>只把第二个值从 12 改成 20，Q 与 K 全部不变，新的注意力权重和输出如何？</p><details class="answer" id="w07-part-26"><summary>查看解析</summary><p>权重仍为 1/4、3/4，输出变为 1+15=16。改变被传递的内容本身不会重算这次的匹配比例。</p></details></div>
+<div class="checkpoint"><p>只把第二个值从 12 改成 20，Q 与 K 全部不变，新的注意力权重和输出如何？</p><details class="answer" id="w07-part-27"><summary>查看解析</summary><p>权重仍为 1/4、3/4，输出变为 1+15=16。改变被传递的内容本身不会重算这次的匹配比例。</p></details></div>
 
 <p class="source">来源（按原文件顺序，单元从 1 起计）　<a href="/Machine_Learning-learning-notes-and-files-CityUHK-cs5489/files/lecture-07/Lecture7b.html">Lecture7b.html</a>，单元 35–40；<a href="https://github.com/yqia03/Machine_Learning-learning-notes-and-files-CityUHK-cs5489/blob/main/materials/lecture-07/transcript.md">lecture transcript.md</a>，原文行 5078–5641（位置间匹配）</p>
 
@@ -420,7 +423,7 @@
 
 <p class="memory-cue">各头先独自决定混合比例，拼接后才投影回残差所需的维度。</p>
 
-<div class="checkpoint"><p>如果每头输出 32 维、八个头，希望与 512 维输入相加，输出投影矩阵应是什么形状？</p><details class="answer" id="w07-part-27"><summary>查看解析</summary><p>拼接后 256 维，按列约定投影矩阵应为 512×256，位置数不变。</p></details></div>
+<div class="checkpoint"><p>如果每头输出 32 维、八个头，希望与 512 维输入相加，输出投影矩阵应是什么形状？</p><details class="answer" id="w07-part-28"><summary>查看解析</summary><p>拼接后 256 维，按列约定投影矩阵应为 512×256，位置数不变。</p></details></div>
 
 <p class="source">来源（按原文件顺序，单元从 1 起计）　<a href="/Machine_Learning-learning-notes-and-files-CityUHK-cs5489/files/lecture-07/Lecture7b.html">Lecture7b.html</a>，单元 41–42</p>
 
@@ -434,7 +437,7 @@
 
 <p class="memory-cue">把词放在新位置，需要用新位置的坐标重组输入。</p>
 
-<div class="checkpoint"><p>交换“猫追狗”和“狗追猫”的内容词而且没有任何位置提示，纯自注意力能凭什么辨两种顺序？</p><details class="answer" id="w07-part-28"><summary>查看解析</summary><p>仅由同样三组内容向量构成的输入会使输出相应置换，位置无从给关系提供信息。加上与位置绑定的向量后，词与角色就可以不同。</p></details></div>
+<div class="checkpoint"><p>交换“猫追狗”和“狗追猫”的内容词而且没有任何位置提示，纯自注意力能凭什么辨两种顺序？</p><details class="answer" id="w07-part-29"><summary>查看解析</summary><p>仅由同样三组内容向量构成的输入会使输出相应置换，位置无从给关系提供信息。加上与位置绑定的向量后，词与角色就可以不同。</p></details></div>
 
 <p class="source">来源（按原文件顺序，单元从 1 起计）　<a href="/Machine_Learning-learning-notes-and-files-CityUHK-cs5489/files/lecture-07/Lecture7b.html">Lecture7b.html</a>，单元 36–37、43–44；<a href="https://github.com/yqia03/Machine_Learning-learning-notes-and-files-CityUHK-cs5489/blob/main/materials/lecture-07/transcript.md">lecture transcript.md</a>，原文行 6063–6205</p>
 
@@ -448,7 +451,7 @@
 
 <p class="memory-cue">生成目标词时只能取已知上下文；翻译的源句可以完整编码。</p>
 
-<div class="checkpoint"><p>预测当前目标词时，遮挡目标语言的未来词，是否还可以查完整源句？</p><details class="answer" id="w07-part-29"><summary>查看解析</summary><p>可以。原始 encoder–decoder 翻译在生成前已经拿到完整源句。因果限制作用于目标序列的自注意力，另一路交叉注意力可查询编码器。</p></details></div>
+<div class="checkpoint"><p>预测当前目标词时，遮挡目标语言的未来词，是否还可以查完整源句？</p><details class="answer" id="w07-part-30"><summary>查看解析</summary><p>可以。原始 encoder–decoder 翻译在生成前已经拿到完整源句。因果限制作用于目标序列的自注意力，另一路交叉注意力可查询编码器。</p></details></div>
 
 <p class="source">来源（按原文件顺序，单元从 1 起计）　<a href="/Machine_Learning-learning-notes-and-files-CityUHK-cs5489/files/lecture-07/Lecture7b.html">Lecture7b.html</a>，单元 45</p>
 
@@ -462,7 +465,7 @@
 
 <p class="memory-cue">图块越小，序列越长，单头一次需比较的位置对近似按块数的平方增加。</p>
 
-<div class="checkpoint"><p>图变成 112×112，仍用 16×16 块并加一个 class token，注意力矩阵边长是多少？</p><details class="answer" id="w07-part-30"><summary>查看解析</summary><p>每边 7 块，7×7+1=50 个位置，矩阵为 50×50。</p></details></div>
+<div class="checkpoint"><p>图变成 112×112，仍用 16×16 块并加一个 class token，注意力矩阵边长是多少？</p><details class="answer" id="w07-part-31"><summary>查看解析</summary><p>每边 7 块，7×7+1=50 个位置，矩阵为 50×50。</p></details></div>
 
 <p class="source">来源（按原文件顺序，单元从 1 起计）　<a href="/Machine_Learning-learning-notes-and-files-CityUHK-cs5489/files/lecture-07/Lecture7b.html">Lecture7b.html</a>，单元 46–48；<a href="https://github.com/yqia03/Machine_Learning-learning-notes-and-files-CityUHK-cs5489/blob/main/materials/lecture-07/transcript.md">lecture transcript.md</a>，原文行 5924–6205（局部窗口与图块位置）</p>
 
@@ -476,7 +479,7 @@
 
 <p class="memory-cue">比较两个模型时，预训练数据、训练预算及评测集都要同时说明。</p>
 
-<div class="checkpoint"><p>一个用 JFT 预训练的 ViT 胜过只用 ImageNet-1k 的 CNN，能只归功于 Transformer 架构吗？</p><details class="answer" id="w07-part-31"><summary>查看解析</summary><p>不能。数据规模也改变了；要分辨架构贡献，应尽量固定数据和预算再比较。</p></details></div>
+<div class="checkpoint"><p>一个用 JFT 预训练的 ViT 胜过只用 ImageNet-1k 的 CNN，能只归功于 Transformer 架构吗？</p><details class="answer" id="w07-part-32"><summary>查看解析</summary><p>不能。数据规模也改变了；要分辨架构贡献，应尽量固定数据和预算再比较。</p></details></div>
 
 <p class="source">来源（按原文件顺序，单元从 1 起计）　<a href="/Machine_Learning-learning-notes-and-files-CityUHK-cs5489/files/lecture-07/Lecture7b.html">Lecture7b.html</a>，单元 48–52</p>
 
@@ -492,7 +495,7 @@
 
 <p class="memory-cue">缩放公式拟合的是几项剩余损失，改变一项只能减少那一项。</p>
 
-<div class="checkpoint"><p>固定 N 而让 T 很大，若系数和指数为正，式子的预测趋向零吗？</p><details class="answer" id="w07-part-32"><summary>查看解析</summary><p>数据项趋向零，但底限 L₀ 与参数项 B N 的负 β 次幂仍在。还要先确认所用数据和模型是否属于拟合适用范围。</p></details></div>
+<div class="checkpoint"><p>固定 N 而让 T 很大，若系数和指数为正，式子的预测趋向零吗？</p><details class="answer" id="w07-part-33"><summary>查看解析</summary><p>数据项趋向零，但底限 L₀ 与参数项 B N 的负 β 次幂仍在。还要先确认所用数据和模型是否属于拟合适用范围。</p></details></div>
 
 <p class="source">来源（按原文件顺序，单元从 1 起计）　<a href="/Machine_Learning-learning-notes-and-files-CityUHK-cs5489/files/lecture-07/Lecture7b.html">Lecture7b.html</a>，单元 49–52</p>
 
@@ -517,7 +520,7 @@
 
 <p class="memory-cue">换任务时可保留“怎样描述图像”，再学习“怎样从描述选新标签”。</p>
 
-<div class="checkpoint"><p>若要在照片中标出甜品的位置，只有 2048 个空间平均值，能直接知道哪一格发亮吗？</p><details class="answer" id="w07-part-33"><summary>查看解析</summary><p>不能。把 7×7 位置的激活换序，平均值不变；定位模型应保留有坐标的特征图等信息。</p></details></div>
+<div class="checkpoint"><p>若要在照片中标出甜品的位置，只有 2048 个空间平均值，能直接知道哪一格发亮吗？</p><details class="answer" id="w07-part-34"><summary>查看解析</summary><p>不能。把 7×7 位置的激活换序，平均值不变；定位模型应保留有坐标的特征图等信息。</p></details></div>
 
 <p class="source">来源（按原文件顺序，单元从 1 起计）　<a href="/Machine_Learning-learning-notes-and-files-CityUHK-cs5489/files/lecture-07/Lecture7b.html">Lecture7b.html</a>，单元 53–75；<a href="https://github.com/yqia03/Machine_Learning-learning-notes-and-files-CityUHK-cs5489/blob/main/materials/lecture-07/transcript.md">lecture transcript.md</a>，原文行 6623–6898（池化特征与定位）</p>
 
@@ -539,7 +542,7 @@ head = nn.Sequential(nn.Linear(2048, 32), nn.ReLU(), nn.Linear(32, 2))</code></p
 
 <p class="memory-cue">特征若固定就可以缓存；骨干若要学习，损失必须能经过新头传回骨干。</p>
 
-<div class="checkpoint"><p>已把全部图像压成 2048 维存盘，之后只用这些向量训练 MLP，原卷积核会改变吗？</p><details class="answer" id="w07-part-34"><summary>查看解析</summary><p>不会。计算图从已保存的向量开始，卷积核没有参与这一轮前向和反向计算。它是固定特征上的新头训练。</p></details></div>
+<div class="checkpoint"><p>已把全部图像压成 2048 维存盘，之后只用这些向量训练 MLP，原卷积核会改变吗？</p><details class="answer" id="w07-part-35"><summary>查看解析</summary><p>不会。计算图从已保存的向量开始，卷积核没有参与这一轮前向和反向计算。它是固定特征上的新头训练。</p></details></div>
 
 <p class="source">来源（按原文件顺序，单元从 1 起计）　<a href="/Machine_Learning-learning-notes-and-files-CityUHK-cs5489/files/lecture-07/Lecture7b.html">Lecture7b.html</a>，单元 76–104；<a href="https://github.com/yqia03/Machine_Learning-learning-notes-and-files-CityUHK-cs5489/blob/main/Tutorials/tutorial-07/Tutorial7-torch.ipynb">tutorial7/Tutorial7-torch.ipynb</a>，单元 31（可选实验）</p>
 
@@ -564,7 +567,7 @@ with torch.no_grad():
 
 <p class="memory-cue">每张图有一行特征，所有划分保留同一行索引；用训练内验证决定哪个模型出场。</p>
 
-<div class="checkpoint"><p>随机森林的五折分数低于 SVM、测试却略高，能说明五折程序出错了吗？</p><details class="answer" id="w07-part-35"><summary>查看解析</summary><p>不能。两者来自不同有限样本划分，排序可能变化。检查代码时先确认划分、指标与行索引，不能从这一对分数反推错误。</p></details></div>
+<div class="checkpoint"><p>随机森林的五折分数低于 SVM、测试却略高，能说明五折程序出错了吗？</p><details class="answer" id="w07-part-36"><summary>查看解析</summary><p>不能。两者来自不同有限样本划分，排序可能变化。检查代码时先确认划分、指标与行索引，不能从这一对分数反推错误。</p></details></div>
 
 <p class="source">来源（按原文件顺序，单元从 1 起计）　<a href="https://github.com/yqia03/Machine_Learning-learning-notes-and-files-CityUHK-cs5489/blob/main/Tutorials/tutorial-07/Tutorial7-torch.ipynb">tutorial7/Tutorial7-torch.ipynb</a>，单元 6–29；<span>配套练习的既有运行记录</span>，单元 7–30；<a href="https://github.com/yqia03/Machine_Learning-learning-notes-and-files-CityUHK-cs5489/blob/main/Tutorials/tutorial-07/cakes-data.md">tutorial7/cakes.zip</a>，cakes/ 八个类别目录的 JPEG</p>
 
@@ -584,7 +587,7 @@ with torch.no_grad():
 
 <p class="memory-cue">准确率看总共猜对几张，行内召回看哪种真类容易被丢掉。</p>
 
-<div class="checkpoint"><p>逻辑回归和 MLP 都错 53 张，能推出它们错在完全相同的图片上吗？</p><details class="answer" id="w07-part-36"><summary>查看解析</summary><p>不能。分类型正确数已不同，所以错误集合也有差别；要精确知道哪些图片改变，按相同测试索引逐张比较预测。</p></details></div>
+<div class="checkpoint"><p>逻辑回归和 MLP 都错 53 张，能推出它们错在完全相同的图片上吗？</p><details class="answer" id="w07-part-37"><summary>查看解析</summary><p>不能。分类型正确数已不同，所以错误集合也有差别；要精确知道哪些图片改变，按相同测试索引逐张比较预测。</p></details></div>
 
 <p class="source">来源（按原文件顺序，单元从 1 起计）　<a href="https://github.com/yqia03/Machine_Learning-learning-notes-and-files-CityUHK-cs5489/blob/main/Tutorials/tutorial-07/Tutorial7-torch.ipynb">tutorial7/Tutorial7-torch.ipynb</a>，单元 26–41；<span>配套练习的既有运行记录</span>，单元 27–40</p>
 

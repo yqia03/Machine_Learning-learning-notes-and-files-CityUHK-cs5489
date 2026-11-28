@@ -91,6 +91,9 @@ pred = clf.predict(Wt[:, :20])</code></pre>
 
 <div class="checkpoint"><p>能否用 PCA 拟合训练集后，再对测试集单独 fit？</p><details class="answer"><summary>查看解析</summary><p>同一输入可能得到不同均值、轴、轴向符号。分类器只认识训练坐标系，应调用训练模型的 transform。</p></details></div>
 
+<div class="worked-example" data-novice-bridge="explained-variance"><p class="callout-title">Small Variance, Strong Signal（低方差也能区分类别）</p><p>教学补充｜四点为 (−10,−1)、(10,−1)、(−10,1)、(10,1)，按第二个坐标是否大于零分组。两轴均值为零，协方差为零，沿第一轴的方差是 100，沿第二轴是 1。PCA 留第一轴保留约 99% 方差，但在 −10 或 10 的投影位置各有两个不同标签，无法只靠投影值完美区分。</p></div>
+<p class="memory-cue">记忆线索 · PCA 不看标签；波动最大的方向，不一定是标签变化的方向。</p>
+<div class="checkpoint"><p>理解检查 · 不改变样本，只把任务改成预测第一个坐标的正负，留第一轴够用吗？</p><details class="answer"><summary>查看解析</summary><p>够。投影保留 −10 或 10，直接包含新任务需要的区别；表示是否足够应由目标决定。</p></details></div>
 <p class="source">依据　<a href="../../materials/#lecture-8" data-original="Lecture8/Lecture8a.html" data-locator="How-to-choose-the-number-of-principal-components?">Lecture8a.html</a>，单元 40–64；<a href="../../materials/#lecture-8" data-original="Lecture8/transcript8.md">transcript8.md</a>，第 4557–4976 行</p>
 
 <h3 id="random-projection" data-aliases="RP|Johnson-Lindenstrauss|JL">Random Projections（随机投影与稀疏随机投影）</h3>

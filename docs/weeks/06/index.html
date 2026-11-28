@@ -169,6 +169,9 @@
 
 <div class="checkpoint"><p>在上述两层后加宽 5、步幅 1 的第三层，它的中心间距和感受野各是多少？</p><details class="answer" id="w06-part-11"><summary>查看解析</summary><p>中心间距沿用 4，覆盖宽度由 13 增至 13+4×4=29。输出可以有 7 格，但其中一个位置已能跨越接近整张 28 格图的区域。</p></details></div>
 
+<div class="worked-example" data-novice-bridge="receptive"><p class="callout-title">Padding vs. coverage（填充宽度不等于真实信息）</p><p>教学补充｜五格输入 [a,b,c,d,e]，用宽 3、步幅 1、左右各补一格零的卷积。第一个输出读 [0,a,b]，中间输出读 [b,c,d]，末尾读 [d,e,0]。它们的理论窗口都宽 3，但边缘只覆盖两个真实输入。即使两处窗口结构相同，填充值也可能让边缘响应与平移后的内部响应不同。</p></div>
+<p class="memory-cue">记忆线索 · 感受野描述连接到的位置，不能把补零当作观察到的像素。</p>
+<div class="checkpoint"><p>理解检查 · 若去掉填充，五格输入会产生几个输出？</p><details class="answer" id="w06-part-12"><summary>查看解析</summary><p>长度变成 3，三个窗口 [a,b,c]、[b,c,d]、[c,d,e] 都只接触真实数据。</p></details></div>
 <p class="source">来源（按原文件顺序，单元从 1 起计）　<a href="/Machine_Learning-learning-notes-and-files-CityUHK-cs5489/files/lecture-06/Lecture6a.html">Lecture6a.html</a>，单元 55–58；<a href="https://github.com/yqia03/Machine_Learning-learning-notes-and-files-CityUHK-cs5489/blob/main/materials/lecture-06/transcript.md">transcript.md</a>，原文行 1864–2006</p>
 
 <h3 id="mnist">Shallow and Deep CNN Architectures（浅层与深层数字分类器）</h3>
@@ -192,7 +195,7 @@ logits = fc2(torch.relu(fc1(h)))   # 一个样本对应十个分数</code></pre>
 
 <p class="memory-cue">按批次逐张压平空间和通道，保留每张样本自己的十个分数。</p>
 
-<div class="checkpoint"><p>若把 50 张的批次也一并展平，为什么不能直接接收 1960 个输入的层？</p><details class="answer" id="w06-part-12"><summary>查看解析</summary><p>总长度成了 50×1960，丧失了样本边界；应保留 50 行，每行各有 1960 项，再逐行使用同一组分类权重。</p></details></div>
+<div class="checkpoint"><p>若把 50 张的批次也一并展平，为什么不能直接接收 1960 个输入的层？</p><details class="answer" id="w06-part-13"><summary>查看解析</summary><p>总长度成了 50×1960，丧失了样本边界；应保留 50 行，每行各有 1960 项，再逐行使用同一组分类权重。</p></details></div>
 
 <p class="source">来源（按原文件顺序，单元从 1 起计）　<a href="/Machine_Learning-learning-notes-and-files-CityUHK-cs5489/files/lecture-06/Lecture6a.html">Lecture6a.html</a>，单元 59–82</p>
 
@@ -213,7 +216,7 @@ logits = fc2(torch.relu(fc1(h)))   # 一个样本对应十个分数</code></pre>
 
 <div class="worked-example"><p class="callout-title">推演与示范</p><p>教学示例：w=2、η=0.1、λ=0.5、预测损失的导数为 −3；惩罚的导数是 1，总导数 −2，更新得 2.2。无惩罚会变成 2.3，因此“衰减”说的是单独的收缩项，最终权重仍可变大。在平稳点，预测损失的梯度与 λw 相互抵消。</p></div>
 
-<details class="prerequisite" id="w06-part-13"><summary>基础补充 · 二次函数的斜率</summary><p>把 w 替成 w+h，平方增加 2wh+h²。除以 h 后 h 趋近 0，剩 2w；乘 λ/2 就是 λw。这解释了系数 1/2 的便利。</p></details>
+<details class="prerequisite" id="w06-part-14"><summary>基础补充 · 二次函数的斜率</summary><p>把 w 替成 w+h，平方增加 2wh+h²。除以 h 后 h 趋近 0，剩 2w；乘 λ/2 就是 λw。这解释了系数 1/2 的便利。</p></details>
 
 <p>含 ReLU 的连续两层有正比例缩放自由度：r(z)=max(0,z) 满足 r(cz)=c r(z)，c&gt;0。内层 B 乘 c，外层 A 除以 c，输出不变。若只惩罚 B，可用极小 c 人为降罚，把尺度挪到 A。两层的权重一起受罚才约束住这条自由度。此推理针对这个无额外项的结构；无需据此给每个偏置都施加相同惩罚。</p>
 
@@ -226,7 +229,7 @@ loss = criterion(logits, labels) + penalty</code></pre>
 
 <p class="memory-cue">惩罚给更新加一个拉向零的分量，数据仍可把参数往外推。</p>
 
-<div class="checkpoint"><p>对单个正权重 w=3，λ=1，平方罚 w²/2 与范数罚 绝对值除以 2 的导数是否相等？</p><details class="answer" id="w06-part-14"><summary>查看解析</summary><p>分别为 3 与 0.5。仅前者产生与原权重成正比的衰减；取范数时省去平方会改变优化目标。</p></details></div>
+<div class="checkpoint"><p>对单个正权重 w=3，λ=1，平方罚 w²/2 与范数罚 绝对值除以 2 的导数是否相等？</p><details class="answer" id="w06-part-15"><summary>查看解析</summary><p>分别为 3 与 0.5。仅前者产生与原权重成正比的衰减；取范数时省去平方会改变优化目标。</p></details></div>
 
 <p class="source">来源（按原文件顺序，单元从 1 起计）　<a href="/Machine_Learning-learning-notes-and-files-CityUHK-cs5489/files/lecture-06/Lecture6b.html">Lecture6b.html</a>，单元 11–23；<a href="https://github.com/yqia03/Machine_Learning-learning-notes-and-files-CityUHK-cs5489/blob/main/materials/lecture-06/transcript.md">transcript.md</a>，原文行 2570–2857</p>
 
@@ -244,7 +247,7 @@ loss = criterion(logits, labels) + penalty</code></pre>
 
 <p class="memory-cue">分开记录何时停止与哪轮最佳，最后取回后者。</p>
 
-<div class="checkpoint"><p>假如第 3 轮验证损失下降，但预测类别一个也没变，以验证准确率为指标会清零耐心吗？</p><details class="answer" id="w06-part-15"><summary>查看解析</summary><p>若规则要求严格改善，就不会。更确信正确答案可使损失下降，却未改变正确个数。</p></details></div>
+<div class="checkpoint"><p>假如第 3 轮验证损失下降，但预测类别一个也没变，以验证准确率为指标会清零耐心吗？</p><details class="answer" id="w06-part-16"><summary>查看解析</summary><p>若规则要求严格改善，就不会。更确信正确答案可使损失下降，却未改变正确个数。</p></details></div>
 
 <p class="source">来源（按原文件顺序，单元从 1 起计）　<a href="/Machine_Learning-learning-notes-and-files-CityUHK-cs5489/files/lecture-06/Lecture6b.html">Lecture6b.html</a>，单元 16、18、24–28</p>
 
@@ -262,7 +265,7 @@ loss = criterion(logits, labels) + penalty</code></pre>
 
 <p class="memory-cue">平均能抵消方向不同的错，一同偏向同一边的成分会留下。</p>
 
-<div class="checkpoint"><p>复制一个训练完成的模型五份，能靠五次预测获得 V/5 吗？</p><details class="answer" id="w06-part-16"><summary>查看解析</summary><p>若输入与评估模式相同，五个输出与误差完全一致，C=V，均方误差仍是 V。</p></details></div>
+<div class="checkpoint"><p>复制一个训练完成的模型五份，能靠五次预测获得 V/5 吗？</p><details class="answer" id="w06-part-17"><summary>查看解析</summary><p>若输入与评估模式相同，五个输出与误差完全一致，C=V，均方误差仍是 V。</p></details></div>
 
 <p class="source">来源（按原文件顺序，单元从 1 起计）　<a href="/Machine_Learning-learning-notes-and-files-CityUHK-cs5489/files/lecture-06/Lecture6b.html">Lecture6b.html</a>，单元 29–36</p>
 
@@ -280,7 +283,7 @@ loss = criterion(logits, labels) + penalty</code></pre>
 
 <p class="memory-cue">保留概率决定该补回多少幅度；用 PyTorch 时测试阶段由 eval() 管理。</p>
 
-<div class="checkpoint"><p>p=0.5，输入 2，PyTorch 训练时见到哪些输出，测试时见到什么？</p><details class="answer" id="w06-part-17"><summary>查看解析</summary><p>训练时有一半概率给 0，一半给 4，平均 2；测试固定给 2。</p></details></div>
+<div class="checkpoint"><p>p=0.5，输入 2，PyTorch 训练时见到哪些输出，测试时见到什么？</p><details class="answer" id="w06-part-18"><summary>查看解析</summary><p>训练时有一半概率给 0，一半给 4，平均 2；测试固定给 2。</p></details></div>
 
 <p class="source">来源（按原文件顺序，单元从 1 起计）　<a href="/Machine_Learning-learning-notes-and-files-CityUHK-cs5489/files/lecture-06/Lecture6b.html">Lecture6b.html</a>，单元 37–46；<a href="https://github.com/yqia03/Machine_Learning-learning-notes-and-files-CityUHK-cs5489/blob/main/materials/lecture-06/transcript.md">transcript.md</a>，原文行 3141–3423</p>
 
@@ -301,7 +304,7 @@ loss = criterion(logits, labels) + penalty</code></pre>
 
 <p class="memory-cue">变换图像时要能保留标签，验证样本则保持固定。</p>
 
-<div class="checkpoint"><p>数字分类中的小平移能直接证明随机水平翻转也适合文字识别吗？</p><details class="answer" id="w06-part-18"><summary>查看解析</summary><p>不能。平移不改变字符方向，翻转可能产生镜像字符或改变标签含义，需按任务判定。</p></details></div>
+<div class="checkpoint"><p>数字分类中的小平移能直接证明随机水平翻转也适合文字识别吗？</p><details class="answer" id="w06-part-19"><summary>查看解析</summary><p>不能。平移不改变字符方向，翻转可能产生镜像字符或改变标签含义，需按任务判定。</p></details></div>
 
 <p class="source">来源（按原文件顺序，单元从 1 起计）　<a href="/Machine_Learning-learning-notes-and-files-CityUHK-cs5489/files/lecture-06/Lecture6b.html">Lecture6b.html</a>，单元 47–70；<a href="https://github.com/yqia03/Machine_Learning-learning-notes-and-files-CityUHK-cs5489/blob/main/materials/lecture-06/transcript.md">transcript.md</a>，原文行 3566–3852</p>
 
@@ -315,7 +318,7 @@ loss = criterion(logits, labels) + penalty</code></pre>
 
 <p class="memory-cue">比较曲线时先对齐运行目录和记录指标，避免把汇总表与本次日志混为同一试验。</p>
 
-<div class="checkpoint"><p>训练把事件写入 runs/daug，但可视化工具只读取另一个空目录，会看到该曲线吗？</p><details class="answer" id="w06-part-19"><summary>查看解析</summary><p>不会。让工具读取实际目录或其父目录，再用运行名区分多个实验。</p></details></div>
+<div class="checkpoint"><p>训练把事件写入 runs/daug，但可视化工具只读取另一个空目录，会看到该曲线吗？</p><details class="answer" id="w06-part-20"><summary>查看解析</summary><p>不会。让工具读取实际目录或其父目录，再用运行名区分多个实验。</p></details></div>
 
 <p class="source">来源（按原文件顺序，单元从 1 起计）　<a href="/Machine_Learning-learning-notes-and-files-CityUHK-cs5489/files/lecture-06/Lecture6b.html">Lecture6b.html</a>，单元 48–56、59–69；<a href="https://github.com/yqia03/Machine_Learning-learning-notes-and-files-CityUHK-cs5489/blob/main/materials/lecture-06/transcript.md">transcript.md</a>，原文行 3709–3852</p>
 
@@ -335,7 +338,7 @@ loss = criterion(logits, labels) + penalty</code></pre>
 
 <p class="memory-cue">从矩阵先问哪类被漏，再看正确数共多少。</p>
 
-<div class="checkpoint"><p>若全部预测为非人脸，在此测试子集的正确率是多少？完整压缩包又会怎样？</p><details class="answer" id="w06-part-20"><summary>查看解析</summary><p>平衡子集只判对 472/944=50%。原始测试中非脸占 23573/(23573+472)≈98.04%，全猜非脸会显得很准，却一张脸也找不到。这说明样本选择和召回率必须一同说明。</p></details></div>
+<div class="checkpoint"><p>若全部预测为非人脸，在此测试子集的正确率是多少？完整压缩包又会怎样？</p><details class="answer" id="w06-part-21"><summary>查看解析</summary><p>平衡子集只判对 472/944=50%。原始测试中非脸占 23573/(23573+472)≈98.04%，全猜非脸会显得很准，却一张脸也找不到。这说明样本选择和召回率必须一同说明。</p></details></div>
 
 <p class="source">来源（按原文件顺序，单元从 1 起计）　<a href="https://github.com/yqia03/Machine_Learning-learning-notes-and-files-CityUHK-cs5489/blob/main/Tutorials/tutorial-06/Tutorial6.ipynb">tutorial6/Tutorial6.ipynb</a>，单元 6–51；<span>配套练习的既有运行记录</span>，单元 7–31、34–51；<a href="https://github.com/yqia03/Machine_Learning-learning-notes-and-files-CityUHK-cs5489/blob/main/Tutorials/tutorial-06/faces-data.md">tutorial6/faces.zip</a>，faces/train 与 faces/test 的 face、non-face 图块</p>
 
@@ -355,7 +358,7 @@ loss = criterion(logits, labels) + penalty</code></pre>
 
 <p class="memory-cue">一张小窗给一个分类，整图的定位还依赖窗的位置和尺度。</p>
 
-<div class="checkpoint"><p>步幅从 4 改为 1，其余条件不变，有多少窗口？人脸大小失配也会消失吗？</p><details class="answer" id="w06-part-21"><summary>查看解析</summary><p>行起点有 210−19+1=192 个，列起点有 480−19+1=462 个，合计 88704 个。采样更密、计算更多，单窗仍是 19×19，尺度问题仍在。</p></details></div>
+<div class="checkpoint"><p>步幅从 4 改为 1，其余条件不变，有多少窗口？人脸大小失配也会消失吗？</p><details class="answer" id="w06-part-22"><summary>查看解析</summary><p>行起点有 210−19+1=192 个，列起点有 480−19+1=462 个，合计 88704 个。采样更密、计算更多，单窗仍是 19×19，尺度问题仍在。</p></details></div>
 
 <p class="source">来源（按原文件顺序，单元从 1 起计）　<span>配套练习的既有运行记录</span>，单元 52–61；<a href="https://github.com/yqia03/Machine_Learning-learning-notes-and-files-CityUHK-cs5489/blob/main/Tutorials/tutorial-06/Tutorial6.ipynb">tutorial6/Tutorial6.ipynb</a>，单元 52–61；<a href="/Machine_Learning-learning-notes-and-files-CityUHK-cs5489/files/lecture-06/tutorial/nasa-small.png">tutorial6/nasa-small.png</a>，全图 480×210 像素</p>
 

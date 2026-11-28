@@ -217,6 +217,9 @@
 
 <div class="importance"><span class="rating">★★★★★ · 5/5 核心基础</span>理由：要生成新数据并约束编码空间，必须同时理解重建项与 KL 项。</div>
 
+<div class="worked-example" data-novice-bridge="elbo"><p class="callout-title">Reconstruction and KL Trade-off（同一张图上比较两个代价）</p><p>教学补充｜用负 ELBO 的记账方式：总损失 = 平均重建负对数似然 + KL。假设对一个样本编码器 A 的两项为 3.0 和 0.2，总损失 3.2；编码器 B 为 2.4 和 1.1，总损失 3.5。B 重建较好，但编码分布离先验更远，抵消了重建收益。这里只是两个虚构候选的同尺度演算，并非模型训练结果。</p></div>
+<p class="memory-cue">记忆线索 · 重建不是唯一目标；还要问预设的潜变量分布好不好采样。</p>
+<div class="checkpoint"><p>理解检查 · 若只比较重建，选择会变吗？</p><details class="answer"><summary>查看解析</summary><p>会。B 的 2.4 小于 A 的 3.0；这相当于不计潜变量分布的代价，不能再称为同一个标准 VAE 目标。</p></details></div>
 <p class="source">资料定位：<a href="../../materials/#lecture-10" data-original="Lecture10/Lecture10b.html" data-locator="Variational-AutoEncoder-(VAE)">Lecture10b.html，单元 22–26</a></p>
 
 <p>普通 AE 只要求训练图的编码可解码。若随手抽一个数字向量，可能落在解码器从没访问的区域。VAE 指定先验 p(z)=N(0,I)，从中抽 z，再按解码分布 pθ(x|z) 生成图。给定训练图 x，真实后验 pθ(z|x) 难算，编码器输出对角高斯 qφ(z|x) 的中心和各维尺度来近似它。同一张图会在附近采到多个 z，促使解码器在邻域内都能重建。</p>

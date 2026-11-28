@@ -406,6 +406,9 @@
 
 <div class="importance"><span class="rating">★★★★★ · 5/5 核心基础</span>理由：正确区分已显示与已进入缓存的 token，才能推导调用次数和复杂度。</div>
 
+<div class="worked-example" data-novice-bridge="cache"><p class="callout-title">Decoding Cost per Step（缓存为何没让每步注意力恒定）</p><p>教学补充｜历史已有 4 个位置的键和值，当前查询仍要与这 4 个键、加自己的第 5 个键打分；只是不必重算前 4 个位置的键和值。历史增长到 10 时，同一头的当前查询要比较 11 个键。这里按普通全因果注意力数键，忽略批处理、滑窗和分块实现。</p></div>
+<p class="memory-cue">记忆线索 · KV cache 省下重复制作历史键值，不省当前查询全部读取历史。</p>
+<div class="checkpoint"><p>理解检查 · 两个提示共用前 4 个词但第 5 个词不同，可以直接共享第 5 个位置的缓存吗？</p><details class="answer" id="w11-part-24"><summary>查看解析</summary><p>不可以；第 5 个词输入不同，相关表示、键和值也会改变。在同模型、位置与上下文等价的条件下，只能复用真正相同的前缀。</p></details></div>
 <p class="source">资料定位：<a href="/Machine_Learning-learning-notes-and-files-CityUHK-cs5489/files/lecture-11/lecture11a.html#cell-id=9a64b255-3c75-4b03-97d7-7285f1ec63e9">lecture11a.html，单元 42–44</a>；<a href="/Machine_Learning-learning-notes-and-files-CityUHK-cs5489/files/lecture-11/lecture11b.html#cell-id=7b86ed21-77d4-4d5b-8f11-2dc3319bcc35">lecture11b.html，单元 22–25</a></p>
 
 <p>prefill（预填）把整个提示一次送入模型，各层保存已有位置的 K 和 V，最后一格输出第一枚生成词元的分数。选出 A 并显示时，缓存还只含提示。下一次 decode 才把 A 连同其正确位置送入，算出它的新 K/V、追加缓存，用当前查询读取所有历史键值，得到第二枚词元。普通逐词生成 N≥1 个词元，最少一次预填及 N−1 次后续调用。</p>
@@ -422,7 +425,7 @@
 
 <p class="memory-cue">记忆线索 · 缓存记的是已经送入每一层的词元，下一枚刚抽到的词先显示、再按需送入。</p>
 
-<div class="checkpoint"><p>理解检查 · 若第一枚生成词元就是 EOS，要完成标准生成共需几次模型调用？</p><details class="answer" id="w11-part-24"><summary>查看解析</summary><p>一次预填就够。它给出了 EOS 的分数并让解码器选出 EOS，无需再喂回它。</p></details></div>
+<div class="checkpoint"><p>理解检查 · 若第一枚生成词元就是 EOS，要完成标准生成共需几次模型调用？</p><details class="answer" id="w11-part-25"><summary>查看解析</summary><p>一次预填就够。它给出了 EOS 的分数并让解码器选出 EOS，无需再喂回它。</p></details></div>
 
 <p class="chapter-bridge">选词与缓存解释了“怎样说”。最后看输出是否有证据支持、工具能否真的执行动作，以及系统成本与社会影响。</p>
 <h2 id="applications">From plausible answers to verifiable actions（从可信口吻到可核查的行动）</h2>
@@ -443,7 +446,7 @@
 
 <p class="memory-cue">记忆线索 · 先检查题目前提，再让答案指向能支持它的材料。</p>
 
-<div class="checkpoint"><p>理解检查 · 将不相关比赛的报道加入上下文，就算完成事实核查了吗？</p><details class="answer" id="w11-part-25"><summary>查看解析</summary><p>没有。它可以增加文字量却没有支持待答事实。需确定检索对象和时间对得上，并核对答案所依赖的证据。</p></details></div>
+<div class="checkpoint"><p>理解检查 · 将不相关比赛的报道加入上下文，就算完成事实核查了吗？</p><details class="answer" id="w11-part-26"><summary>查看解析</summary><p>没有。它可以增加文字量却没有支持待答事实。需确定检索对象和时间对得上，并核对答案所依赖的证据。</p></details></div>
 
 <h3 id="agent">Grounding and ReAct-style agents（环境依据与工具型智能体）</h3>
 
@@ -459,7 +462,7 @@
 
 <p class="memory-cue">记忆线索 · 判断动作要看可用动词、准确参数、执行回执。</p>
 
-<div class="checkpoint"><p>理解检查 · 若观测列出的是编号 5，却产生 click [8]，模型理由再通顺也能算成功吗？</p><details class="answer" id="w11-part-26"><summary>查看解析</summary><p>不能。执行器无法在当前页面按那个编号定位目标，应重新读取观察并选择有效动作。</p></details></div>
+<div class="checkpoint"><p>理解检查 · 若观测列出的是编号 5，却产生 click [8]，模型理由再通顺也能算成功吗？</p><details class="answer" id="w11-part-27"><summary>查看解析</summary><p>不能。执行器无法在当前页面按那个编号定位目标，应重新读取观察并选择有效动作。</p></details></div>
 
 <h3 id="efficiency">Efficiency and FlashAttention（效率与分块注意力）</h3>
 
@@ -475,7 +478,7 @@
 
 <p class="memory-cue">记忆线索 · 先问瓶颈是字节、搬运、重复计算，还是需要比较的位置数。</p>
 
-<div class="checkpoint"><p>理解检查 · 声称用了 FlashAttention 后全注意力在理论上只需 S 次两两比较，对吗？</p><details class="answer" id="w11-part-27"><summary>查看解析</summary><p>不对。精确全注意力仍比较查询和所有可见键。节省的是中间矩阵的读写和存储开销；稀疏选择才会改变参与比较的集合。</p></details></div>
+<div class="checkpoint"><p>理解检查 · 声称用了 FlashAttention 后全注意力在理论上只需 S 次两两比较，对吗？</p><details class="answer" id="w11-part-28"><summary>查看解析</summary><p>不对。精确全注意力仍比较查询和所有可见键。节省的是中间矩阵的读写和存储开销；稀疏选择才会改变参与比较的集合。</p></details></div>
 
 <h3 id="ethics">Interpretability, safety, bias and ethics（可解释性、安全、偏差与伦理）</h3>
 
@@ -489,7 +492,7 @@
 
 <p>课程将聊天、问答、网页／GUI 操作、软件工程、个人助手乃至机器人作为应用方向。机器人尤其需要环境感知和动作反馈。Transformer 是否长期占优、下一词目标是否足以完成复杂任务、图像音视频怎样与文字对齐均是开放问题，可以用对照实验检验替代方法。</p>
 
-<div class="checkpoint"><p>理解检查 · 一份语言模型在整体基准上分数很高，可以推出它对所有方言同样好吗？</p><details class="answer" id="w11-part-28"><summary>查看解析</summary><p>不能。总体平均可能由占比高的语言主导，需要有代表性的分组测试，并配合实际应用分析错误后果。</p></details></div>
+<div class="checkpoint"><p>理解检查 · 一份语言模型在整体基准上分数很高，可以推出它对所有方言同样好吗？</p><details class="answer" id="w11-part-29"><summary>查看解析</summary><p>不能。总体平均可能由占比高的语言主导，需要有代表性的分组测试，并配合实际应用分析错误后果。</p></details></div>
 
 <h3 id="source-coverage">Source coverage and limitations（来源覆盖与资料限制）</h3>
 

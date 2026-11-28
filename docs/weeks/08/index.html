@@ -93,6 +93,9 @@ pred = clf.predict(Wt[:, :20])</code></pre>
 
 <div class="checkpoint"><p>能否用 PCA 拟合训练集后，再对测试集单独 fit？</p><details class="answer" id="w08-part-7"><summary>查看解析</summary><p>同一输入可能得到不同均值、轴、轴向符号。分类器只认识训练坐标系，应调用训练模型的 transform。</p></details></div>
 
+<div class="worked-example" data-novice-bridge="explained-variance"><p class="callout-title">Small Variance, Strong Signal（低方差也能区分类别）</p><p>教学补充｜四点为 (−10,−1)、(10,−1)、(−10,1)、(10,1)，按第二个坐标是否大于零分组。两轴均值为零，协方差为零，沿第一轴的方差是 100，沿第二轴是 1。PCA 留第一轴保留约 99% 方差，但在 −10 或 10 的投影位置各有两个不同标签，无法只靠投影值完美区分。</p></div>
+<p class="memory-cue">记忆线索 · PCA 不看标签；波动最大的方向，不一定是标签变化的方向。</p>
+<div class="checkpoint"><p>理解检查 · 不改变样本，只把任务改成预测第一个坐标的正负，留第一轴够用吗？</p><details class="answer" id="w08-part-8"><summary>查看解析</summary><p>够。投影保留 −10 或 10，直接包含新任务需要的区别；表示是否足够应由目标决定。</p></details></div>
 <p class="source">依据　<a href="/Machine_Learning-learning-notes-and-files-CityUHK-cs5489/files/lecture-08/Lecture8a.html#How-to-choose-the-number-of-principal-components%3F">Lecture8a.html</a>，单元 40–64；<a href="https://github.com/yqia03/Machine_Learning-learning-notes-and-files-CityUHK-cs5489/blob/main/materials/lecture-08/transcript.md">transcript8.md</a>，第 4557–4976 行</p>
 
 <h3 id="random-projection" data-aliases="RP|Johnson-Lindenstrauss|JL">Random Projections（随机投影与稀疏随机投影）</h3>
@@ -108,7 +111,7 @@ pred = clf.predict(Wt[:, :20])</code></pre>
 
 <p class="memory-cue">随机轴用多次近似保住距离，主成分用样本选轴保住方差。</p>
 
-<div class="checkpoint"><p>若只取随机两个方向画出颜色混杂的图，能推翻引理吗？</p><details class="answer" id="w08-part-8"><summary>查看解析</summary><p>不能。两维未必满足误差界所需维数，颜色分离也不是定理检验的量。</p></details></div>
+<div class="checkpoint"><p>若只取随机两个方向画出颜色混杂的图，能推翻引理吗？</p><details class="answer" id="w08-part-9"><summary>查看解析</summary><p>不能。两维未必满足误差界所需维数，颜色分离也不是定理检验的量。</p></details></div>
 
 <p class="source">依据　<a href="/Machine_Learning-learning-notes-and-files-CityUHK-cs5489/files/lecture-08/Lecture8a.html#Random-Projections">Lecture8a.html</a>，单元 65–82；<a href="https://github.com/yqia03/Machine_Learning-learning-notes-and-files-CityUHK-cs5489/blob/main/materials/lecture-08/transcript.md">transcript8.md</a>，第 4977–5253 行</p>
 
@@ -134,7 +137,7 @@ pred = clf.predict(Wt[:, :20])</code></pre>
 
 <p class="memory-cue">分开两类需要把类间差异和类内噪声一起衡量。</p>
 
-<div class="checkpoint"><p>有一个方向各点分布很散，但两类均值完全相同，它的二类 Fisher 分数是多少？</p><details class="answer" id="w08-part-9"><summary>查看解析</summary><p>若类内散布正，分子为零，分数是零；散布本身不能带来均值分离。</p></details></div>
+<div class="checkpoint"><p>有一个方向各点分布很散，但两类均值完全相同，它的二类 Fisher 分数是多少？</p><details class="answer" id="w08-part-10"><summary>查看解析</summary><p>若类内散布正，分子为零，分数是零；散布本身不能带来均值分离。</p></details></div>
 
 <p class="chapter-bridge">下一章把向量的位置解释成词，检查带正负号的坐标是否仍便于理解。</p>
 
@@ -149,7 +152,7 @@ pred = clf.predict(Wt[:, :20])</code></pre>
 
 <div class="math-display"><math displaystyle="true" display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>X</mi><mo>≈</mo><mi>W</mi><mi>H</mi><mo>,</mo><mspace width="2.0em"></mspace><msub><mover><mi>x</mi><mo accent="true">̂</mo></mover><mi>i</mi></msub><mo>=</mo><msubsup><mo>∑</mo><mrow><mi>j</mi><mo>=</mo><mn>1</mn></mrow><mi>p</mi></msubsup><msub><mi>w</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><msub><mi>h</mi><mi>j</mi></msub><mo>,</mo><mspace width="2.0em"></mspace><msub><mrow><mi mathvariant="normal">min</mi><mo>⁡</mo></mrow><mrow><mi>W</mi><mo>,</mo><mi>H</mi></mrow></msub><msub><mo>∑</mo><mi>i</mi></msub><msup><mrow><mo stretchy="true" form="prefix">‖</mo><msub><mi>x</mi><mi>i</mi></msub><mo>−</mo><msub><mover><mi>x</mi><mo accent="true">̂</mo></mover><mi>i</mi></msub><mo stretchy="true" form="postfix">‖</mo></mrow><mn>2</mn></msup><mi>.</mi></mrow></semantics></math></div>
 
-<details class="prerequisite" id="w08-part-10"><summary>基础补充 · Singular value decomposition（奇异值分解，SVD）</summary><p>将矩阵写成一系列按强弱排序的简单图样之和，截断 SVD 保留最强的 p 项，对于无额外非负限制的秩 p 平方误差问题给出最优重建。文本往往直接分解原始词权矩阵，而 PCA 首先减训练均值。</p><p class="source">前置补充 · ★★★☆☆ · 3/5 理解支撑。截断分解提供文本平方误差问题的解。</p></details>
+<details class="prerequisite" id="w08-part-11"><summary>基础补充 · Singular value decomposition（奇异值分解，SVD）</summary><p>将矩阵写成一系列按强弱排序的简单图样之和，截断 SVD 保留最强的 p 项，对于无额外非负限制的秩 p 平方误差问题给出最优重建。文本往往直接分解原始词权矩阵，而 PCA 首先减训练均值。</p><p class="source">前置补充 · ★★★☆☆ · 3/5 理解支撑。截断分解提供文本平方误差问题的解。</p></details>
 
 <div class="worked-example"><p class="callout-title">教学示例</p><p>教学词表为“银行、汇款、球门”，若一条主题形状是 (0.6,0.4,0)，另一条是 (0,0,1)，权重 0.75 和 0.25 生成 (0.45,0.30,0.25)。这说明如何解读乘法，实际 LSA 由 SVD 学习主题和权重，可以出现负数。</p></div>
 
@@ -157,7 +160,7 @@ pred = clf.predict(Wt[:, :20])</code></pre>
 
 <p class="memory-cue">一个主题在词表上展开，一封信在主题上展开。</p>
 
-<div class="checkpoint"><p>H 有 5 行 50 列，每封邮件用多少个新数字表示？</p><details class="answer" id="w08-part-11"><summary>查看解析</summary><p>五个；这行权重与 H 相乘才返回 50 个词位的近似值。</p></details></div>
+<div class="checkpoint"><p>H 有 5 行 50 列，每封邮件用多少个新数字表示？</p><details class="answer" id="w08-part-12"><summary>查看解析</summary><p>五个；这行权重与 H 相乘才返回 50 个词位的近似值。</p></details></div>
 
 <p class="source">依据　<a href="/Machine_Learning-learning-notes-and-files-CityUHK-cs5489/files/lecture-08/Lecture8a.html#Dimensionality-Reduction">Lecture8a.html</a>，单元 103–124</p>
 
@@ -174,7 +177,7 @@ pred = clf.predict(Wt[:, :20])</code></pre>
 
 <p class="memory-cue">想把主题当成可加的材料就约束符号，要当作概率还须另行归一化或建模。</p>
 
-<div class="checkpoint"><p>输入若是减过均值的像素，含负值，可以直接用标准 NMF 吗？</p><details class="answer" id="w08-part-12"><summary>查看解析</summary><p>不能。标准 NMF 针对非负输入，须选择合适的非负表示，例如原始非负亮度。</p></details></div>
+<div class="checkpoint"><p>输入若是减过均值的像素，含负值，可以直接用标准 NMF 吗？</p><details class="answer" id="w08-part-13"><summary>查看解析</summary><p>不能。标准 NMF 针对非负输入，须选择合适的非负表示，例如原始非负亮度。</p></details></div>
 
 <p class="source">依据　<a href="/Machine_Learning-learning-notes-and-files-CityUHK-cs5489/files/lecture-08/Lecture8a.html#Non-negative-Matrix-Factorization-%28NMF%29">Lecture8a.html</a>，单元 125–140</p>
 
@@ -193,13 +196,13 @@ pred = clf.predict(Wt[:, :20])</code></pre>
 
 <div class="math-display"><math displaystyle="true" display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msubsup><mi>k</mi><mrow><mi>*</mi><mo>,</mo><mi>i</mi></mrow><mi>c</mi></msubsup><mo>=</mo><mi>k</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>x</mi><mo>*</mo></msub><mo>,</mo><msub><mi>x</mi><mi>i</mi></msub><mo stretchy="false" form="postfix">)</mo><mo>−</mo><mfrac><mn>1</mn><mi>N</mi></mfrac><msub><mo>∑</mo><mi>l</mi></msub><mi>k</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>x</mi><mo>*</mo></msub><mo>,</mo><msub><mi>x</mi><mi>l</mi></msub><mo stretchy="false" form="postfix">)</mo><mo>−</mo><mfrac><mn>1</mn><mi>N</mi></mfrac><msub><mo>∑</mo><mi>l</mi></msub><msub><mi>K</mi><mrow><mi>l</mi><mi>i</mi></mrow></msub><mo>+</mo><mfrac><mn>1</mn><msup><mi>N</mi><mn>2</mn></msup></mfrac><msub><mo>∑</mo><mrow><mi>l</mi><mo>,</mo><mi>m</mi></mrow></msub><msub><mi>K</mi><mrow><mi>l</mi><mi>m</mi></mrow></msub><mo>,</mo><mspace width="2.0em"></mspace><msub><mi>w</mi><mrow><mi>*</mi><mo>,</mo><mi>j</mi></mrow></msub><mo>=</mo><msub><mo>∑</mo><mi>i</mi></msub><msubsup><mi>k</mi><mrow><mi>*</mi><mo>,</mo><mi>i</mi></mrow><mi>c</mi></msubsup><msub><mi>a</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><mi>.</mi></mrow></semantics></math></div>
 
-<details class="prerequisite" id="w08-part-13"><summary>基础补充 · Centering a kernel（核中心化）</summary><p>若 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>K</mi><mo>=</mo><mrow><mo stretchy="true" form="prefix">(</mo><mtable><mtr><mtd columnalign="center" style="text-align: center"><mn>4</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>0</mn></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><mn>0</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>4</mn></mtd></mtr></mtable><mo stretchy="true" form="postfix">)</mo></mrow></mrow></semantics></math>，行均值、列均值、总均值都是 2。左上新值为 4−2−2+2=2，右上为 0−2−2+2=−2。中心化的相似度出现负值是正常的。</p><p class="source">前置补充 · ★★★☆☆ · 3/5 理解支撑。训练与新点核坐标需要共同原点。</p></details>
+<details class="prerequisite" id="w08-part-14"><summary>基础补充 · Centering a kernel（核中心化）</summary><p>若 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>K</mi><mo>=</mo><mrow><mo stretchy="true" form="prefix">(</mo><mtable><mtr><mtd columnalign="center" style="text-align: center"><mn>4</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>0</mn></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><mn>0</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>4</mn></mtd></mtr></mtable><mo stretchy="true" form="postfix">)</mo></mrow></mrow></semantics></math>，行均值、列均值、总均值都是 2。左上新值为 4−2−2+2=2，右上为 0−2−2+2=−2。中心化的相似度出现负值是正常的。</p><p class="source">前置补充 · ★★★☆☆ · 3/5 理解支撑。训练与新点核坐标需要共同原点。</p></details>
 
 <figure><div class="figure-scroll" tabindex="0" aria-label="多项式核产生弯曲的等分数线"><img src="../../assets/notes/08/Lecture8b-018-1.webp" alt="多项式核产生弯曲的等分数线" style="max-width:100%;height:auto"></div><figcaption>原图，Lecture8b.html 单元 18。左边虚线是相同一维核分数的位置；右边将相同观测画在一维轴上。与普通 PCA 的平行等值线对照，二次核能顺应部分曲率。　窄屏可在图内横向查看。</figcaption></figure>
 
 <p class="memory-cue">一个新样本先与训练点比较，再把这些相似度按主轴系数相加。</p>
 
-<div class="checkpoint"><p>用测试集自己计算中心均值会怎样？</p><details class="answer" id="w08-part-14"><summary>查看解析</summary><p>那会改变参照原点，不能与训练点的核主成分坐标直接比较。transform 使用训练时的统计量和核参数。</p></details></div>
+<div class="checkpoint"><p>用测试集自己计算中心均值会怎样？</p><details class="answer" id="w08-part-15"><summary>查看解析</summary><p>那会改变参照原点，不能与训练点的核主成分坐标直接比较。transform 使用训练时的统计量和核参数。</p></details></div>
 
 <p class="source">依据　<a href="/Machine_Learning-learning-notes-and-files-CityUHK-cs5489/files/lecture-08/Lecture8b.html#Linear-Dimensionality-Reduction">Lecture8b.html</a>，单元 4–20</p>
 
@@ -216,7 +219,7 @@ pred = clf.predict(Wt[:, :20])</code></pre>
 
 <p class="memory-cue">线性主成分可看像素图，核主成分可看哪些训练样本贡献相反。</p>
 
-<div class="checkpoint"><p>把同一行所有系数翻转，原型图的两侧会交换吗？</p><details class="answer" id="w08-part-15"><summary>查看解析</summary><p>会。轴的朝向可反转，原型对比仍描述同一个变化方向。</p></details></div>
+<div class="checkpoint"><p>把同一行所有系数翻转，原型图的两侧会交换吗？</p><details class="answer" id="w08-part-16"><summary>查看解析</summary><p>会。轴的朝向可反转，原型对比仍描述同一个变化方向。</p></details></div>
 
 <p class="chapter-bridge">核 PCA 学出可用于新输入的投影。下一章改问已有样本怎样摆在纸面上，才保留它们之间的关系。</p>
 
@@ -241,7 +244,7 @@ pred = clf.predict(Wt[:, :20])</code></pre>
 
 <p class="memory-cue">先记住每点怎样由邻居拼起来，再在低维保住这份配方。</p>
 
-<div class="checkpoint"><p>如果把一层纸对面的另一层点误纳入邻域，会产生什么结果？</p><details class="answer" id="w08-part-16"><summary>查看解析</summary><p>可能把本来沿纸相距很远的两点绑定到同一局部重建关系，展开图出现短接。</p></details></div>
+<div class="checkpoint"><p>如果把一层纸对面的另一层点误纳入邻域，会产生什么结果？</p><details class="answer" id="w08-part-17"><summary>查看解析</summary><p>可能把本来沿纸相距很远的两点绑定到同一局部重建关系，展开图出现短接。</p></details></div>
 
 <p class="source">依据　<a href="/Machine_Learning-learning-notes-and-files-CityUHK-cs5489/files/lecture-08/Lecture8b.html#Manifold-Embedding">Lecture8b.html</a>，单元 48–57</p>
 
@@ -272,7 +275,7 @@ pred = clf.predict(Wt[:, :20])</code></pre>
 
 <p class="memory-cue">目标距离若错误，最忠实的二维还原也会保留那个错误。</p>
 
-<div class="checkpoint"><p>把嵌入的两个坐标轴整体交换，会改变欧氏 MDS 的距离误差吗？</p><details class="answer" id="w08-part-17"><summary>查看解析</summary><p>不会。每对点的平方差项只是调换顺序，平方和相同。</p></details></div>
+<div class="checkpoint"><p>把嵌入的两个坐标轴整体交换，会改变欧氏 MDS 的距离误差吗？</p><details class="answer" id="w08-part-18"><summary>查看解析</summary><p>不会。每对点的平方差项只是调换顺序，平方和相同。</p></details></div>
 
 <p class="source">依据　<a href="/Machine_Learning-learning-notes-and-files-CityUHK-cs5489/files/lecture-08/Lecture8b.html#Multidimensional-Scaling">Lecture8b.html</a>，单元 64–66</p>
 
@@ -287,7 +290,7 @@ pred = clf.predict(Wt[:, :20])</code></pre>
 
 <p class="memory-cue">MDS 接受距离表，Isomap 先决定能沿哪些边走再造距离表。</p>
 
-<div class="checkpoint"><p>平直纸片上，边采样既密又合适，测地距离应接近什么？</p><details class="answer" id="w08-part-18"><summary>查看解析</summary><p>接近纸面内的直线长度；此时表面与直线路径重合，卷起时才体现差别。</p></details></div>
+<div class="checkpoint"><p>平直纸片上，边采样既密又合适，测地距离应接近什么？</p><details class="answer" id="w08-part-19"><summary>查看解析</summary><p>接近纸面内的直线长度；此时表面与直线路径重合，卷起时才体现差别。</p></details></div>
 
 <p class="source">依据　<a href="/Machine_Learning-learning-notes-and-files-CityUHK-cs5489/files/lecture-08/Lecture8b.html#Multidimensional-Scaling">Lecture8b.html</a>，单元 66–74</p>
 
@@ -302,7 +305,7 @@ pred = clf.predict(Wt[:, :20])</code></pre>
 
 <p class="memory-cue">权重越强，两点在图上分开就越贵。</p>
 
-<div class="checkpoint"><p>若两堆点之间所有权重都为零，目标能固定两堆相对于彼此的位置吗？</p><details class="answer" id="w08-part-19"><summary>查看解析</summary><p>不能，跨堆没有边可惩罚位移。归一化能选某种坐标约定，但远距离缺少直接依据。</p></details></div>
+<div class="checkpoint"><p>若两堆点之间所有权重都为零，目标能固定两堆相对于彼此的位置吗？</p><details class="answer" id="w08-part-20"><summary>查看解析</summary><p>不能，跨堆没有边可惩罚位移。归一化能选某种坐标约定，但远距离缺少直接依据。</p></details></div>
 
 <p class="source">依据　<a href="/Machine_Learning-learning-notes-and-files-CityUHK-cs5489/files/lecture-08/Lecture8b.html#Spectral-Embedding-%28Laplacian-Eigenmaps%29">Lecture8b.html</a>，单元 75–79、87–89</p>
 
@@ -317,7 +320,7 @@ pred = clf.predict(Wt[:, :20])</code></pre>
 
 <div class="math-display"><math displaystyle="true" display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>q</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><mo>=</mo><mfrac><mrow><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo>+</mo><msup><mrow><mo stretchy="true" form="prefix">‖</mo><msub><mi>y</mi><mi>i</mi></msub><mo>−</mo><msub><mi>y</mi><mi>j</mi></msub><mo stretchy="true" form="postfix">‖</mo></mrow><mn>2</mn></msup><msup><mo stretchy="false" form="postfix">)</mo><mrow><mi>−</mi><mn>1</mn></mrow></msup></mrow><mrow><msub><mo>∑</mo><mrow><mi>k</mi><mo>≠</mo><mi>l</mi></mrow></msub><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo>+</mo><msup><mrow><mo stretchy="true" form="prefix">‖</mo><msub><mi>y</mi><mi>k</mi></msub><mo>−</mo><msub><mi>y</mi><mi>l</mi></msub><mo stretchy="true" form="postfix">‖</mo></mrow><mn>2</mn></msup><msup><mo stretchy="false" form="postfix">)</mo><mrow><mi>−</mi><mn>1</mn></mrow></msup></mrow></mfrac><mo>,</mo><mspace width="2.0em"></mspace><msub><mrow><mi mathvariant="normal">min</mi><mo>⁡</mo></mrow><mi>Y</mi></msub><msub><mo>∑</mo><mrow><mi>i</mi><mo>≠</mo><mi>j</mi></mrow></msub><msub><mi>p</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><mrow><mi mathvariant="normal">log</mi><mo>⁡</mo></mrow><mfrac><msub><mi>p</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><msub><mi>q</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub></mfrac><mi>.</mi></mrow></semantics></math></div>
 
-<details class="prerequisite" id="w08-part-20"><summary>基础补充 · Probability and logarithm（概率与对数）</summary><p>两个候选邻居相似度若为 3 与 1，归一化后为 0.75 与 0.25。对数把比值压缩，比例越大对数越大。称上式总量为 Kullback–Leibler divergence（KL 散度），它有方向性。</p><p class="source">前置补充 · ★★★☆☆ · 3/5 理解支撑。KL 代价来自可比较的两种归一化概率。</p></details>
+<details class="prerequisite" id="w08-part-21"><summary>基础补充 · Probability and logarithm（概率与对数）</summary><p>两个候选邻居相似度若为 3 与 1，归一化后为 0.75 与 0.25。对数把比值压缩，比例越大对数越大。称上式总量为 Kullback–Leibler divergence（KL 散度），它有方向性。</p><p class="source">前置补充 · ★★★☆☆ · 3/5 理解支撑。KL 代价来自可比较的两种归一化概率。</p></details>
 
 <div class="worked-example"><p class="callout-title">教学示例</p><p>若某有序点对 p=0.10，却映到遥远位置使 q=0.01，它给代价贡献 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0.10</mn><mrow><mi mathvariant="normal">log</mi><mo>⁡</mo></mrow><mo stretchy="false" form="prefix">(</mo><mn>10</mn><mo stretchy="false" form="postfix">)</mo><mo>≈</mo><mn>0.230</mn></mrow></semantics></math>。同样十倍的比例若发生在 p=0.001 的点对，贡献仅约 0.0023。个别项可为负，总散度非负。图适合查局部邻居，两个大团在纸上的距离和大小不能直接当作高维差异。</p></div>
 
@@ -327,7 +330,7 @@ pred = clf.predict(Wt[:, :20])</code></pre>
 
 <p class="memory-cue">t-SNE 让常作邻居的样本仍见得到彼此；图上远处留多大空白不能当量尺。</p>
 
-<div class="checkpoint"><p>把困惑度定为 30，就应找出 30 个数字簇吗？</p><details class="answer" id="w08-part-21"><summary>查看解析</summary><p>不能。30 调的是每点相似度分布的有效邻域规模，与输出类别数没有一一对应。</p></details></div>
+<div class="checkpoint"><p>把困惑度定为 30，就应找出 30 个数字簇吗？</p><details class="answer" id="w08-part-22"><summary>查看解析</summary><p>不能。30 调的是每点相似度分布的有效邻域规模，与输出类别数没有一一对应。</p></details></div>
 
 <p class="chapter-bridge">接下来的实验把降维器接到分类器与去噪器，分别衡量身份信息和像素误差。</p>
 
@@ -351,7 +354,7 @@ testW = pca.transform(testX)
 
 <p class="memory-cue">先确定每一行代表谁，再确定每一列测的是什么。</p>
 
-<div class="checkpoint"><p>PCA 的 9 个分量是否对应 9 个人？</p><details class="answer" id="w08-part-22"><summary>查看解析</summary><p>没有这种对应。40 个人都使用相同九条轴，身份标签随后才进入分类器。</p></details></div>
+<div class="checkpoint"><p>PCA 的 9 个分量是否对应 9 个人？</p><details class="answer" id="w08-part-23"><summary>查看解析</summary><p>没有这种对应。40 个人都使用相同九条轴，身份标签随后才进入分类器。</p></details></div>
 
 <p class="source">依据　<a href="https://github.com/yqia03/Machine_Learning-learning-notes-and-files-CityUHK-cs5489/blob/main/Tutorials/tutorial-08/Tutorial8.ipynb">Tutorial8/Tutorial8.ipynb</a>，单元 4–19；<span>配套练习的既有运行记录</span>，单元 4–20；<a href="https://github.com/yqia03/Machine_Learning-learning-notes-and-files-CityUHK-cs5489/blob/main/Tutorials/tutorial-08/olivetti-data.md">Tutorial8/olivetti_py3.pkz</a>，数据缓存，形状 (400,4096)</p>
 
@@ -372,7 +375,7 @@ testW = pca.transform(testX)
 
 <p class="memory-cue">比方法时固定数据切分和分类器；改变维数时还要问基底能否截取。</p>
 
-<div class="checkpoint"><p>另一组核模型也得到 76/80，两者是否一定认错了同样四张脸？</p><details class="answer" id="w08-part-23"><summary>查看解析</summary><p>未必。准确率只计正确总数，要用逐样本预测才能比较错误是否相同。</p></details></div>
+<div class="checkpoint"><p>另一组核模型也得到 76/80，两者是否一定认错了同样四张脸？</p><details class="answer" id="w08-part-24"><summary>查看解析</summary><p>未必。准确率只计正确总数，要用逐样本预测才能比较错误是否相同。</p></details></div>
 
 <p class="source">依据　<a href="https://github.com/yqia03/Machine_Learning-learning-notes-and-files-CityUHK-cs5489/blob/main/Tutorials/tutorial-08/Tutorial8.ipynb">Tutorial8/Tutorial8.ipynb</a>，单元 18–51；<span>配套练习的既有运行记录</span>，单元 18–51</p>
 
@@ -391,7 +394,7 @@ testW = pca.transform(testX)
 
 <p class="memory-cue">识别比身份，去噪比干净图；两种任务选出的维数可以不同。</p>
 
-<div class="checkpoint"><p>若一张脸的 MSE 从 0.01 降至 0.005，L=1，增益是多少？</p><details class="answer" id="w08-part-24"><summary>查看解析</summary><p>MSE 减半，提升 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>10</mn><msub><mrow><mi mathvariant="normal">log</mi><mo>⁡</mo></mrow><mn>10</mn></msub><mn>2</mn><mo>≈</mo><mn>3.01</mn></mrow></semantics></math> dB。提高 PSNR 说明像素误差变小，身份预测是否改善要另测。</p></details></div>
+<div class="checkpoint"><p>若一张脸的 MSE 从 0.01 降至 0.005，L=1，增益是多少？</p><details class="answer" id="w08-part-25"><summary>查看解析</summary><p>MSE 减半，提升 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>10</mn><msub><mrow><mi mathvariant="normal">log</mi><mo>⁡</mo></mrow><mn>10</mn></msub><mn>2</mn><mo>≈</mo><mn>3.01</mn></mrow></semantics></math> dB。提高 PSNR 说明像素误差变小，身份预测是否改善要另测。</p></details></div>
 
 <p class="chapter-bridge">复习时先写下要保留的量，再选方法；若评价需要标签或干净图，留出相应的独立比较数据。</p>
 

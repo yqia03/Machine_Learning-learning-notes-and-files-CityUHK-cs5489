@@ -91,6 +91,9 @@
 
 <div class="checkpoint"><p>批内同一特征的值全为 7，γ=2、β=3 时训练输出是什么？</p><details class="answer"><summary>查看解析</summary><p>每个值减均值为零，方差为零但 ε 保证分母非零。标准化后都是 0，最后均为 3。</p></details></div>
 
+<div class="worked-example" data-novice-bridge="batchnorm"><p class="callout-title">Batch Statistics at Inference（为何推断不重新看同批样本）</p><p>教学补充｜忽略极小的 ε 并先取缩放 1、偏置 0。若先按训练统计「均值 4、标准差 2」归一化，观测 6 总是变成 1。若推断时重新算当批统计，配 [2,6] 时 6 得 +1，配 [6,10] 时它却得 −1。普通使用场景下，同一张图不应仅因为同批另一张图变了就换预测，因此推断通常复用训练积累的统计量。</p></div>
+<p class="memory-cue">记忆线索 · 部署检查不是只跑得动，还要核对训练与评估模式。</p>
+<div class="checkpoint"><p>理解检查 · 在框架中关闭梯度是否等于切换到推断模式？</p><details class="answer"><summary>查看解析</summary><p>不等于。少算梯度与改变 BN/Dropout 行为是不同开关；用框架的评估模式切换层行为。</p></details></div>
 <p class="source">来源（按原文件顺序，单元从 1 起计）　<a href="../../materials/#lecture-7" data-original="Lecture7/Lecture7a.html">Lecture7a.html</a>，单元 20–32；<a href="../../materials/#lecture-7" data-original="Lecture7/lecture transcript.md">lecture transcript.md</a>，原文行 1005–1433</p>
 
 <p class="chapter-bridge">现在能把梯度传回来，还需要决定每次向这个方向走多少。</p>

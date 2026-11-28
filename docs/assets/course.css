@@ -37,3 +37,19 @@
 .site-hero .site-primary,.site-hero .site-secondary{font-size:.94rem}
 @media(max-width:740px){.course-hero{grid-template-columns:1fr;gap:20px}.hero-figure{max-width:26rem}.hero-figure img{max-height:160px;object-fit:cover}.site-header-actions>a.nav-extra{display:none}.site-header-actions{gap:.45rem}.site-hero-description{margin:0 0 1.3rem}.site-header .site-brand{flex-shrink:0}.site-card-top,.site-card-bottom,.site-progress-row,.site-reading-tools{font-size:.82rem}}
 @media print{.hero-figure,.chapter-materials,.group-jumps,.resource-head>a,.repo-file{display:none}.site-curriculum .site-card-grid{display:block}.note-body .figure-scroll ,.note-body .math-display,.note-body .table-wrap{overflow:visible}.note-body .figure-scroll img,.note-body .figure-scroll svg{min-width:0;max-width:100%}}
+/* CityU handbooks: neutral palette with one teal emphasis family. */
+:root {
+  color-scheme:light;
+  --paper:#fff;--surface:#fff;--panel:#f4f5f6;--ink:#20272c;--muted:#535e66;
+  --line:#dce1e4;--accent:#14655b;--accent-soft:#e8f4f1;--example:#f4f5f6;
+  --caution:var(--accent);--caution-soft:var(--accent-soft);--code:#f2f3f4;
+  --radius:8px;--reading-width:48rem;
+  --font-body:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;
+}
+html[data-theme=dark],html[data-study-theme=dark] {
+  color-scheme:dark;
+  --paper:#181b1e;--surface:#22262a;--panel:#262b2e;--ink:#eef0f1;--muted:#b4bdc3;
+  --line:#40484e;--accent:#8fd4c6;--accent-soft:#233d38;--example:#282d31;
+  --caution:var(--accent);--caution-soft:var(--accent-soft);--code:#282d31;
+}
+.hero-figure img{background:var(--panel)}

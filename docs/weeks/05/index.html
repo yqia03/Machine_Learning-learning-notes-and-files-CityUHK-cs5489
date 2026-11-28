@@ -191,6 +191,9 @@ def train_perceptron(X, labels01, eta=1.0, max_epochs=100):
 <p>前面的层像一条链，但一般程序会有分支。若某节点 h 的值同时传给多个下游节点，损失变化是所有路径影响的总和：</p>
 <div class="math-display"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><msub><mo>∇</mo><mrow><mi>𝐡</mi></mrow></msub><mi>L</mi><mo>=</mo><munder><mo>∑</mo><mrow><mi>𝐪</mi><mo>∈</mo><mo>child</mo><mo stretchy="false">(</mo><mi>𝐡</mi><mo stretchy="false">)</mo></mrow></munder><msubsup><mi>J</mi><mrow><mi>𝐪</mi><mo>,</mo><mi>𝐡</mi></mrow><mi>T</mi></msubsup><msub><mo>∇</mo><mrow><mi>𝐪</mi></mrow></msub><mi>L</mi></mrow></math></div>
 <p>例如 u=2h，v=h²，L=u+v，则 dL/dh=2+2h；h=3 时为 8。只沿 u 路径会算成 2，只沿 v 路径会算成 6。反向传播的核心规则因此是<strong>沿路径乘，遇到汇合求和</strong>，并缓存已经计算过的中间梯度。</p>
+<div class="worked-example" data-novice-bridge="branch"><p class="callout-title">Check both gradient paths（用小扰动检查两条梯度路径）</p><p>教学补充｜以上面的 L(h)=2h+h² 为例，把 h 从 3 扰动到 3.01：线性支路增 0.02，平方支路增 0.0601，损失一共增 0.0801。除以这次输入变化 0.01，得到的斜率估计是 8.01，接近解析导数 8。用扰动验证某一处梯度可以发现只累加了一条支路；数值估算不是训练时替代反向传播的方法。</p></div>
+<p class="memory-cue">记忆线索 · 变量被用几次，损失就可能沿几条路响应同一个扰动。</p>
+<div class="checkpoint"><p>理解检查 · 若损失改成 L=2h−h²，h=3 时两条支路应怎样合并？</p><details class="answer" id="w05-part-4"><summary>查看解析</summary><p>第二条路现在带负号，导数为 2−6=−4。相加的是变化的贡献，不能先把它们取绝对值。</p></details></div>
 <p class="source">来源：<a href="/Machine_Learning-learning-notes-and-files-CityUHK-cs5489/files/lecture-05/Lecture5b.html" title="Lecture5b.html">Lecture5b.html</a>，cell 20，计算图中的梯度求和。</p><h3 id="autodiff">Automatic differentiation（自动求导）的两种描述</h3><div class="importance"><span class="rating">重要性：★★☆☆☆ · 2/5 局部拓展</span><span>理由：帮助对应框架如何实现求导，不必为手算记住框架分类。</span></div><p>课件还区分 Symbol-to-number differentiation（符号到数值求导）与 Symbol-to-symbol differentiation（符号到符号求导）：前者在已有节点值上计算梯度数值，后者把求导操作本身也表达为计算图。这是理解自动求导实现的角度，不应把课件列举的历史框架名字当成今天互不重叠的产品分类。</p>
 <p class="source">来源：<a href="/Machine_Learning-learning-notes-and-files-CityUHK-cs5489/files/lecture-05/Lecture5b.html" title="Lecture5b.html">Lecture5b.html</a>，cell 20–21，Backpropagation (general form)；数值例子为教学补充。</p>
 <h3 id="vanishing">Vanishing gradient（梯度消失）</h3>
@@ -227,7 +230,7 @@ def train_perceptron(X, labels01, eta=1.0, max_epochs=100):
 <div class="worked-example"><span class="callout-title">教学示例 · 停止时刻与最终模型不是一回事</span><p>验证损失依次为 0.50、0.40、0.41、0.42，patience=2。第 2 轮最好；第 3、4 轮连续两次未改善，于第 4 轮停止。若要使用“验证损失最佳模型”，应该恢复第 2 轮参数，而不是直接拿第 4 轮参数测试。</p></div>
 <p>课件文字描述观察 loss，但 <code>EarlyStopping</code> 类与训练函数实际传入的是 <code>val_acc</code>，而且只停止，不自动恢复最佳权重。两种指标都能定义早停，但含义不同：准确率只关心最大概率对应哪一类，交叉熵还关心置信度。</p>
 <p>例如验证集只有 10 个样本，准确率只能以 0.1 为步长变化；即使正确类概率持续改善，accuracy 也可能不变。选择 patience 时应考虑这种离散性。本文参考实现监控验证损失、保存并恢复最佳模型，明确区别于原示例。</p>
-<div class="checkpoint"><span class="callout-title">理解检查 · 同样正确，损失可以变吗？</span><p>一个样本真实类是 1，预测从 (0.6,0.4) 变成 (0.9,0.1)。准确率和损失各怎样变化？能否用测试集反复挑选学习率？</p><details id="w05-part-4"><summary>查看解析</summary><div class="answer"><p>两次都预测类别 1，所以正确与否不变；损失由 −ln0.6≈0.511 降为 −ln0.9≈0.105。不能反复用测试集挑学习率，否则测试结果参与了选择，不再是独立的最终检验。应在验证集上选择。</p></div></details></div>
+<div class="checkpoint"><span class="callout-title">理解检查 · 同样正确，损失可以变吗？</span><p>一个样本真实类是 1，预测从 (0.6,0.4) 变成 (0.9,0.1)。准确率和损失各怎样变化？能否用测试集反复挑选学习率？</p><details id="w05-part-5"><summary>查看解析</summary><div class="answer"><p>两次都预测类别 1，所以正确与否不变；损失由 −ln0.6≈0.511 降为 −ln0.9≈0.105。不能反复用测试集挑学习率，否则测试结果参与了选择，不再是独立的最终检验。应在验证集上选择。</p></div></details></div>
 <p class="source">来源：<a href="/Machine_Learning-learning-notes-and-files-CityUHK-cs5489/files/lecture-05/Lecture5b.html" title="Lecture5b.html">Lecture5b.html</a>，cell 23、31、35–37，Monitoring training；Early stopping；Transcript.txt T110–T112 的清晰内容与课件交叉核对。</p>
 <h3 id="practical">Preprocessing（预处理）与数值尺度</h3>
 <div class="importance"><span class="rating">重要性：★★★★☆ · 4/5 重要方法</span><span>理由：输入的数值尺度影响梯度与学习率，而拟合范围影响验证是否独立。</span></div>
@@ -543,7 +546,7 @@ aug_model = MLP((50,))
 aug_history = fit(aug_model, aug_loader, val_loader, lr=0.05)
 print("augmented validation:", evaluate(aug_model, val_loader))</code></pre>
 <p>这段承接第 9 章的数据变量与函数，标准差 0.05 是教学起点，<strong>不是原教程方差 0.05 的等价设置</strong>。先目视增强样本是否仍合理，再比较“无增强／仅几何／仅噪声／组合”，其他条件尽量一致，并用验证结果回答哪类增强更有效。没有实际训练记录，就无法确定最佳组合。</p>
-<div class="checkpoint"><span class="callout-title">理解检查 · 增强后的验证也随机变化，好不好？</span><p>如果每个 epoch 都随机旋转验证图，然后发现验证准确率上下波动，能否直接断定模型训练不稳定？</p><details id="w05-part-5"><summary>查看解析</summary><div class="answer"><p>不能，因为验证输入本身也在变，测量条件不再固定。先用固定的原验证集比较模型；如果需要评估对变换的稳健性，应另外定义固定评估协议，而不是混入常规早停指标。</p></div></details></div>
+<div class="checkpoint"><span class="callout-title">理解检查 · 增强后的验证也随机变化，好不好？</span><p>如果每个 epoch 都随机旋转验证图，然后发现验证准确率上下波动，能否直接断定模型训练不稳定？</p><details id="w05-part-6"><summary>查看解析</summary><div class="answer"><p>不能，因为验证输入本身也在变，测量条件不再固定。先用固定的原验证集比较模型；如果需要评估对变换的稳健性，应另外定义固定评估协议，而不是混入常规早停指标。</p></div></details></div>
 <p class="source">来源：Tutorial5.ipynb C32–44；代码为教学改写，未执行 PyTorch 训练。外部核验：<a href="https://docs.pytorch.org/vision/stable/generated/torchvision.transforms.v2.RandomAffine.html">Torchvision RandomAffine 官方文档</a>，用于核对通道／空间维度约定与仿射参数含义。</p>
 <p class="chapter-bridge">现在分类器能判断一个小图像块。最后一步是在大图中有规律地提取小块，再把分类结果对应回空间位置。</p>
 </section>
@@ -604,7 +607,7 @@ plt.show()</code></pre>
 <div class="worked-example"><span class="callout-title">教学示例 · 93% 准确率也可能有很多误报</span><p>假设 1,000 个有标签窗口中 40 个是人脸，模型找对 30 个、漏掉 10 个，并把 60 个背景误判为人脸。剩下 900 个背景分对，所以总体准确率是 (30+900)/1000=93%；但精确率只有 30/(30+60)=33.3%，召回率为 30/40=75%。高准确率没有说明红点是否可信。</p></div>
 <p>窗口级指标需要每个窗口的真实标签；本地 NASA 图片没有配套标注，因此不能实际计算上述指标。评价“整张脸是否检出”还需要事先定义位置匹配与重复响应处理规则，不能直接把窗口精确率当成人脸目标级精确率。</p>
 <p>提高人脸概率阈值，通常减少预测为正的窗口，同时可能漏掉更多真正例；应在验证资料上选阈值。漏检还可能来自尺寸、朝向、光照或位置偏移：本模型只见过 19×19 的图像块，不会因为使用滑窗就自动获得任意尺度适应能力。原教程也要求待测人脸约为 19×19 像素。</p>
-<div class="checkpoint"><span class="callout-title">最终理解检查 · 一张脸为什么有很多红点？</span><p>同一人脸附近连续几个窗口都预测为 face，能否认定有多张人脸？如果步长从 4 改成 2，会怎样？</p><details id="w05-part-6"><summary>查看解析</summary><div class="answer"><p>不能。窗口彼此重叠，同一个目标会进入多个窗口，预测是窗口标签，不是去重后的目标列表。步长减小会使扫描更密、计算量增加，也更容易出现相邻响应；它改善位置采样密度，但不自动解决尺度变化或重复检测。</p></div></details></div>
+<div class="checkpoint"><span class="callout-title">最终理解检查 · 一张脸为什么有很多红点？</span><p>同一人脸附近连续几个窗口都预测为 face，能否认定有多张人脸？如果步长从 4 改成 2，会怎样？</p><details id="w05-part-7"><summary>查看解析</summary><div class="answer"><p>不能。窗口彼此重叠，同一个目标会进入多个窗口，预测是窗口标签，不是去重后的目标列表。步长减小会使扫描更密、计算量增加，也更容易出现相邻响应；它改善位置采样密度，但不自动解决尺度变化或重复检测。</p></div></details></div>
 <p class="source">来源：<a href="https://github.com/yqia03/Machine_Learning-learning-notes-and-files-CityUHK-cs5489/blob/main/Tutorials/tutorial-05/Tutorial5.ipynb" title="tutorial5/Tutorial5.ipynb">tutorial5/Tutorial5.ipynb</a>，cell 45–54，检测流程与尺寸要求；错误类型、指标和数值算例为教学补充。</p>
 <p class="chapter-bridge">到这里，已把本周的数学链条走通：像素变成特征，特征产生分数，分数变成概率，损失通过反向传播改变参数；验证用于选择模型，滑窗则把同一个分类器应用到不同空间位置。</p>
 </section>

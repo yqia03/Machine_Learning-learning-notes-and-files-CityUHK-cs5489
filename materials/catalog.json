@@ -526,7 +526,7 @@
   {
     "group": "lecture-09",
     "path": "materials/lecture-09/Lecture9b.html",
-    "title": "课件 9B · 非参数聚类与层次聚类",
+    "title": "课件 9B · 非参数聚类、均值漂移与谱聚类",
     "note": "HTML 课件。",
     "keys": [
       "3e18230b0e6c007131aace39070aec6d54a6dd87f894c88f93f8ee4531c7f11a"

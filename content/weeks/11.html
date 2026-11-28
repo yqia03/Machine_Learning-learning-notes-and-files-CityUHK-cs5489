@@ -404,6 +404,9 @@
 
 <div class="importance"><span class="rating">★★★★★ · 5/5 核心基础</span>理由：正确区分已显示与已进入缓存的 token，才能推导调用次数和复杂度。</div>
 
+<div class="worked-example" data-novice-bridge="cache"><p class="callout-title">Decoding Cost per Step（缓存为何没让每步注意力恒定）</p><p>教学补充｜历史已有 4 个位置的键和值，当前查询仍要与这 4 个键、加自己的第 5 个键打分；只是不必重算前 4 个位置的键和值。历史增长到 10 时，同一头的当前查询要比较 11 个键。这里按普通全因果注意力数键，忽略批处理、滑窗和分块实现。</p></div>
+<p class="memory-cue">记忆线索 · KV cache 省下重复制作历史键值，不省当前查询全部读取历史。</p>
+<div class="checkpoint"><p>理解检查 · 两个提示共用前 4 个词但第 5 个词不同，可以直接共享第 5 个位置的缓存吗？</p><details class="answer"><summary>查看解析</summary><p>不可以；第 5 个词输入不同，相关表示、键和值也会改变。在同模型、位置与上下文等价的条件下，只能复用真正相同的前缀。</p></details></div>
 <p class="source">资料定位：<a href="../../materials/#lecture-11" data-original="Lecture11/lecture11a.html" data-locator="cell-id=9a64b255-3c75-4b03-97d7-7285f1ec63e9">lecture11a.html，单元 42–44</a>；<a href="../../materials/#lecture-11" data-original="Lecture11/lecture11b.html" data-locator="cell-id=7b86ed21-77d4-4d5b-8f11-2dc3319bcc35">lecture11b.html，单元 22–25</a></p>
 
 <p>prefill（预填）把整个提示一次送入模型，各层保存已有位置的 K 和 V，最后一格输出第一枚生成词元的分数。选出 A 并显示时，缓存还只含提示。下一次 decode 才把 A 连同其正确位置送入，算出它的新 K/V、追加缓存，用当前查询读取所有历史键值，得到第二枚词元。普通逐词生成 N≥1 个词元，最少一次预填及 N−1 次后续调用。</p>
