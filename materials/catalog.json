@@ -1,6 +1,13 @@
 [
   {
     "group": "exams",
+    "path": "materials/exams/midterms/CS5489-midterm-2026S2-questions.pdf",
+    "title": "2026 S2 期中测试 · 题目",
+    "note": "",
+    "keys": []
+  },
+  {
+    "group": "exams",
     "path": "materials/exams/finals/CS5489-final-2020-questions.pdf",
     "title": "2020 期末试卷 · 题目",
     "note": "",
