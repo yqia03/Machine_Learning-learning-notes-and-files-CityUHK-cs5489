@@ -1,13 +1,6 @@
 [
   {
     "group": "exams",
-    "path": "materials/exams/midterms/CS5489-midterm-2026S2-questions.pdf",
-    "title": "2026 S2 期中测试 · 题目",
-    "note": "",
-    "keys": []
-  },
-  {
-    "group": "exams",
     "path": "materials/exams/finals/CS5489-final-review-topics.md",
     "title": "期末复习考点 · 学生整理",
     "note": "按题型梳理复习范围、练习示例和讲义链接。",
