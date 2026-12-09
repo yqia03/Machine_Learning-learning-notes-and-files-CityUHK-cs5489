@@ -8,15 +8,15 @@
   },
   {
     "group": "exams",
-    "path": "materials/exams/finals/CS5489-final-cheatsheet.pdf",
-    "title": "Final Cheat Sheet · 彩色电子版",
-    "note": "两页横向 A4。按手写版题序整理，补全不清晰的推导、手算例题和判断依据。",
+    "path": "materials/exams/finals/CS5489-final-cheatsheet-en.pdf",
+    "title": "Final Cheat Sheet · 英文彩色版",
+    "note": "两页横向 A4，保留手写稿的英文答题表述、公式推导与手算步骤。",
     "keys": []
   },
   {
     "group": "exams",
-    "path": "materials/exams/finals/CS5489-final-cheatsheet.tex",
-    "title": "Final Cheat Sheet · LaTeX 源文件",
+    "path": "materials/exams/finals/CS5489-final-cheatsheet-en.tex",
+    "title": "Final Cheat Sheet · 英文 LaTeX 源文件",
     "note": "用 XeLaTeX 编译，可自行修改公式、配色和排版。",
     "keys": []
   },

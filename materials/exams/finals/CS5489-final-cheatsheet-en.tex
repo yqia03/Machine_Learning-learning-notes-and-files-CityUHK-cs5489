@@ -1,0 +1,304 @@
+% !TeX program = xelatex
+% Compile with XeLaTeX. All typefaces are distributed with TeX Live.
+\documentclass[10pt]{article}
+\usepackage[a4paper,landscape,left=7mm,right=7mm,top=7mm,bottom=7mm]{geometry}
+\usepackage{fontspec,amsmath,amssymb,fix-cm,xcolor,ragged2e}
+\usepackage[unicode,hidelinks]{hyperref}
+\hypersetup{pdftitle={CS5489 Machine Learning | Final Cheat Sheet},pdfsubject={English edition of the handwritten final review sheet},pdflang={en}}
+\setmainfont{texgyreheros-regular.otf}[BoldFont=texgyreheros-bold.otf,ItalicFont=texgyreheros-italic.otf]
+\setmonofont{lmmono10-regular.otf}
+\definecolor{ink}{HTML}{172D39}
+\definecolor{sea}{HTML}{006B69}
+\definecolor{blue}{HTML}{234F82}
+\definecolor{rust}{HTML}{953D22}
+\definecolor{linegray}{HTML}{B9CBCD}
+\definecolor{paleteal}{HTML}{E5F2EF}
+\pagestyle{empty}
+\setlength{\parindent}{0pt}
+\newlength{\colw}
+\setlength{\colw}{\dimexpr(\textwidth-12.6mm)/4\relax}
+\newenvironment{sheetcol}{\begin{minipage}[t]{\colw}\vspace{0pt}\RaggedRight
+  \fontsize{8}{9.25}\selectfont\setlength{\parskip}{1.4pt}\setlength{\abovedisplayskip}{2pt}
+  \setlength{\belowdisplayskip}{2pt}\setlength{\abovedisplayshortskip}{1pt}
+  \setlength{\belowdisplayshortskip}{1pt}\setlength{\jot}{1pt}}{\par\end{minipage}}
+\newcommand{\pagehead}[2]{%
+  {\fontsize{18}{21}\selectfont\bfseries\color{ink}Machine Learning}\hspace{3mm}%
+  {\fontsize{13}{16}\selectfont\color{sea}CS5489 Final Cheat Sheet}\hfill
+  {\fontsize{9}{12}\selectfont\color{blue}#1\quad\textbf{#2\,/\,02}}\par
+  \vspace{1.2mm}{\color{sea}\hrule height 1.1pt}\vspace{2mm}}
+\newcommand{\topic}[3]{{\fontsize{12}{14}\selectfont\bfseries\color{blue}#1\enspace #2}\par
+  {\fontsize{7.9}{9}\selectfont\color{sea}#3}\par
+  \vspace{.3mm}{\color{linegray}\hrule height .6pt}\vspace{.8mm}}
+\newcommand{\sub}[1]{\par\addvspace{3pt}{\color{sea}\bfseries #1}\par\nopagebreak}
+\newcommand{\key}[1]{{\bfseries\color{rust}#1}}
+\newcommand{\eqstrip}[1]{\par\noindent\colorbox{paleteal}{\makebox[\dimexpr\linewidth-2\fboxsep\relax][c]{\color{ink}\(\displaystyle #1\)}}\par}
+\newcommand{\N}{\mathcal N}
+\newcommand{\sqnorm}[1]{\lVert #1\rVert^2}
+\newcommand{\abar}{\bar\alpha}
+\begin{document}\color{ink}
+\pagehead{Code, classifiers and visual evidence}{01}
+\noindent
+\begin{sheetcol}
+\topic{Q7}{Convolution}{ConvTranspose2d \(\cdot\) Receptive field \(\cdot\) Q1}
+\sub{Calculate height and width separately}
+PyTorch uses $(N,C,H,W)$; TensorFlow often uses $(N,H,W,C)$. Let $n$ be the input length on one axis, $k$ the kernel size, $d$ dilation, $s$ stride and $p$ padding on each side. Compute the effective kernel size first:
+\[k_e=1+(k-1)d.\]
+\eqstrip{n_{\rm out}=\left\lfloor\frac{n+2p-k_e}{s}\right\rfloor+1}
+\key{Why round down and add one?} Round down to count only complete stride steps. Add 1 to count the initial window position.
+\sub{Work backwards for output padding}
+For a transposed convolution, the base size is $b=(n-1)s-2p+k_e$. With output padding $o$, $n_{\rm out}=b+o$. For target size $t$, fill in \key{$o=t-b$}. With $d=1$, check $0\le o<s$.
+\par Take $k=3,\ s=2,\ p=d=1$. The encoder gives $28\to14\to7\to4$. Both 7 and 8 give 4 because the fractional step for size 8 is discarded.
+\[
+\begin{array}{l|rrr}
+\text{decoder input }n&4&7&14\\
+\text{base size }b&7&13&27\\
+\text{target size }t&7&14&28\\
+o=t-b&0&1&1
+\end{array}
+\]
+Using $o=1$ throughout gives $4\to8\to16\to32$. Report the full shape $(N,C_{\rm out},H',W')$; for two images restored to one $28\times28$ channel, it is $(2,1,28,28)$.
+\sub{Feature-map size, receptive field and jump}
+Feature-map size gives the height and width of a layer's output. The receptive field is the region of the input that one output position can see. Start with receptive field $r=1$ and jump $j=1$.
+\eqstrip{r'=r+(k_e-1)j,\qquad j'=js}
+\key{Why use the previous jump?} The window covers positions in the previous layer. Their spacing in the original image is the previous jump. In the encoder above, $(r,j)$ goes from $(1,1)$ to $(3,2)$, $(7,4)$, then $(15,8)$.
+\par \textbf{Why does pooling change the jump?} A pooling stride of 2 moves the window by two previous-layer positions, so the jump doubles. \par \textbf{Why keep the channel count?} Max pooling operates independently on each channel, so the channel count stays the same. \par \textbf{What changes with dilation?} The kernel samples positions farther apart. Its effective width increases while the number of sampled positions stays the same.
+\end{sheetcol}\hfill
+\begin{sheetcol}
+\topic{Q8}{Attention matrices}{Scaled dot-product attention \(\cdot\) Q3}
+\sub{One token per row}
+$m$ queries, $n$ keys, key width $d_k$, value width $d_v$: $Q:m\times d_k$, $K:n\times d_k$, $V:n\times d_v$.
+\par{\ttfamily def row\_attn(Q, K, V):\\
+\hspace*{2ex}dk = K.size(1)\\
+\hspace*{2ex}S = (Q @ K.T) / dk**0.5\\
+\hspace*{2ex}A = S.softmax(dim=1)\\
+\hspace*{2ex}return A, A @ V}
+\par $S,A:m\times n$. Each row sums to 1. $Y:m\times d_v$.
+\sub{One token per column}
+$Q:d_k\times m$, $K:d_k\times n$, $V:d_v\times n$.
+\par{\ttfamily def col\_attn(Q, K, V):\\
+\hspace*{2ex}dk = K.size(0)\\
+\hspace*{2ex}S = (K.T @ Q) / dk**0.5\\
+\hspace*{2ex}A = S.softmax(dim=0)\\
+\hspace*{2ex}return A, V @ A}
+\par $S,A:n\times m$. Each column contains one query's scores over all keys, so the weights in each column must sum to 1. $Y:d_v\times m$.
+\sub{Which key receives more attention?}
+With column tokens, let the scaled score columns be $(0,1)$ and $(0,0)$. Exponentiate and divide by the sum for \key{the same query}:
+\[
+ (0,1)\mapsto(1,e)\mapsto
+ \left(\tfrac{1}{1+e},\tfrac{e}{1+e}\right),\;
+ A\approx\begin{pmatrix}.269&.5\\.731&.5\end{pmatrix}.
+\]
+The first query gives more weight to the second key ($.731$ vs.\ $.269$). The second gives equal weight to both keys. With $V=(2,6)$, $Y=VA\approx(2(.269)+6(.731),\,2(.5)+6(.5))=(4.924,4)$.
+\sub{Explain the common code errors}
+\key{Transpose.} Both products can be $2\times2$, but only $K^\top Q$ puts keys on rows and queries on columns in the column convention.\\
+\key{Scale.} Dividing by $\sqrt{d_k}$ keeps dot products from becoming too large as key dimension grows.\\
+\key{Change only $V$.} The weights depend only on $Q$ and $K$. The output may change because it is a weighted sum of the values.
+\sub{Q2 \(\cdot\) Regularization and optimization}
+Dropout temporarily masks activations during training and is off at inference. L2 penalizes weight magnitude and need not produce exact zeros. SGD has no global-optimum guarantee for deep networks. For BN and residual connections, see Q13.
+\sub{Q6 \(\cdot\) Causal decoding}
+An autoregressive LLM generates one token at a time. A causal mask blocks attention to future tokens, even during parallel training.
+\end{sheetcol}\hfill
+\begin{sheetcol}
+\topic{Q9}{Gaussian classifiers}{Generative model \(\to\) discriminative decision rule}
+Generative classifiers learn $p(x\mid k)$ and $p(k)=\pi_k$, then use Bayes' rule to obtain $p(k\mid x)$. Discriminative classifiers directly learn $p(k\mid x)$ or a decision boundary.
+\sub{Derive the decision rule}
+\[
+\begin{aligned}
+p(k\mid x)&=p(x\mid k)\pi_k/p(x),\\
+\hat y&=\arg\max_k p(k\mid x)=\arg\max_k p(x\mid k)\pi_k\\
+ &=\arg\max_k [\ln p(x\mid k)+\ln\pi_k].
+\end{aligned}
+\]
+$p(x)$ is common to all classes. The log is monotonic and preserves ranking. Set $g_k=\ln p(x\mid k)+\ln\pi_k$. For conditionally independent features, multiply feature densities; taking logs turns the product into a sum.
+\sub{Why does shared variance give a line?}
+Assume $x\mid k\sim\N(\mu_k,\sigma^2)$. For $f=g_1-g_2$ the normalizing constants cancel:
+\[
+\begin{aligned}
+ f&=\ln\frac{p(x\mid1)}{p(x\mid2)}+\ln\frac{\pi_1}{\pi_2}\\
+ &=\frac{(x-\mu_2)^2-(x-\mu_1)^2}{2\sigma^2}+\ln\frac{\pi_1}{\pi_2}\\
+ &=\underbrace{\tfrac{\mu_1-\mu_2}{\sigma^2}}_{w}x+
+ \underbrace{\tfrac{\mu_2^2-\mu_1^2}{2\sigma^2}+\ln\tfrac{\pi_1}{\pi_2}}_{b}.
+\end{aligned}
+\]
+The $x^2$ terms cancel; unequal variances generally give a quadratic boundary. $f>0$: class 1. $f<0$: class 2. $f=0$: boundary.
+\par For $p=P(1\mid x)$, $\ln[p/(1-p)]=f$, so $p/(1-p)=e^f$ and \key{$p=1/(1+e^{-f})$}.
+\sub{Calculate the boundary}
+$\mu_1=1,\ \mu_2=3,\ \sigma^2=1,\ \pi_1=\pi_2$. Thus $w=(1-3)/1=-2$, $b=(9-1)/2+\ln1=4$. The boundary is $x=-b/w=2$. At $x=1$, $f=-2+4=2>0$: choose class 1.
+\sub{Q4 \(\cdot\) Dimensionality reduction}
+PCA finds orthogonal directions of maximum variance in centered data and minimizes squared reconstruction error. More PCs cannot raise training reconstruction error. PCA needs neither labels nor Gaussian data and need not preserve class separation or improve accuracy. t-SNE emphasizes local neighborhoods; perplexity controls their effective size. NMF uses nonnegative factors.
+\sub{Q6 \(\cdot\) Generative models}
+Standard GANs lack a tractable explicit likelihood. Mode collapse: many inputs yield similar outputs. VAEs need neither labels nor tied encoder--decoder weights.
+\end{sheetcol}\hfill
+\begin{sheetcol}
+\topic{Q10}{Vision and language}{Hallucination \(\cdot\) Visual grounding \(\cdot\) CLIP}
+\sub{Identify the unsupported claim}
+Hallucination: information inconsistent with or unsupported by the visual input. Check objects, attributes, counts, actions and spatial relationships.
+\par \emph{“The model claims that a person is riding the bicycle, but there is no visual evidence supporting this claim. The image only shows a parked bicycle. The error may be due to language priors.”} If asked who owns it: \emph{“Insufficient visual evidence. We cannot determine this from the image alone.”}
+\sub{Why does a fluent answer go wrong?}
+Language priors can outweigh visual evidence. Weak alignment, noisy or biased data and loss of detail during encoding also contribute. Use diverse, high-quality pairs and contrastive learning. Ground claims in image regions; abstain when evidence is insufficient.
+\par \key{What is visual grounding?} Linking a textual claim to corresponding visual evidence in the image.
+\par \key{Test grounding.} Change one visual attribute while keeping the question unchanged. Check whether the answer changes consistently with the visual evidence.
+\sub{How does a VLM use the image?}
+In a vision-language model (VLM), the visual encoder extracts image features and the projector aligns them with language embeddings. The LLM generates text conditioned on image and prompt. Captioning describes an image; VQA answers a specific question about it. Evaluate captions by checking factual content against the image; several wordings can be correct.
+\par \textbf{Early fusion:} NTEF combines continuous visual embeddings with text embeddings at the input. TEF uses discrete visual tokens and text tokens. \textbf{Deep fusion:} inject visual features into intermediate LLM layers. In cross-attention, text supplies $Q$ and image features supply $K,V$.
+\sub{CLIP and zero-shot classification}
+Contrastive Language--Image Pre-training uses an image encoder and a text encoder in a shared embedding space. Increase similarity of matched pairs and decrease the relative similarity of mismatched pairs.
+\par For zero-shot classification, encode the image and class descriptions. Choose the highest cosine similarity; no target-task labels are required. CLIP also supports retrieval. It measures similarity and does not directly generate text. Alignment cannot guarantee hallucination-free generation.
+\end{sheetcol}
+\newpage
+\pagehead{Post-training, clustering and diffusion}{02}
+\noindent
+\begin{sheetcol}
+\topic{Q11}{SFT and GRPO}{Demonstrations \(\cdot\) Group-relative rewards}
+\sub{Where does the training signal come from?}
+\textbf{Supervised fine-tuning (SFT).} Train on prompt--response pairs by maximizing the likelihood of demonstrated response tokens. SFT learns desired behavior and response formats directly from demonstrations. Training is stable, but coverage and quality matter: the model may imitate incorrect answers.
+\par \textbf{Group Relative Policy Optimization (GRPO).} Sample multiple responses for the \key{same prompt}, evaluate their rewards, and optimize the policy using group-relative advantages. Reliable rewards allow exploration without expert demonstrations or a separate critic. Sampling is expensive, and the policy may exploit flaws in the reward function.
+\sub{Calculate group-relative advantages}
+For $G$ responses with rewards $R_i$, use the group mean and population standard deviation:
+\[
+ \mu=\frac{\sum_i R_i}{G},\qquad
+ \sigma=\sqrt{\frac{\sum_i(R_i-\mu)^2}{G}}.
+\]
+\eqstrip{\widehat A_i=\frac{R_i-\mu}{\sigma+\epsilon}}
+$\epsilon>0$ prevents division by zero. For $(1,0,0,0)$, $\mu=(1+0+0+0)/4=1/4$ and
+\[
+ \sigma=\sqrt{\tfrac{(1-.25)^2+3(0-.25)^2}{4}}
+ =\tfrac{\sqrt3}{4}\approx .433 .
+\]
+Ignoring tiny $\epsilon$, $\widehat A_1=.75/.433\approx1.732$; $\widehat A_{2,3,4}=-.25/.433\approx-.577$ each. Encourage response 1 and discourage the other three.
+\[
+\begin{array}{c|c|l}
+ R&\mu&\widehat A\text{ (rounded)}\\\hline
+ (1,1,0,0)&.5&(1,1,-1,-1)\\
+ (1,1,1,0)&.75&(.577,.577,.577,-1.732)
+\end{array}
+\]
+\sub{Why can GRPO stall?}
+If $R_i=c$ for every response, $\mu=c,\ \sigma=0$, so $\widehat A_i=(c-c)/(0+\epsilon)=0$. All correct or all incorrect under a binary reward gives the same result: \key{no reward-based learning signal from this group.}
+\par Group by prompt because prompts can differ in difficulty. GRPO works when the reward reliably distinguishes good from bad responses. Improve exploration, reward quality or task difficulty to obtain diverse rewards. Reward hacking raises the score without improving actual answer quality.
+\par SFT learns by imitating provided answers. GRPO learns by evaluating self-generated answers according to rewards.
+\par \textbf{Why combine them?} SFT provides a good initial policy and desired behavior. GRPO can then improve performance through reward-based exploration.
+\end{sheetcol}\hfill
+\begin{sheetcol}
+\topic{Q12}{K-means and GMM}{Hard and soft assignments \(\cdot\) Q5}
+Both algorithms alternate between estimating cluster memberships and updating cluster parameters. Both are sensitive to initialization and do not guarantee a global optimum.
+\par \textbf{K-means} minimizes within-cluster squared distances. It prefers compact, roughly spherical clusters. \textbf{EM for a GMM} maximizes data log-likelihood; full covariance matrices can model elliptical clusters.
+\sub{K-means: assign, then update}
+Let $x_i$ be sample $i$, $\mu_k$ center $k$ and $z_{ik}\in\{0,1\}$ its hard assignment. Minimize
+\[
+ J=\sum_{i=1}^{N}\sum_{k=1}^{K} z_{ik}\sqnorm{x_i-\mu_k}.
+\]
+Assign each point to its nearest centroid: $k^*=\arg\min_k\sqnorm{x_i-\mu_k}$. Set $z_{ik^*}=1$ and the others to 0. Update each nonempty cluster by its arithmetic mean:
+\[
+ \mu_k'=\frac{\sum_i z_{ik}x_i}{\sum_i z_{ik}} .
+\]
+Repeat until assignments stop changing.
+\sub{One iteration by hand}
+Given $x=(0,2,8,10)$ and initial centers $(0,8)$, compare the two squared distances:
+\[
+\begin{array}{l|rrrr}
+ x_i&0&2&8&10\\\hline
+ (x_i-0)^2&0&4&64&100\\
+ (x_i-8)^2&64&36&0&4\\
+ \text{assigned cluster}&1&1&2&2
+\end{array}
+\]
+$\mu_1'=(0+2)/2=1,\quad\mu_2'=(8+10)/2=9$.\\
+$J_{\rm old}=0+4+0+4=8$.\\
+$J_{\rm new}=1+1+1+1=4$.
+\sub{GMM: compute responsibilities (E-step)}
+$p(x_i)=\sum_k\pi_k\N(x_i\mid\mu_k,\Sigma_k)$, where $\pi_k$ is the mixture weight. For each sample, normalize its weighted component densities:
+\eqstrip{r_{ik}=\frac{\pi_k\N(x_i\mid\mu_k,\Sigma_k)}
+                     {\sum_j\pi_j\N(x_i\mid\mu_j,\Sigma_j)}}
+$r_{ik}=P(z_i=k\mid x_i)$ lies in $[0,1]$ and $\sum_k r_{ik}=1$. If parameters are given, first compute the density. In one dimension,
+\[
+ \N(x\mid\mu,\sigma^2)=
+ \frac{1}{\sqrt{2\pi\sigma^2}}\exp\!\left[-\frac{(x-\mu)^2}{2\sigma^2}\right].
+\]
+Use the \key{variance} $\sigma^2$. Multiply each density by its mixture weight before normalizing. If responsibilities are given, go directly to the M-step.
+\end{sheetcol}\hfill
+\begin{sheetcol}
+\topic{Q12}{EM to K-means}{Parameter updates \(\cdot\) Small-variance limit}
+\sub{M-step: fix responsibilities}
+\[
+\begin{aligned}
+ N_k&=\sum_i r_{ik}, &\pi_k'&=N_k/N,\\
+ \mu_k'&=\frac{\sum_i r_{ik}x_i}{N_k}, &\delta_{ik}&=x_i-\mu_k',\\
+ \Sigma_k'&=\frac{1}{N_k}\sum_i r_{ik}\delta_{ik}\delta_{ik}^{\top}. &&
+\end{aligned}
+\]
+Use the \key{updated mean} for the covariance. Repeat E- and M-steps until convergence.
+\sub{Work one E-step and M-step by hand}
+For $x_1=0,x_2=2$, suppose the weighted densities are in the ratios $3:1$ and $1:3$. Normalize each row:
+\[
+ r=\begin{pmatrix}3/4&1/4\\1/4&3/4\end{pmatrix},\qquad
+ N_1=N_2=.75+.25=1.
+\]
+$\pi_1'=\pi_2'=1/2$. The weighted means are $\mu_1'=.75(0)+.25(2)=.5$ and $\mu_2'=.25(0)+.75(2)=1.5$. Hence
+\[
+\begin{aligned}
+ (\sigma_1^2)'&=.75(0-.5)^2+.25(2-.5)^2=.75,\\
+ (\sigma_2^2)'&=.25(0-1.5)^2+.75(2-1.5)^2=.75.
+\end{aligned}
+\]
+\sub{A. E-step becomes nearest-centroid assignment}
+Assume \key{equal fixed mixture weights} $\pi_k=1/K$ and \key{identical spherical covariances} $\Sigma_k=\sigma^2 I$. Write $D_{ik}=\sqnorm{x_i-\mu_k}$. Then
+\[
+ r_{ik}=\frac{\exp[-D_{ik}/(2\sigma^2)]}
+                   {\sum_j\exp[-D_{ij}/(2\sigma^2)]}.
+\]
+The largest responsibility belongs to the nearest centroid. If $k^*$ is uniquely nearest and $j\ne k^*$,
+\[
+ \frac{r_{ij}}{r_{ik^*}}=
+ \exp\!\left[-\frac{D_{ij}-D_{ik^*}}{2\sigma^2}\right]\to0
+ \quad(\sigma^2\to0).
+\]
+Thus $r_{ik^*}\to1$ and all other responsibilities approach 0. Soft assignment becomes hard assignment. A finite shared variance alone still gives soft probabilities.
+\sub{B. M-step becomes the arithmetic mean}
+Fix $r$ and minimize $J_k=\sum_i r_{ik}\sqnorm{x_i-\mu_k}$. Differentiate and set the derivative to zero:
+\[
+ \frac{\partial J_k}{\partial\mu_k}=2\sum_i r_{ik}(\mu_k-x_i)=0 .
+\]
+Collecting terms gives $\mu_k\sum_i r_{ik}=\sum_i r_{ik}x_i$. Thus
+\eqstrip{\mu_k=\frac{\sum_i r_{ik}x_i}{\sum_i r_{ik}}
+ \ \xrightarrow{\text{hard assignments}}\ \frac{1}{|C_k|}\sum_{i\in C_k}x_i}
+$C_k$ is the nonempty set assigned to $k$. The weighted mean reduces to the arithmetic mean. Together, the two steps recover K-means in the small-variance limit.
+\end{sheetcol}\hfill
+\begin{sheetcol}
+\topic{Q13}{Diffusion and stability}{Noise prediction \(\cdot\) Gradient propagation}
+\sub{Forward diffusion}
+Gradually add independent Gaussian noise to clean data $x_0$ until it approximately follows a standard Gaussian distribution. With noise variance $\beta_t$, $\alpha_t=1-\beta_t$ and independent $\epsilon_t\sim\N(0,I)$,
+\[
+\begin{aligned}
+ x_t&=\sqrt{\alpha_t}\,x_{t-1}+\sqrt{\beta_t}\,\epsilon_t,\\
+ q(x_t\mid x_{t-1})&=\N(\sqrt{\alpha_t}\,x_{t-1},\beta_t I).
+\end{aligned}
+\]
+\sub{Derive \(x_t\) directly from \(x_0\)}
+Expand two steps:
+\[
+\begin{aligned}
+ x_1&=\sqrt{\alpha_1}\,x_0+\sqrt{1-\alpha_1}\,\epsilon_1,\\
+ x_2&=\sqrt{\alpha_2}\,x_1+\sqrt{1-\alpha_2}\,\epsilon_2\\
+ &=\sqrt{\alpha_2\alpha_1}\,x_0+\sqrt{\alpha_2(1-\alpha_1)}\,\epsilon_1\\[-2pt]
+ &\hspace{6em}+\sqrt{1-\alpha_2}\,\epsilon_2 .
+\end{aligned}
+\]
+Since the Gaussian noises are independent, their variances add: $\alpha_2(1-\alpha_1)+(1-\alpha_2)=1-\alpha_1\alpha_2$. Repeating the argument, set $\abar_t=\prod_{j=1}^t\alpha_j$ and $\epsilon\sim\N(0,I)$. A direct sample is
+\eqstrip{x_t=\sqrt{\abar_t}\,x_0+\sqrt{1-\abar_t}\,\epsilon}
+This gives $q(x_t\mid x_0)=\N(\sqrt{\abar_t}x_0,(1-\abar_t)I)$ without simulating all previous steps.
+\sub{Why are no manual labels required?}
+Randomly sample $x_0,t,\epsilon$, construct $x_t$, and train the network to predict the added noise:
+\[
+ L=\mathbb E_{x_0,t,\epsilon}\sqnorm{\epsilon-\epsilon_\theta(x_t,t)}.
+\]
+\key{The target noise is known because we generated it ourselves.} Generate by denoising iteratively from noise. A GAN trains two competing networks. Diffusion uses direct noise prediction with known targets and is generally less susceptible to mode collapse.
+\sub{Q2. Why does BatchNorm improve stability?}
+BN normalizes activations per channel to approximately zero mean and unit variance before learned scaling and shifting:
+\[
+ y=\gamma\frac{x-\mu_B}{\sqrt{\sigma_B^2+\epsilon}}+\beta .
+\]
+Training uses current mini-batch statistics. Inference uses the running mean and variance estimated during training. BN stabilizes activation scales, improves gradient propagation and often allows a larger learning rate.
+\par \key{Why do deep networks struggle?} Repeated multiplication of small or large derivatives can cause vanishing or exploding gradients. ReLU has derivative 1 for positive inputs. Residual connections provide a shortcut for gradient propagation. Gradient clipping limits excessively large gradients.
+\end{sheetcol}
+\end{document}

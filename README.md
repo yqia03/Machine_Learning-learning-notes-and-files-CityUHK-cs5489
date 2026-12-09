@@ -4,7 +4,7 @@
 
 City University of Hong Kong · CS5489 Machine Learning。十二讲的中文学习笔记保留英文术语、推导、图表、算例和资料定位。网页支持全站搜索、深浅主题和本机阅读进度。
 
-**Final Cheat Sheet · 期末速查**　[手写扫描版 PDF](https://yqia03.github.io/Machine_Learning-learning-notes-and-files-CityUHK-cs5489/files/exams/finals/CS5489-final-cheatsheet-handwritten.pdf) · [彩色电子版 PDF](https://yqia03.github.io/Machine_Learning-learning-notes-and-files-CityUHK-cs5489/files/exams/finals/CS5489-final-cheatsheet.pdf) · [LaTeX 源文件](https://yqia03.github.io/Machine_Learning-learning-notes-and-files-CityUHK-cs5489/files/exams/finals/CS5489-final-cheatsheet.tex)
+**Final Cheat Sheet · 期末速查**　[英文彩色版 PDF](https://yqia03.github.io/Machine_Learning-learning-notes-and-files-CityUHK-cs5489/files/exams/finals/CS5489-final-cheatsheet-en.pdf) · [英文 LaTeX 源文件](https://yqia03.github.io/Machine_Learning-learning-notes-and-files-CityUHK-cs5489/files/exams/finals/CS5489-final-cheatsheet-en.tex) · [手写扫描版 PDF](https://yqia03.github.io/Machine_Learning-learning-notes-and-files-CityUHK-cs5489/files/exams/finals/CS5489-final-cheatsheet-handwritten.pdf)
 
 | 讲次 | 笔记主题 | 课程资料 |
 | --- | --- | --- |
