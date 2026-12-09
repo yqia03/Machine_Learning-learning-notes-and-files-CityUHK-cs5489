@@ -1,6 +1,13 @@
 [
   {
     "group": "exams",
+    "path": "materials/exams/finals/CS5489-final-cheatsheet-handwritten.pdf",
+    "title": "Final Cheat Sheet · 手写扫描版",
+    "note": "两面手写速查，含代码形状、推导、手算例题与选择题易错项。",
+    "keys": []
+  },
+  {
+    "group": "exams",
     "path": "materials/exams/midterms/CS5489-midterm-2026A-questions-and-answers.pdf",
     "title": "2026A 期中试卷 · 题目与参考答案",
     "note": "",
