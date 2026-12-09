@@ -1,0 +1,278 @@
+% !TeX program = xelatex
+% Build with XeLaTeX. The typefaces are included in TeX Live.
+\documentclass[10pt]{article}
+\usepackage[a4paper,landscape,left=8mm,right=8mm,top=7mm,bottom=7mm]{geometry}
+\usepackage{fontspec,xeCJK,amsmath,amssymb,fix-cm,xcolor}
+\usepackage[unicode,hidelinks]{hyperref}
+\hypersetup{pdftitle={CS5489 Final Cheat Sheet · 机器学习期末速查},pdfsubject={手写稿电子整理版}}
+\setmainfont{texgyreheros-regular.otf}[BoldFont=texgyreheros-bold.otf,ItalicFont=texgyreheros-italic.otf]
+\setmonofont{lmmono10-regular.otf}
+\setCJKmonofont{FandolFang-Regular.otf}
+\setCJKmainfont{FandolHei-Regular.otf}[BoldFont=FandolHei-Bold.otf]
+\definecolor{ink}{HTML}{172D39}
+\definecolor{sea}{HTML}{006B69}
+\definecolor{blue}{HTML}{234F82}
+\definecolor{rust}{HTML}{953D22}
+\definecolor{linegray}{HTML}{B9CBCD}
+\definecolor{paleteal}{HTML}{E5F2EF}
+\pagestyle{empty}
+\setlength{\parindent}{0pt}
+\newlength{\colw}
+\setlength{\colw}{\dimexpr(\textwidth-3\dimexpr5mm\relax)/4\relax}
+\newcommand{\bodyfont}{\fontsize{8.5}{11.05}\selectfont}
+\newenvironment{sheetcol}{\begin{minipage}[t]{\colw}\vspace{0pt}\raggedright
+  \bodyfont\setlength{\parskip}{1.6pt}\setlength{\abovedisplayskip}{2.2pt}
+  \setlength{\belowdisplayskip}{2.2pt}\setlength{\abovedisplayshortskip}{1.4pt}
+  \setlength{\belowdisplayshortskip}{1.4pt}\setlength{\jot}{1pt}}{\par\end{minipage}}
+\newcommand{\pagehead}[3]{%
+  {\fontsize{18}{21}\selectfont\bfseries\color{ink}机器学习期末速查}\hspace{3mm}%
+  {\fontsize{12}{15}\selectfont\color{sea}CS5489 Final Cheat Sheet}\hfill
+  {\fontsize{9}{12}\selectfont\color{blue}#1\quad\textbf{#2\,/\,02}}\par
+  \vspace{1mm}{\color{sea}\hrule height 1.1pt}\vspace{1mm}
+  {\fontsize{8.4}{11}\selectfont\color{ink}#3}\par\vspace{1.6mm}}
+\newcommand{\topic}[3]{%
+  {\fontsize{12}{14}\selectfont\bfseries\color{blue}#1\quad #2}\par
+  {\fontsize{7.9}{9}\selectfont\color{sea}#3}\par
+  \vspace{.3mm}{\color{linegray}\hrule height .6pt}\vspace{.8mm}}
+\newcommand{\sub}[1]{\par\addvspace{3.2pt}{\color{sea}\bfseries #1}\par\nopagebreak}
+\newcommand{\key}[1]{{\bfseries\color{rust}#1}}
+\newcommand{\eqstrip}[1]{\par\noindent\colorbox{paleteal}{\makebox[\dimexpr\linewidth-2\fboxsep\relax][c]{\color{ink}\(\displaystyle #1\)}}\par}
+\newcommand{\R}{\mathbb R}
+\newcommand{\N}{\mathcal N}
+\newcommand{\dist}[1]{\lVert #1\rVert^2}
+\newcommand{\bnd}{\bar\alpha}
+\newcommand{\softmax}{\operatorname{softmax}}
+\begin{document}\color{ink}
+\pagehead{代码、判别与视觉语言}{01}{Q7 尺寸与感受野 \quad Q8 注意力矩阵 \quad Q9 高斯判别 \quad Q10 图文证据 \hfill 选择题关联：Q1–Q4、Q6}
+\noindent
+\begin{sheetcol}
+\topic{Q7}{卷积与转置卷积}{ConvTranspose2d · Receptive field}
+\sub{先读形状，再沿高、宽各算一次}
+PyTorch 图像为 $(N,C,H,W)$，TensorFlow 常用 $(N,H,W,C)$。令 $n$ 为当前边长，$k,s,p,d$ 分别为核宽、步幅、对称填充、膨胀率。有效核宽 $k_e=1+(k-1)d$。
+\eqstrip{n_{\rm conv}=\left\lfloor\frac{n+2p-k_e}{s}\right\rfloor+1}
+向下取整只计完整步幅，$+1$ 计入窗口的初始位置。把本层输出当作下一层输入。
+\sub{解码时反求 output\_padding}
+转置卷积先算 $b=(n-1)s-2p+k_e$，再算输出 $b+o$。给定目标边长 $t$，填 \key{$o=t-b$}。下例 $d=1$，要求 $0\le o<s$。
+\sub{手算一条编码器和解码器}
+三层均取 $k=3,s=2,p=1,d=1$。编码 $28\to14\to7\to4$。输入 7 或 8 都会编码为 4，解码须用 $o$ 指定要恢复的尺寸。
+\[
+\begin{array}{c|ccc}
+\text{解码输入 }n&4&7&14\\
+\text{基础尺寸 }b&7&13&27\\
+\text{目标 }t&7&14&28\\
+o=t-b&0&1&1
+\end{array}
+\]
+若三层都取 1，结果为 $4\to8\to16\to32$。完整输出写 $(N,C_{\rm out},H',W')$，其中 $C_{\rm out}$ 由该层设定。例：若输入为 $(2,1,28,28)$，末层输出 1 通道且恢复原尺寸，则完整输出也为 $(2,1,28,28)$。
+\sub{Q1 联动 · 感受野与跳距}
+$r$ 是一个输出位置在原图上覆盖的理论范围，$j$ 是相邻输出位置在原图上的间距。起点 $(r,j)=(1,1)$。
+\eqstrip{r'=r+(k_e-1)j,\qquad j'=js}
+新增跨度乘\key{上一层}的 $j$。上例三层后 $(r,j)$ 依次为 $(3,2),(7,4),(15,8)$。
+最大池化逐通道运算，故通道数不变；步幅为 2 时跳距加倍。增大 $d$ 会拉开采样点间距，核的采样点数仍为 $k$（一维）。卷积核在空间位置间共享权重。
+\par \emph{Feature-map size counts output positions. The receptive field is the input span seen by one such position.}
+\end{sheetcol}\hfill
+\begin{sheetcol}
+\topic{Q8}{注意力矩阵}{Scaled dot-product attention}
+\sub{Q3 联动 · 固定一个 Query，遍历 Key}
+令 $m$ 为 Query 数、$n$ 为 Key/Value 数，$d_k$ 为点积维数，$d_v$ 为 Value 维数。$S$ 存分数，$A$ 存归一化权重，$Y$ 存加权结果。
+\sub{每行一个 token}
+$Q:m\times d_k$，$K:n\times d_k$，$V:n\times d_v$。对二维张量写成：
+\par{\ttfamily dk = K.size(1)\\
+S = (Q @ K.T) / dk**0.5\\
+A = S.softmax(dim=1)\\
+Y = A @ V}
+\par $S,A:m\times n$，每行和为 1；$Y:m\times d_v$。
+\sub{每列一个 token}
+$Q:d_k\times m$，$K:d_k\times n$，$V:d_v\times n$。这时一个 Query 对应一列：
+\par{\ttfamily dk = K.size(0)\\
+S = (K.T @ Q) / dk**0.5\\
+A = S.softmax(dim=0)\\
+Y = V @ A}
+\par $S,A:n\times m$，每列和为 1；$Y:d_v\times m$。
+\sub{手算两列，检查权重方向}
+已缩放的列分数依次为 $(0,1)$ 与 $(0,0)$。前者指数化再除以 $1+e$，后者均分：
+\[
+ A\simeq\begin{pmatrix}.269&.500\\.731&.500\end{pmatrix}.
+\]
+若 $V=(2,6)$，则 $Y\simeq(4.924,4)$。第一个 Query 更偏向第二个 Key。只换 $V$ 时 $A$ 不变，$Y$ 可变。
+\sub{改代码时查两件事}
+\key{轴的含义。} 方阵转置后形状相同，仍可能把 Query 和 Key 对调。查每个 Query 对所有 Key 的权重和是否为 1。\\
+\key{缩放因子。} 点积分量越多，分数波动通常越大；除以 $\sqrt{d_k}$ 可缓解 softmax 饱和。
+\sub{Q2 · 正则化与优化易错项}
+Dropout 训练时随机屏蔽激活，常规推理时关闭。L2 惩罚权重幅度，通常不会产生精确零。深网使用 SGD 没有全局最优保证。BN 的训练与推理统计量见 Q13。
+\end{sheetcol}\hfill
+\begin{sheetcol}
+\topic{Q9}{生成式到判别式}{Bayes rule · Gaussian decision boundary}
+生成式分类器拟合 $p(x\mid k)$ 和先验 $\pi_k$。判别式分类器直接学后验 $p(k\mid x)$ 或决策边界。
+\sub{由 Bayes 规则得到分类分数}
+$p(k\mid x)=p(x\mid k)\pi_k/p(x)$。各类分母相同，对数保持排序，所以
+\eqstrip{\hat y=\arg\max_k g_k(x),\quad g_k=\ln p(x\mid k)+\ln\pi_k.}
+若给定类别后各特征独立，似然为各维密度的乘积，取对数后变成求和。
+\sub{两类共享方差时，二次项相消}
+设 $x\mid k\sim\N(\mu_k,\sigma^2)$。令 $f=g_1-g_2$，则高斯归一化常数也相消：
+\[
+\begin{aligned}
+ f(x)&=\frac{(x-\mu_2)^2-(x-\mu_1)^2}{2\sigma^2}
+        +\ln\frac{\pi_1}{\pi_2}\\[-1pt]
+ &=\underbrace{\frac{\mu_1-\mu_2}{\sigma^2}}_{w}x+
+   \underbrace{\frac{\mu_2^2-\mu_1^2}{2\sigma^2}+\ln\frac{\pi_1}{\pi_2}}_{b}.
+\end{aligned}
+\]
+$f>0$ 选类 1，$f<0$ 选类 2，$f=0$ 为边界。若 $w\ne0$，阈值为 $-b/w$。方差不等时，通常会留下 $x^2$ 项。
+\sub{由对数几率得到后验}
+$p=P(1\mid x)$，则 $\ln[p/(1-p)]=f(x)$，所以 \key{$p=(1+e^{-f(x)})^{-1}$}。
+\sub{手算 · 先定分数方向}
+$\mu_1=1,\mu_2=3,\sigma^2=1,\pi_1=\pi_2$。于是 $w=-2,b=4$，边界为 $x=2$。代入 $x=1$ 得 $f=2>0$，判为类 1。
+\sub{Q4 · 降维选择题判据}
+中心化后的 PCA 选取正交的最大方差方向，等价于最小化平方重建误差。保留更多主成分，训练集重建误差不增。无需标签或高斯假设，类别分离和分类精度没有保证。
+\par t-SNE 强调局部邻域，perplexity 控制有效邻居数。NMF 将非负数据近似分解为两个非负因子。
+\sub{Q6 · GAN 与 VAE}
+标准 GAN 通常无可直接求值的显式似然；模式坍塌是多种输入生成相似结果。普通 VAE 可无标签训练，编码器与解码器无需共享权重。
+\end{sheetcol}\hfill
+\begin{sheetcol}
+\topic{Q10}{视觉语言与幻觉}{Visual grounding · VLM · CLIP}
+\sub{把回答拆成可核实的视觉主张}
+幻觉指与图像矛盾或缺乏图像支持的描述。逐项查\key{物体、属性、数量、动作、空间关系}。图里仅有停放的自行车，回答 “A person is riding it” 时，“有人”和“正在骑”各需一份证据。
+\par 可写：\emph{The image shows a parked bicycle. There is no visible rider.} 若问车主是谁，可答 \emph{The image alone does not identify the owner.}
+\sub{成因、对策与检验}
+语言先验压过视觉证据、图文对齐弱、数据有偏或带噪、压缩丢失细节，都可能造成幻觉。改进配对数据与对比学习，对每项主张定位图像区域，证据不足时说明不确定。
+\par 保持问题不变，只改变图中一个属性，观察答案是否随证据变化。Captioning 描述整图，可接受措辞不同但事实一致的答案；VQA 回答给定的具体问题。
+\sub{视觉怎样进入语言模型}
+视觉编码器提取特征，投影器对齐到语言嵌入空间，LLM 根据图像与 prompt 生成答案。
+\par \textbf{NTEF} 把连续视觉向量与文字嵌入在输入端拼接。\textbf{TEF} 先将视觉输入量化成离散 token。\textbf{Deep fusion} 在中间层引入视觉特征，例如文本提供 $Q$，图像提供 $K,V$ 做交叉注意力。
+\sub{CLIP · 对齐、检索、零样本分类}
+CLIP（Contrastive Language–Image Pre-training）把图像和文本分别编码到共享空间。对比损失提高配对图文的相对相似度，压低批内错配项。零样本分类把图像与各类别的文字描述分别编码，选余弦相似度最高者，无需目标类别的标注训练样本。
+\par \key{相似度是匹配分数。} CLIP 双编码器本身不生成描述；高匹配分数也无法逐项证实生成文本中的事实。
+\sub{Q6 · 自回归语言模型}
+生成按 $p(y_t\mid y_{<t},x)$ 逐 token 进行。训练可并行算多个位置的损失，因果掩码阻止各位置读取未来 token。
+\end{sheetcol}
+\newpage
+\pagehead{后训练、聚类与扩散}{02}{Q11 组内奖励 \quad Q12 聚类迭代与极限 \quad Q13 加噪推导与训练稳定性 \hfill 选择题关联：Q2、Q5}
+\noindent
+\begin{sheetcol}
+\topic{Q11}{SFT 与 GRPO}{Demonstrations · Group-relative rewards}
+\sub{两种训练信号}
+\textbf{SFT}（supervised fine-tuning）用 prompt 和示范回答配对，最大化示范 token 的条件对数似然。它可直接教会格式与指令遵循，训练较稳定；示范的错误和覆盖盲点也可能被学到。
+\par \textbf{GRPO}（group relative policy optimization）给\key{同一个 prompt} 采样 $G$ 个回答，按奖励比较组内表现。无需单独训练 critic，有可靠奖励时可探索示范外的回答。代价是多次采样，且奖励设计会影响行为。
+\sub{组相对优势 · 此处用总体标准差}
+\[
+ \mu=\frac1G\sum_i R_i,\qquad
+ \sigma=\sqrt{\frac1G\sum_i(R_i-\mu)^2}.
+\]
+\eqstrip{\widehat A_i=(R_i-\mu)/(\sigma+\epsilon)}
+$\epsilon>0$ 防止除零。$\widehat A_i>0$ 鼓励该回答，负值抑制，零值不给出组内奖励方向。按同一题分组可控制不同 prompt 的难度差异。
+\sub{手算 · 一个正确，三个错误}
+$R=(1,0,0,0)$，$\mu=1/4$，$\sigma=\sqrt3/4$。忽略极小的 $\epsilon$，优势约为 $(1.732,-.577,-.577,-.577)$。可用 $\sum_i\widehat A_i=0$ 验算。
+\[
+\begin{array}{c|c|c}
+R & \sigma & \widehat A\ (\epsilon\approx 0,\ \sigma>0)\\\hline
+(1,1,0,0)&.5&(1,1,-1,-1)\\
+(1,1,1,0)&\sqrt3/4&(.577,.577,.577,-1.732)
+\end{array}
+\]
+若 $R_i=c$（全对或全错都可能），则 $\mu=c,\sigma=0$，带 $\epsilon$ 后各优势为零。
+\sub{何时有效，如何改进}
+模型能采到不同质量的答案、奖励能区分好坏时才有比较信号。全组同分可调整题目难度或采样多样性；若高奖励伴随低质量，是 reward hacking，应修改奖励。先 SFT 建立初始行为，再以 GRPO 探索改进。
+\par \emph{If every response gets the same reward, all relative advantages are zero. This group supplies no reward-based preference signal.}
+\end{sheetcol}\hfill
+\begin{sheetcol}
+\topic{Q12}{K-means 与 GMM}{Hard vs.\ soft assignments · Q5 聚类}
+两者交替更新归属和参数，都对初始化敏感。K-means 减小簇内平方距离，偏好紧凑、近球形的簇。GMM 的 EM 提高或保持数据对数似然，全协方差可描述倾斜的椭圆簇。两者均无全局最优保证。
+\sub{K-means · 找最近中心，再取均值}
+样本 $x_i$，中心 $\mu_k$，硬分配 $z_{ik}\in\{0,1\}$，每个样本只属一个簇。目标为
+\[
+ J=\sum_i\sum_k z_{ik}\dist{x_i-\mu_k}.
+\]
+先置 $k^*=\arg\min_k\dist{x_i-\mu_k}$，仅 $z_{ik^*}=1$。再对每个非空簇，$\mu_k\leftarrow\sum_i z_{ik}x_i/\sum_i z_{ik}$。重复到归属稳定。
+\sub{手算 · 一轮迭代}
+$x=(0,2,8,10)$，初始中心 $(0,8)$。平方距离和归属如下：
+\[
+\begin{array}{c|rrrr}
+x_i&0&2&8&10\\\hline
+(x_i-0)^2&0&4&64&100\\
+(x_i-8)^2&64&36&0&4\\
+\text{簇}&1&1&2&2
+\end{array}
+\]
+中心更新为 $(1,9)$，目标值从 $0+4+0+4=8$ 降为 $1+1+1+1=4$。
+\sub{GMM · 从加权密度到责任度}
+$p(x_i)=\sum_k\pi_k\N(x_i\mid\mu_k,\Sigma_k)$。E 步按样本逐行归一化：
+\eqstrip{r_{ik}=\frac{\pi_k\N(x_i\mid\mu_k,\Sigma_k)}
+ {\sum_j\pi_j\N(x_i\mid\mu_j,\Sigma_j)}}
+$r_{ik}=P(z_i=k\mid x_i)$，故 $\sum_k r_{ik}=1$。若已给责任度矩阵，直接做 M 步。若给参数，先求密度，再乘先验；一维高斯为
+\[
+ \N(x\mid\mu,\sigma^2)=\frac{1}{\sqrt{2\pi\sigma^2}}\,
+ \exp\!\left[-\frac{(x-\mu)^2}{2\sigma^2}\right].
+\]
+注意 $\sigma^2$ 表示\key{方差}。等先验时密度比即可归一化；先验不等时要保留 $\pi_k$。
+\par \emph{K-means assigns each point to its nearest centroid. EM assigns a posterior probability to each component.}
+\end{sheetcol}\hfill
+\begin{sheetcol}
+\topic{Q12}{EM 更新与极限}{Responsibilities · Small-variance limit}
+\sub{M 步 · 按列累加有效样本数}
+\[
+\begin{aligned}
+ N_k&=\sum_i r_{ik},&\pi_k'&=N_k/N,\\
+ \mu_k'&=\frac{\sum_i r_{ik}x_i}{N_k},\qquad
+ &\delta_{ik}&=x_i-\mu_k',\\
+ \Sigma_k'&=\frac{1}{N_k}\sum_i r_{ik}\delta_{ik}\delta_{ik}^{\mathsf T}.&&
+\end{aligned}
+\]
+计算协方差时用\key{刚更新的均值}。交替 E、M 两步，直到对数似然或参数变化足够小。
+\sub{手算 · 从比例到均值、方差}
+$x_1=0,x_2=2$，两行加权密度比分别为 $3:1$ 与 $1:3$，归一化为
+\[
+ r=\begin{pmatrix}.75&.25\\.25&.75\end{pmatrix}.
+\]
+$N_1=N_2=1$，$\pi_1'=\pi_2'=.5$，$\mu_1'=.75(0)+.25(2)=.5$，$\mu_2'=1.5$。第一簇的方差为 $.75(0-.5)^2+.25(2-.5)^2=.75$；同理第二簇方差也为 $.75$。
+\sub{推导 A · 软分配何时变成最近中心？}
+固定 $\pi_k=1/K,\ \Sigma_k=\sigma^2 I$，记 $D_{ik}=\dist{x_i-\mu_k}$。共同因子相消：
+\[
+ r_{ik}=\frac{\exp[-D_{ik}/(2\sigma^2)]}
+ {\sum_j\exp[-D_{ij}/(2\sigma^2)]}.
+\]
+有限方差时，最近中心的责任度最大。设最近簇 $k^*$ 唯一，对 $j\ne k^*$，
+\[
+ \frac{r_{ij}}{r_{ik^*}}=
+ \exp\!\left[-\frac{D_{ij}-D_{ik^*}}{2\sigma^2}\right]\to0 .
+\]
+当 $\sigma^2\to0$，$r_{ik^*}\to1$，其余趋于 0。等距时需规定平局处理。
+\sub{推导 B · 加权均值怎样化为算术均值？}
+固定 $r$，最小化 $J_k=\sum_i r_{ik}\dist{x_i-\mu_k}$。令梯度 $2\sum_i r_{ik}(\mu_k-x_i)=0$，
+\eqstrip{\mu_k=\frac{\sum_i r_{ik}x_i}{\sum_i r_{ik}}
+ \ \xrightarrow{\text{硬分配}}\ \frac{1}{|C_k|}\sum_{i\in C_k}x_i .}
+$C_k$ 为非空簇。两步合起来才得到 K-means；仅令 $\Sigma_k=I$ 时，EM 仍是软分配。
+\end{sheetcol}\hfill
+\begin{sheetcol}
+\topic{Q13}{扩散与训练稳定性}{Noise prediction · Gradient propagation}
+\sub{前向过程 · 逐步注入独立高斯噪声}
+$x_0$ 为干净样本，$\beta_t$ 为噪声方差，$\alpha_t=1-\beta_t$，各步 $\epsilon_t\sim\N(0,I)$ 相互独立。
+\[
+ \begin{aligned}
+ x_t&=\sqrt{\alpha_t}\,x_{t-1}+\sqrt{\beta_t}\,\epsilon_t,\\
+ q(x_t\mid x_{t-1})&=\N(\sqrt{\alpha_t}\,x_{t-1},\beta_t I).
+ \end{aligned}
+\]
+\sub{从两步推到任意时刻}
+代入 $x_1$ 得 $x_2=\sqrt{\alpha_2\alpha_1}\,x_0+
+\sqrt{\alpha_2(1-\alpha_1)}\,\epsilon_1+\sqrt{1-\alpha_2}\,\epsilon_2$。独立噪声方差相加，系数平方和为 $\alpha_2(1-\alpha_1)+(1-\alpha_2)=1-\alpha_1\alpha_2$。
+\par 令 $\bnd_t=\prod_{j=1}^t\alpha_j$。合并为一个标准高斯噪声 $\epsilon$ 后，可以直接采样任一 $t$：
+\eqstrip{x_t=\sqrt{\bnd_t}\,x_0+\sqrt{1-\bnd_t}\,\epsilon}
+$q(x_t\mid x_0)=\N(\sqrt{\bnd_t}x_0,(1-\bnd_t)I)$。当 $\bnd_T$ 足够小时，末态近似标准高斯。
+\sub{训练与生成 · 监督信号从哪里来？}
+采样 $x_0,t,\epsilon$，合成 $x_t$，最小化
+\[
+ L=\mathbb E_{x_0,t,\epsilon}\dist{\epsilon-\epsilon_\theta(x_t,t)} .
+\]
+噪声由训练程序采样，目标已知，无需人工标签。生成从高斯噪声出发，利用预测的噪声逐步反向去噪。与 GAN 的对抗训练相比，此处是已知目标的回归，训练通常更稳定，较少出现典型的 GAN 模式坍塌。
+\sub{Q2 · 梯度与 Batch Normalization}
+反传反复乘各层的局部导数，可能造成梯度消失或爆炸。BN 对每个通道的激活做
+\[
+ y=\gamma\frac{x-\mu_B}{\sqrt{\sigma_B^2+\epsilon}}+\beta .
+\]
+训练用当前批次统计量，常规推理用训练期运行均值、方差。$\gamma,\beta$ 可学习。稳定激活尺度常有助于使用较大学习率。ReLU 正区导数为 1；残差支路给梯度捷径；裁剪限制过大梯度。
+\par \emph{Diffusion has a known noise target at every training step. A GAN generator receives a changing signal from its discriminator.}
+
+
+\end{sheetcol}
+\end{document}
